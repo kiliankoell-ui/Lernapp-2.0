@@ -170,3 +170,4 @@ lernstand-*.json
 lernstand-*.zip
 test-results/
 playwright-report/
+public/pdfjs/

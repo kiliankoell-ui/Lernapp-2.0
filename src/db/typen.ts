@@ -12,7 +12,9 @@ export interface Dokument {
   dateiname: string;
   seiten: number;
   sha256: string;
-  blob: Blob;
+  /** PDF-Bytes. Abweichung vom Bauauftrag (Blob): Safari/WebKit speichert Blobs in IndexedDB
+   *  nicht in allen Modi; ArrayBuffer überall. Mit Kilian abgestimmt (2026-12-08). */
+  daten: ArrayBuffer;
   importiertAm: string;
   herkunft: 'schule' | 'haus' | 'eigen';
 }

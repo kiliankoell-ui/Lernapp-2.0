@@ -75,6 +75,10 @@ e2e/           Playwright-Tests
   Unveränderter Inhalt → übersprungen. Geänderter Inhalt → aktualisiert und wieder `vorgeschlagen`.
 - **Lernstand-Import:** Ereignisse per `id` vereinigt; Karten: jüngeres `geaendertAm` gewinnt;
   Lernpfade/Konflikte/Pakete/Dokumente per `id` vereinigt; lokale Einstellungen bleiben (Gerätename!).
+- **PDF-Speicher:** `Dokument.daten: ArrayBuffer` statt `blob: Blob` – WebKit/Safari (privat, Playwright)
+  kann Blobs nicht in IndexedDB speichern. (Kilian, 2026-12-08)
+- **Lernpfad „sicher“:** eine Karte ist sicher, wenn alle ihre Abfragen sicher sind; gezählt werden
+  alle Karten der Station außer verworfenen.
 - `dauerMs` eines Lernereignisses wird auf 60 s gekappt (Pausen verfälschen sonst das Tagesziel).
 
 ## Meilensteine (Bauauftrag §9)
@@ -82,7 +86,7 @@ e2e/           Playwright-Tests
 | Nr. | Inhalt | Fertig, wenn | Stand |
 | --- | --- | --- | --- |
 | M1 | Gerüst, PWA, Dexie-Schema, Routing, Layout 1/2-spaltig, Dunkelmodus, Deployment (GitHub Actions → Pages) | installierbar + offline öffnen (E2E: Service Worker, Offline-Reload) | erledigt |
-| M2 | Kartenpaket-Import (zod), Lernpfad-Ansicht, PDF-Import + -Ansicht | Beispielpaket importiert, Stationen sichtbar, Folie 18 öffnet | offen |
+| M2 | Kartenpaket-Import (zod), Lernpfad-Ansicht, PDF-Import + -Ansicht | Beispielpaket importiert, Stationen sichtbar, Folie 18 öffnet | erledigt |
 | M3 | Prüf-Warteschlange, Bearbeiten, Konfliktanzeige | annehmen, ändern, verwerfen | offen |
 | M4 | Lernen mit FSRS, fünf Kartentypen, Melden, Tastenkürzel, 5-Minuten-Modus | Sitzung mit allen Typen läuft durch | offen |
 | M5 | Heute-Bildschirm, Tagesziel, Serie mit Jokern, neue pro Tag, Hinweise | Zahlen stimmen mit Testdatensatz | offen |
@@ -111,6 +115,6 @@ Nach jedem Meilenstein: `npm run lint && npm run test && npm run test:e2e` grün
 ## Bekannte Werkzeug-Grenzen
 
 - Playwrights WebKit-Build (Linux) leitet Anfragen nicht über Service Worker und hat keinen
-  Cache Storage. Der Offline-Neustart wird deshalb in Chromium per E2E geprüft; in WebKit nur
-  Registrierung/Aktivierung des Service Workers. Offline-Start auf iPhone/iPad von Hand abnehmen.
+  Cache Storage, bleibt teils in „activating“ hängen und kann keine Blobs in IndexedDB speichern.
+  Der Offline-Neustart wird deshalb in Chromium per E2E geprüft; in WebKit nur die Registrierung. Offline-Start auf iPhone/iPad von Hand abnehmen.
 - Netzwerkprüfung in E2E per `context.on('request')`, nicht per `context.route()` (Routing umgeht den Service Worker).

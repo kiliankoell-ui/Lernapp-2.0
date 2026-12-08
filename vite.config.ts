@@ -2,11 +2,30 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
+import { cpSync, mkdirSync } from 'node:fs';
+
+// pdf.js braucht Standardschriften und WASM-Decoder. Wir liefern sie selbst aus (public/pdfjs, nicht
+// im Repository), damit zur Laufzeit nie ein CDN angefragt wird und alles im Precache liegt.
+function pdfjsDateien() {
+  return {
+    name: 'pdfjs-dateien',
+    buildStart() {
+      const ziel = 'public/pdfjs';
+      mkdirSync(ziel, { recursive: true });
+      cpSync('node_modules/pdfjs-dist/standard_fonts', `${ziel}/standard_fonts`, { recursive: true });
+      mkdirSync(`${ziel}/wasm`, { recursive: true });
+      for (const f of ['openjpeg.wasm', 'qcms_bg.wasm', 'jbig2.wasm', 'openjpeg_nowasm_fallback.js', 'jbig2_nowasm_fallback.js']) {
+        cpSync(`node_modules/pdfjs-dist/wasm/${f}`, `${ziel}/wasm/${f}`);
+      }
+    },
+  };
+}
 
 // base './' : funktioniert unter jedem Pfad (GitHub Pages /Lernapp-2.0/, Netlify, lokal).
 export default defineConfig({
   base: './',
   plugins: [
+    pdfjsDateien(),
     react(),
     VitePWA({
       registerType: 'autoUpdate',
@@ -29,7 +48,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,mjs,css,html,svg,png,ico,webmanifest}'],
+        globPatterns: ['**/*.{js,mjs,css,html,svg,png,ico,webmanifest,pfb,ttf,wasm}'],
         // pdf.js-Worker ist groß; trotzdem vorab cachen, sonst keine Folien offline.
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
         navigateFallback: 'index.html',
@@ -43,5 +62,6 @@ export default defineConfig({
     globals: true,
     setupFiles: ['./src/test-setup.ts'],
     include: ['src/**/*.test.{ts,tsx}'],
+    pool: 'vmThreads',
   },
 });

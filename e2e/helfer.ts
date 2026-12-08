@@ -23,3 +23,16 @@ export async function warteAufServiceWorker(page: Page): Promise<void> {
     return reg.active?.state === 'activated' && !!navigator.serviceWorker.controller;
   }, undefined, { timeout: 20_000 });
 }
+
+export const BEISPIEL_PAKET = 'testdaten/beispiel.kartenpaket.json';
+export const BEISPIEL_PDF = 'testdaten/beispiel-unterlage.pdf';
+
+export async function importiereBeispiel(page: Page, { pdf = true } = {}): Promise<void> {
+  await page.goto('./#/bibliothek');
+  await page.getByLabel('Kartenpaket-Datei wählen').setInputFiles(BEISPIEL_PAKET);
+  await expect(page.getByText('„Beispielpaket Verdauung (erfunden)“ importiert.')).toBeVisible();
+  if (pdf) {
+    await page.getByLabel('PDF-Datei wählen').setInputFiles(BEISPIEL_PDF);
+    await expect(page.getByText('„beispiel-unterlage.pdf“ importiert.')).toBeVisible();
+  }
+}
