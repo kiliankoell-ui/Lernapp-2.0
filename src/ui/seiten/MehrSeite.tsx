@@ -2,6 +2,7 @@ import { link } from '../../router';
 
 export const MEHR_SEITEN = [
   { id: 'karten', text: 'Karten', info: 'Alle Karten durchsuchen, filtern, bearbeiten' },
+  { id: 'glossar', text: 'Glossar', info: 'Fachbegriffe und deutsche Begriffe, alphabetisch' },
   { id: 'einstellungen', text: 'Einstellungen', info: 'Lernziel, Darstellung, Lernstand übertragen' },
 ];
 

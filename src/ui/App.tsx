@@ -15,6 +15,9 @@ import { BildKarteEditorSeite } from './seiten/BildKarteEditorSeite';
 import { KarteEditorSeite } from './seiten/KarteEditorSeite';
 import { KartenSeite } from './seiten/KartenSeite';
 import { MehrSeite } from './seiten/MehrSeite';
+import { SucheSeite } from './seiten/SucheSeite';
+import { GlossarSeite } from './seiten/GlossarSeite';
+import { link } from '../router';
 
 export function App() {
   const route = useRoute();
@@ -35,10 +38,22 @@ export function App() {
     case 'bildkarte': inhalt = <BildKarteEditorSeite key={param + route.query.toString()} id={param ?? 'neu'} query={route.query} />; break;
     case 'karten': inhalt = <KartenSeite />; break;
     case 'mehr': inhalt = <MehrSeite />; break;
+    case 'suche': inhalt = <SucheSeite key={route.query.get('q') ?? ''} start={route.query.get('q') ?? ''} />; break;
+    case 'glossar': inhalt = <GlossarSeite key={route.query.get('suche') ?? ''} start={route.query.get('suche') ?? ''} />; break;
     default: inhalt = <HeuteSeite />;
   }
   return (
     <div className="app">
+      <header className="kopfleiste">
+        {seite !== 'suche' && (
+          <a href={link('suche')} className="lupe" aria-label="Suche">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+              <circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 21 21" />
+            </svg>
+            <span className="lupe-text">Suchen</span>
+          </a>
+        )}
+      </header>
       <main className="haupt" id="haupt">{inhalt}</main>
       <Navigation aktiv={seite ?? 'heute'} />
     </div>

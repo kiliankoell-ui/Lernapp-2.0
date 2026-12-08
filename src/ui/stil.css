@@ -226,3 +226,12 @@ input[type='search'] { width: 100%; min-height: var(--tipp); padding: 0.5rem 0.7
 .ziehrahmen { position: absolute; border: 2px dashed var(--b2); background: color-mix(in srgb, var(--b2) 20%, transparent); pointer-events: none; }
 .ausschnitt-ebene { position: absolute; inset: 0; touch-action: none; cursor: crosshair; }
 .gewaehlt-zeile { outline: 2px solid var(--b2); outline-offset: 4px; border-radius: 6px; }
+
+/* Kopfleiste mit Lupe (Suche) */
+.kopfleiste { display: flex; justify-content: flex-end; padding: max(0.25rem, env(safe-area-inset-top)) 0.75rem 0; max-width: 1400px; margin: 0 auto; }
+.lupe { display: inline-flex; align-items: center; gap: 0.35rem; min-height: var(--tipp); min-width: var(--tipp); justify-content: center;
+  padding: 0 0.75rem; border-radius: 999px; color: var(--text); text-decoration: none; border: 1px solid var(--rand); background: var(--flaeche); }
+.lupe-text { font-size: 0.9rem; }
+@media (max-width: 420px) { .lupe-text { display: none; } }
+.treffer-liste a { display: block; color: inherit; text-decoration: none; min-height: var(--tipp); }
+.ausschnitt mark, .textLayer .treffer { background: color-mix(in srgb, var(--warnung) 35%, transparent); color: inherit; border-radius: 2px; }

@@ -162,6 +162,12 @@ e2e/           Playwright-Tests
   Im Kartenpaket ist das Bild eine `data:`-URL (`bild`), gespeichert unter `<paket>/bild/<karte>` (Maße 0 = unbekannt).
   Lernstand mit Bildern ist immer ein ZIP (`bilder/<id>.<endung>`), auch ohne PDFs. Bild-Verdecken kommt nicht in die
   Probeklausur (dort nicht sinnvoll bewertbar ohne Selbstbewertung je Rechteck).
+- **Volltextsuche** (Phase 2, entschieden): minisearch-Index wird beim Öffnen von `#/suche?q=` aus allen Karten
+  (außer verworfenen), Folientexten und Glossar gebaut (kein dauerhafter Index – bleibt automatisch aktuell).
+  Mehrere Wörter = alle müssen vorkommen (AND). Tippfehler-Toleranz 1 erst ab 4 Zeichen (sonst zu viele Zufallstreffer).
+  Lupe oben rechts auf jedem Bildschirm (außer auf der Suche selbst). Folientreffer → `#/dokument/<id>?seite=n&suche=…`.
+- **Glossar-Bildschirm** (Phase 2, entschieden): unter „Mehr“; sortierbar nach Deutsch oder Fachbegriff; „als Karte“ öffnet
+  den Editor vorausgefüllt (vorne = deutsch, hinten = Fachbegriff, Quelle = Glossar-Seiten).
 - **Kartenbrowser:** 50 Karten je Seite („Weitere anzeigen“); Station ändern gilt als Bearbeitung
   (`bearbeitet = true`, Paket-Re-Import überschreibt nicht).
 
@@ -178,7 +184,7 @@ e2e/           Playwright-Tests
 | M7 | Seitentexte, Bereinigung, Dubletten, Regel-Import, Widersprüche, Glossar | erwartete Vorschläge je Regel, Fußzeile/Dublette weg, Widerspruch erkannt | erledigt |
 | M8 | Karten-Editor, Text von Folie, Lücke per Antippen, Kartenbrowser, Rückgängig | Karte aus Folientext, Bewertung zurückgenommen, Abgleich korrekt | erledigt |
 | M9 | Bild-Verdecken | 3 Verdeckungen = 3 Abfragen; Touch-E2E | erledigt |
-| M10 | Volltextsuche, Glossar-Bildschirm | „oesophagus“ findet „Ösophagus“ | offen |
+| M10 | Volltextsuche, Glossar-Bildschirm | „oesophagus“ findet „Ösophagus“ | erledigt |
 | M11 | Prüfungskalender, Countdown, Lernplan, .ics | Empfehlung stimmt, .ics importierbar | offen |
 | M12 | Probeklausur, Auswertung, Schwächen-Pfad | Zeitlimit, Note, Schwächen-Pfad | offen |
 | M13 | Statistik | Diagramme mit Testdatensatz korrekt | offen |
@@ -200,7 +206,7 @@ Nach jedem Meilenstein: `npm run lint && npm run test && npm run test:e2e` grün
 9. Einhandbedienung iPhone 14 → E2E prüft Lage der Hauptknöpfe
 
 Phase 2 (§6): 2. Migration → `src/db/migration.test.ts` · 3. Regel-Vorschläge mit Seitenangaben →
-`regelimport.test.ts`, E2E `regelimport.spec.ts` · M8 → `karten.test.ts`, `rueckgaengig.test.ts`, E2E `editor.spec.ts` · M9 → `bilder.test.ts`, E2E `bildverdecken.spec.ts`
+`regelimport.test.ts`, E2E `regelimport.spec.ts` · M8 → `karten.test.ts`, `rueckgaengig.test.ts`, E2E `editor.spec.ts` · M9 → `bilder.test.ts`, E2E `bildverdecken.spec.ts` · M10 → `suche.test.ts`, E2E `suche.spec.ts`
 
 ## Konventionen
 
