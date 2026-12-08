@@ -3,7 +3,7 @@ import type { LernDb } from '../db/db';
 import type { Karte, Lernpfad } from '../db/typen';
 import { beispielPaketText, frischeDb } from '../test/hilfen';
 import { abfragenFuerKarte } from './abfragen';
-import { bewerte, normalisiereCard, spieleAb, type Card } from './fsrs';
+import { bewerte, normalisiereCard, speicherbar, spieleAb, type Card } from './fsrs';
 import { importiereKartenpaket } from './kartenpaket';
 import {
   baueWarteschlange, bewerteAbfrage, intervallText, ladeWarteschlangenEingabe, mcRichtig, mische, naechsteAbfrage,
@@ -79,7 +79,7 @@ describe('Bewerten (Abnahmekriterium 5)', () => {
       const vorher = normalisiereCard((await d.fsrs.get('k'))!.card);
       const r = await bewerteAbfrage(d, { abfrage, bewertung, dauerMs: 1000, geraet: 'Test', jetzt: t2 });
       expect(r.card.due).toEqual(referenz.next(vorher, t2, rating).card.due);
-      await d.fsrs.put({ abfrageId: 'k', karteId: 'k', card: vorher }); // jede Bewertung von gleichem Stand aus
+      await d.fsrs.put({ abfrageId: 'k', karteId: 'k', card: speicherbar(vorher) }); // jede Bewertung von gleichem Stand aus
     }
   });
 

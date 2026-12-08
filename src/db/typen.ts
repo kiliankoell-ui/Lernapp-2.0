@@ -65,11 +65,14 @@ export interface Lernereignis {
   geraet: string;
 }
 
+/** FSRS-Karte mit Datumswerten als ISO-Text (JSON- und IndexedDB-sicher). */
+export type GespeicherteFsrsKarte = Omit<FsrsCard, 'due' | 'last_review'> & { due: string; last_review?: string };
+
 /** Cache, aus Lernereignissen rekonstruierbar. Schlüssel: abfrageId. */
 export interface FsrsZustand {
   abfrageId: string;
   karteId: string;
-  card: FsrsCard;
+  card: GespeicherteFsrsKarte;
 }
 
 export interface Konflikt {

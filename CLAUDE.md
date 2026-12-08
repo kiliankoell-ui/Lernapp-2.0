@@ -83,6 +83,11 @@ e2e/           Playwright-Tests
   zuletzt Lernschritte, die in ≤ 20 Min. fällig werden (vorgezogen, wie Anki). Dieselbe Abfrage nie zweimal direkt hintereinander, wenn es Alternativen gibt.
 - **Bewertungsvorschlag** (richtig = Gut, falsch = Nochmal) nicht nur bei mc, sondern auch bei
   reihenfolge und zuordnung; immer änderbar.
+- **FSRS-Cache speichert Datumswerte als ISO-Text** (`GespeicherteFsrsKarte`), Umwandlung über
+  `speicherbar()` / `normalisiereCard()`.
+- **Heute:** „fällig heute“ = Abfragen angenommener Karten mit Fälligkeit vor dem nächsten Lerntag;
+  „neue Karten heute“ = verbleibendes Tageskontingent; Export-Hinweis erst, wenn schon gelernt wurde.
+  Standard-Tagesziel 10 Minuten (im Bauauftrag nicht festgelegt).
 - `dauerMs` eines Lernereignisses wird auf 60 s gekappt (Pausen verfälschen sonst das Tagesziel).
 
 ## Meilensteine (Bauauftrag §9)
@@ -93,7 +98,7 @@ e2e/           Playwright-Tests
 | M2 | Kartenpaket-Import (zod), Lernpfad-Ansicht, PDF-Import + -Ansicht | Beispielpaket importiert, Stationen sichtbar, Folie 18 öffnet | erledigt |
 | M3 | Prüf-Warteschlange, Bearbeiten, Konfliktanzeige | annehmen, ändern, verwerfen | erledigt |
 | M4 | Lernen mit FSRS, fünf Kartentypen, Melden, Tastenkürzel, 5-Minuten-Modus | Sitzung mit allen Typen läuft durch | erledigt |
-| M5 | Heute-Bildschirm, Tagesziel, Serie mit Jokern, neue pro Tag, Hinweise | Zahlen stimmen mit Testdatensatz | offen |
+| M5 | Heute-Bildschirm, Tagesziel, Serie mit Jokern, neue pro Tag, Hinweise | Zahlen stimmen mit Testdatensatz | erledigt |
 | M6 | Lernstand-Export/-Import, Speicherstatus, Alles löschen | Abgleich zweier Browser ohne Verlust/Doppelungen | offen |
 
 Nach jedem Meilenstein: `npm run lint && npm run test && npm run test:e2e` grün, kurzer Bericht, Commit.

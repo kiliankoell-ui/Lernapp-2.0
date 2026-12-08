@@ -5,14 +5,14 @@ test('Beispielpaket importieren, Stationen sehen, Folie 18 öffnen', async ({ pa
   await importiereBeispiel(page);
   await expect(page.getByText('12 neu · 0 aktualisiert · 0 übersprungen')).toBeVisible();
 
-  await page.getByRole('link', { name: 'Lernpfad' }).click();
+  await page.getByRole('link', { name: 'Lernpfad', exact: true }).click();
   const stationen = page.getByTestId('station');
   await expect(stationen).toHaveCount(3);
   await expect(stationen.nth(0)).toContainText('1. Mundhöhle und Speiseröhre');
   await expect(stationen.nth(1)).toContainText('2. Magen');
   await expect(stationen.nth(2)).toContainText('0 von 4 Karten sicher');
 
-  await page.getByRole('link', { name: 'Bibliothek' }).click();
+  await page.getByRole('link', { name: 'Bibliothek', exact: true }).click();
   await page.getByRole('link', { name: 'beispiel-unterlage' }).first().click();
   await page.getByLabel('Seite', { exact: true }).fill('18');
   await page.getByRole('button', { name: 'Springen' }).click();
@@ -50,7 +50,7 @@ test('Kaputte Datei wird verständlich abgewiesen', async ({ page }) => {
     name: 'halb.kartenpaket.json', mimeType: 'application/json', buffer: Buffer.from('{"format":'),
   });
   await expect(page.getByRole('alert').first()).toContainText('keine gültige JSON-Datei');
-  await page.getByRole('link', { name: 'Lernpfad' }).click();
+  await page.getByRole('link', { name: 'Lernpfad', exact: true }).click();
   await expect(page.getByText('Noch kein Lernpfad.')).toBeVisible();
 });
 

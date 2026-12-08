@@ -2,7 +2,7 @@ import type { Card } from 'ts-fsrs';
 import type { LernDb } from '../db/db';
 import type { Bewertung, Karte, Lernereignis, Lernpfad } from '../db/typen';
 import { abfragenFuerKarte, type Abfrage } from './abfragen';
-import { bewerte, normalisiereCard } from './fsrs';
+import { bewerte, normalisiereCard, speicherbar } from './fsrs';
 import { lerntagBeginn, naechsterLerntagBeginn } from './zeit';
 
 /** Lernkarten mit Kurzzeit-Schritten dürfen bis zu 20 Minuten vorgezogen werden (wie Anki). */
@@ -134,7 +134,7 @@ export async function bewerteAbfrage(d: LernDb, e: BewertungsEingabe): Promise<{
     const alt = await d.fsrs.get(e.abfrage.abfrageId);
     card = bewerte(alt ? normalisiereCard(alt.card) : undefined, e.bewertung, e.jetzt);
     await d.lernereignisse.add(ereignis);
-    await d.fsrs.put({ abfrageId: e.abfrage.abfrageId, karteId: e.abfrage.karteId, card });
+    await d.fsrs.put({ abfrageId: e.abfrage.abfrageId, karteId: e.abfrage.karteId, card: speicherbar(card) });
   });
   return { ereignis, card };
 }

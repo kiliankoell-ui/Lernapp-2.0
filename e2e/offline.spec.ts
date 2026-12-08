@@ -19,7 +19,7 @@ test('App lässt sich nach erstem Laden offline öffnen', async ({ page, context
   const antwort = await page.goto('./');
   expect(antwort?.fromServiceWorker()).toBe(true);
   await expect(page.getByRole('heading', { name: 'Heute' })).toBeVisible();
-  await page.getByRole('link', { name: 'Bibliothek' }).click();
+  await page.getByRole('link', { name: 'Bibliothek', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Bibliothek' })).toBeVisible();
   await context.setOffline(false);
 });

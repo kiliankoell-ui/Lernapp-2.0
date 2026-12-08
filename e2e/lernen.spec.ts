@@ -69,7 +69,7 @@ test('„Stimmt nicht“ nimmt die Karte sofort aus der Abfrage', async ({ page 
   const erste = await page.getByTestId('lernkarte').innerText();
   await page.getByRole('button', { name: 'Stimmt nicht' }).click();
   await expect(page.getByTestId('lernkarte')).not.toHaveText(erste);
-  await page.getByRole('link', { name: 'Prüfen' }).click();
+  await page.getByRole('link', { name: 'Prüfen', exact: true }).click();
   await expect(page.getByText('1 Karten warten auf Durchsicht.')).toBeVisible();
   await expect(page.getByTestId('pruef-karte')).toContainText('⚑');
 });

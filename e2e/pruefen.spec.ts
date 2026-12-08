@@ -3,7 +3,7 @@ import { test, expect, importiereBeispiel } from './helfer';
 test('Karten annehmen, bearbeiten, verwerfen; Konflikt und Quelle sehen', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await importiereBeispiel(page);
-  await page.getByRole('link', { name: 'Prüfen' }).click();
+  await page.getByRole('link', { name: 'Prüfen', exact: true }).click();
   await expect(page.getByText('12 Karten warten auf Durchsicht.')).toBeVisible();
 
   // Annehmen
@@ -50,7 +50,7 @@ test('Karten annehmen, bearbeiten, verwerfen; Konflikt und Quelle sehen', async 
 
 test('Station komplett annehmen erst nach Durchsicht', async ({ page }) => {
   await importiereBeispiel(page, { pdf: false });
-  await page.getByRole('link', { name: 'Prüfen' }).click();
+  await page.getByRole('link', { name: 'Prüfen', exact: true }).click();
   const magen = page.getByTestId('pruef-station').filter({ hasText: 'Magen' });
   const sammel = magen.getByRole('button', { name: 'Station komplett annehmen' });
   await expect(sammel).toBeDisabled();

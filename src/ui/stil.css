@@ -179,3 +179,4 @@ textarea { min-height: 6rem; }
 @media (min-width: 900px) {
   .haupt { padding-left: 1.5rem; padding-right: 1.5rem; }
 }
+.knopf.deaktiviert { opacity: 0.5; }

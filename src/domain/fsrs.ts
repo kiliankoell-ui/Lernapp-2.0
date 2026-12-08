@@ -1,5 +1,5 @@
 import { createEmptyCard, fsrs, generatorParameters, State, type Card, type Grade } from 'ts-fsrs';
-import type { Bewertung, Lernereignis } from '../db/typen';
+import type { Bewertung, GespeicherteFsrsKarte, Lernereignis } from '../db/typen';
 
 // Ziel-Behaltensquote 0,90. Fuzz aus: Abspielen der Ereignisse ist dann exakt reproduzierbar.
 export const FSRS_PARAMETER = generatorParameters({ request_retention: 0.9, enable_fuzz: false });
@@ -41,13 +41,18 @@ export function istSicher(card: Card | undefined, jetzt: Date): boolean {
   return !!card && card.state === State.Review && abrufwahrscheinlichkeit(card, jetzt) >= 0.9;
 }
 
-/** Dexie/JSON können Datumswerte als Strings liefern – vor der Nutzung normalisieren. */
-export function normalisiereCard(card: Card): Card {
-  return {
-    ...card,
-    due: new Date(card.due),
-    last_review: card.last_review ? new Date(card.last_review) : undefined,
-  } as Card;
+/** Gespeicherte Form (ISO-Text) → ts-fsrs-Karte mit Date-Werten. */
+export function normalisiereCard(card: GespeicherteFsrsKarte | Card): Card {
+  const c = { ...card, due: new Date(card.due) } as Card;
+  if (card.last_review) c.last_review = new Date(card.last_review); else delete c.last_review;
+  return c;
+}
+
+/** ts-fsrs-Karte → gespeicherte Form (ISO-Text). */
+export function speicherbar(card: Card): GespeicherteFsrsKarte {
+  const g = { ...card, due: new Date(card.due).toISOString() } as GespeicherteFsrsKarte;
+  if (card.last_review) g.last_review = new Date(card.last_review).toISOString(); else delete g.last_review;
+  return g;
 }
 
 export { State };
