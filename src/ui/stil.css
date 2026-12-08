@@ -180,3 +180,7 @@ textarea { min-height: 6rem; }
   .haupt { padding-left: 1.5rem; padding-right: 1.5rem; }
 }
 .knopf.deaktiviert { opacity: 0.5; }
+
+/* Phase 2 */
+.antwort, .mehrzeilig { white-space: pre-line; }
+h3 { font-size: 1.05rem; margin: 0.75rem 0 0.25rem; }

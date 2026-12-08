@@ -17,6 +17,9 @@ export function DokumentSeite({ id, seite }: { id: string; seite: number }) {
   return (
     <section>
       <h1>{dokument.titel}</h1>
+      <div className="knopf-reihe">
+        <a className="knopf" href={link('vorschlaege', dokument.id)}>Karten vorschlagen</a>
+      </div>
       <form className="pdf-leiste" onSubmit={(e) => { e.preventDefault(); gehe(Number(eingabe)); }}>
         <button type="button" className="knopf" onClick={() => gehe(nr - 1)} disabled={nr <= 1} aria-label="Vorherige Seite">‹</button>
         <label>

@@ -16,7 +16,7 @@ test('Beispielpaket importieren, Stationen sehen, Folie 18 öffnen', async ({ pa
   await page.getByRole('link', { name: 'beispiel-unterlage' }).first().click();
   await page.getByLabel('Seite', { exact: true }).fill('18');
   await page.getByRole('button', { name: 'Springen' }).click();
-  await expect(page.getByText('Seite 18 von 20')).toBeVisible();
+  await expect(page.getByText('Seite 18 von 31')).toBeVisible();
   const canvas = page.getByTestId('pdf-seite');
   await expect(canvas).toHaveAttribute('data-seite', '18');
   await expect(canvas).toHaveAttribute('data-zustand', 'fertig');

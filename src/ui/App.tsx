@@ -10,6 +10,7 @@ import { LernpfadSeite } from './seiten/LernpfadSeite';
 import { BibliothekSeite } from './seiten/BibliothekSeite';
 import { EinstellungenSeite } from './seiten/EinstellungenSeite';
 import { DokumentSeite } from './seiten/DokumentSeite';
+import { VorschlaegeSeite } from './seiten/VorschlaegeSeite';
 
 export function App() {
   const route = useRoute();
@@ -25,6 +26,7 @@ export function App() {
     case 'bibliothek': inhalt = <BibliothekSeite />; break;
     case 'einstellungen': inhalt = <EinstellungenSeite />; break;
     case 'dokument': inhalt = <DokumentSeite id={param ?? ''} seite={Number(route.query.get('seite') ?? 1)} />; break;
+    case 'vorschlaege': inhalt = <VorschlaegeSeite dokumentId={param ?? ''} />; break;
     default: inhalt = <HeuteSeite />;
   }
   return (

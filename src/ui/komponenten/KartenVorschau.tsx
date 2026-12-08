@@ -3,6 +3,7 @@ import type { Karte, Kartentyp } from '../../db/typen';
 
 export const TYP_NAME: Record<Kartentyp, string> = {
   basic: 'Frage', cloze: 'Lückentext', mc: 'Auswahl', reihenfolge: 'Reihenfolge', zuordnung: 'Zuordnung',
+  bildverdecken: 'Bild verdecken',
 };
 
 /** Lückentext mit hervorgehobenen Antworten. */
@@ -33,7 +34,7 @@ export function KartenVorschau({ karte }: { karte: Karte }) {
       )}
       {karte.typ === 'reihenfolge' && <ol>{karte.elemente?.map((e, i) => <li key={i}>{e}</li>)}</ol>}
       {karte.typ === 'zuordnung' && <ul>{karte.paare?.map((p, i) => <li key={i}>{p.element} → <strong>{p.gruppe}</strong></li>)}</ul>}
-      {karte.hinten && <div><span className="leise">{karte.typ === 'basic' ? 'Antwort: ' : 'Zusatz: '}</span><strong>{karte.hinten}</strong></div>}
+      {karte.hinten && <div><span className="leise">{karte.typ === 'basic' ? 'Antwort: ' : 'Zusatz: '}</span><strong className="mehrzeilig">{karte.hinten}</strong></div>}
       {karte.hinweis && <div className="leise">Hinweis: {karte.hinweis}</div>}
     </div>
   );

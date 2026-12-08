@@ -1,8 +1,11 @@
-# CLAUDE.md – OTA-Lern-App (Phase 1)
+# CLAUDE.md – OTA-Lern-App (Phase 1 + Phase 2)
 
-Verbindliche Quelle: `docs/BAUAUFTRAG_PHASE1.md`. Diese Datei fasst sie für die Arbeit zusammen
-und hält Entscheidungen fest, die beim Bauen getroffen wurden. Bei Widerspruch gilt der Bauauftrag.
-**Bei unklaren Anforderungen Kilian fragen statt raten.**
+Verbindliche Quellen: `docs/BAUAUFTRAG_PHASE1.md` und `docs/BAUAUFTRAG_PHASE2.md` (Phase 2 ändert
+Phase 1 nur, wo sie es ausdrücklich sagt). Diese Datei fasst sie für die Arbeit zusammen und hält
+Entscheidungen fest, die beim Bauen getroffen wurden. Bei Widerspruch gilt der Bauauftrag.
+**Bei unklaren Anforderungen Kilian fragen statt raten.** (Phase 2 wurde nachts ohne Rückfragemöglichkeit
+gebaut; dort getroffene Entscheidungen sind unten mit „(Phase 2, entschieden)“ markiert und können
+geändert werden.)
 
 ## Worum es geht
 
@@ -19,8 +22,20 @@ Ein Code für Surface Pro 7 (Edge), iPad Air und iPhone 14 (Safari). Oberfläche
 - Touch zuerst, Treffflächen ≥ 44 px, Hauptknöpfe in der unteren Bildschirmhälfte (Einhandbedienung).
 - Tastatur: Leertaste = aufdecken, 1–4 = bewerten. Dunkelmodus (auto/an/aus).
 - Layout: eine Spalte bis 899 px; ab 900 px zwei Spalten (Karte links, Quellfolie rechts).
-- Nicht bauen (Phase 2/3): KI, Regel-Import aus PDF, Prüfungsmodus/-kalender, Bild-Verdecken,
-  Volltextsuche, Statistik, Server-Sync. Datenmodell (`herkunft: 'regel' | 'hand' | 'ki'`) lässt sie zu.
+- Nicht bauen (Phase 3): mündliche Fallsimulation, praktische Prüfung, Lernpfade für alle 8
+  Kompetenzschwerpunkte, Lerngruppe, Server-Sync.
+
+## Phase-2-Regeln (Bauauftrag Phase 2 §2)
+
+- **Netzwerk – einzige Ausnahme:** Ist die KI in den Einstellungen eingeschaltet und ein API-Schlüssel
+  hinterlegt, darf die App `https://api.anthropic.com` aufrufen, sonst nichts. Der bestehende
+  Netzwerk-E2E-Test bleibt für „KI aus“ grün; ein zweiter prüft „KI an“ (gemockt, kein echter Schlüssel).
+- **KI-Kosten:** Monatsdeckel 5 € (änderbar). Erreicht → alle KI-Funktionen bis zum Monatsersten gesperrt.
+- **API-Schlüssel** liegt nur in IndexedDB (`kieinstellungen`), nie im Export/Lernstand (Test durchsucht Export).
+- **Herkunft und Status:** `regel`, `ki`, `kartenpaket` → `vorgeschlagen` (Prüf-Warteschlange);
+  von Hand selbst erstellt (`hand`) → sofort `geprueft`.
+- Kleine, offline laufende Abhängigkeiten erlaubt (`minisearch`); kein Anthropic-SDK, `fetch` reicht.
+- Dexie-Schema Version 2 mit Migration; Phase-1-Daten bleiben erhalten (`src/db/migration.test.ts`).
 
 ## Technik
 
@@ -99,6 +114,34 @@ e2e/           Playwright-Tests
   in den Einstellungen erneut anforderbar.
 - `dauerMs` eines Lernereignisses wird auf 60 s gekappt (Pausen verfälschen sonst das Tagesziel).
 
+### Phase 2
+
+- **Schema v2 auf einmal** (Phase 2, entschieden): alle neuen Tabellen (`seitentexte`, `glossar`, `bilder`,
+  `pruefungen`, `probeklausuren`, `kiverbrauch`, `kieinstellungen`) kommen in einer Dexie-Version 2,
+  damit es nur eine Migration gibt. Neue Kartenfelder sind optional.
+- **Seitentexte** werden beim PDF-Import (Bibliothek, „PDF zuordnen“) ausgelesen; für PDFs aus einem
+  Lernstand-ZIP gibt es im Vorschlags-Bildschirm „Text auslesen“. `id = <dokumentId>#<seite>`.
+  Zeilen entstehen aus pdf.js-Textstücken nach Grundlinie (Toleranz: halbe kleinere Schrifthöhe).
+- **Bereinigung** (Phase 2, entschieden): „häufige Zeile“ erst ab mindestens 3 Seiten *und* > 30 %
+  (sonst verschwände bei kurzen PDFs jeder Text). Seitenzahl = „12“, „Seite 12“, „12 / 40“, „Folie 3 von 20“.
+- **Abschnitte** (Phase 2, entschieden): „inhaltsreich“ = mindestens 3 Zeilen nach Bereinigung; „taugt als
+  Titel“ = 2–80 Zeichen, enthält Buchstaben, endet nicht auf Satzzeichen. Erste Seite beginnt immer einen
+  Abschnitt. Der Nutzer verschiebt Grenzen (früher/später/entfernen/neu); Station „je Abschnitt“ ist Standard.
+- **Regeln** (Phase 2, entschieden): Begriffspaar-Richtung „A → B“ = deutsch → Fachbegriff. Klammer-Regel nur
+  für Listenpunkte oder Blöcke aus ≥ 2 solchen Zeilen; Klammern mit Ziffern oder „z. B./ca./vgl.“ zählen nicht.
+  Steckbrief braucht ≥ 2 Feld-Zeilen; Organ = Folientitel (ohne „Steckbrief“); Genitiv-Artikel per Faustregel
+  (weibliche Endungen/Wortliste → „der“, sonst „des“). Aufzählung entfällt, wenn alle Punkte Begriffspaare
+  sind (die Klammer-/Pfeil-Regel deckt sie ab) oder die Überschrift eine Reihenfolge nahelegt (dann nur
+  Reihenfolge-Karte). Nummerierte Liste ohne Reihenfolge-Wort → Aufzählung. Fragen-Karten: `hinten` leer,
+  Hinweis „Antwort ergänzen“ (Annehmen bleibt möglich, Bearbeiten verlangt eine Antwort).
+- **Gleicher Vorschlag auf mehreren Seiten** wird zu einer Karte zusammengeführt (Quelle nennt alle Seiten),
+  ebenso Dubletten-Seiten. Karten-ID `regel/<dokumentId>/<hash>` (stabil → erneutes Vorschlagen legt nichts
+  doppelt an), Widerspruch `regel/<dokumentId>/k/<hash>`.
+- **Glossar** bekommt nur Begriffspaare, deren Karten übernommen wurden (abgewählte Paare bleiben draußen).
+- **Testdaten:** `testdaten/beispiel-folien.json` beschreibt die erfundenen Folien; `npm run beispiel-pdf`
+  erzeugt daraus das PDF (31 Seiten; 1–20 wie Phase 1, 21–31 Regel-Muster, Fußzeile, Dublette S. 26 = S. 24,
+  Widerspruch Länge S. 24 ↔ S. 27).
+
 ## Meilensteine (Bauauftrag §9)
 
 | Nr. | Inhalt | Fertig, wenn | Stand |
@@ -109,6 +152,15 @@ e2e/           Playwright-Tests
 | M4 | Lernen mit FSRS, fünf Kartentypen, Melden, Tastenkürzel, 5-Minuten-Modus | Sitzung mit allen Typen läuft durch | erledigt |
 | M5 | Heute-Bildschirm, Tagesziel, Serie mit Jokern, neue pro Tag, Hinweise | Zahlen stimmen mit Testdatensatz | erledigt |
 | M6 | Lernstand-Export/-Import, Speicherstatus, Alles löschen | Abgleich zweier Browser ohne Verlust/Doppelungen | erledigt |
+| M7 | Seitentexte, Bereinigung, Dubletten, Regel-Import, Widersprüche, Glossar | erwartete Vorschläge je Regel, Fußzeile/Dublette weg, Widerspruch erkannt | erledigt |
+| M8 | Karten-Editor, Text von Folie, Lücke per Antippen, Kartenbrowser, Rückgängig | Karte aus Folientext, Bewertung zurückgenommen, Abgleich korrekt | offen |
+| M9 | Bild-Verdecken | 3 Verdeckungen = 3 Abfragen; Touch-E2E | offen |
+| M10 | Volltextsuche, Glossar-Bildschirm | „oesophagus“ findet „Ösophagus“ | offen |
+| M11 | Prüfungskalender, Countdown, Lernplan, .ics | Empfehlung stimmt, .ics importierbar | offen |
+| M12 | Probeklausur, Auswertung, Schwächen-Pfad | Zeitlimit, Note, Schwächen-Pfad | offen |
+| M13 | Statistik | Diagramme mit Testdatensatz korrekt | offen |
+| M14 | KI-Funktionen mit Budget | gemockte Aufrufe, Budgetsperre 5 €, ohne KI keine Netzaufrufe | offen |
+| M15 | Feinschliff | Erste Schritte, Sitzungsabschluss, Schriftgröße, Leistungstest | offen |
 
 Nach jedem Meilenstein: `npm run lint && npm run test && npm run test:e2e` grün, kurzer Bericht, Commit.
 
@@ -123,6 +175,9 @@ Nach jedem Meilenstein: `npm run lint && npm run test && npm run test:e2e` grün
 7. Alle Playwright-Tests in Chromium und WebKit
 8. Keine Netzwerkaufrufe außer eigenem Hosting → E2E mit Request-Abfangen
 9. Einhandbedienung iPhone 14 → E2E prüft Lage der Hauptknöpfe
+
+Phase 2 (§6): 2. Migration → `src/db/migration.test.ts` · 3. Regel-Vorschläge mit Seitenangaben →
+`regelimport.test.ts`, E2E `regelimport.spec.ts`
 
 ## Konventionen
 

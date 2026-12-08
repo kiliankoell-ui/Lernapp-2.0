@@ -3,7 +3,7 @@
 << /Type /Catalog /Pages 2 0 R >>
 endobj
 2 0 obj
-<< /Type /Pages /Kids [5 0 R 7 0 R 9 0 R 11 0 R 13 0 R 15 0 R 17 0 R 19 0 R 21 0 R 23 0 R 25 0 R 27 0 R 29 0 R 31 0 R 33 0 R 35 0 R 37 0 R 39 0 R 41 0 R 43 0 R] /Count 20 >>
+<< /Type /Pages /Kids [5 0 R 7 0 R 9 0 R 11 0 R 13 0 R 15 0 R 17 0 R 19 0 R 21 0 R 23 0 R 25 0 R 27 0 R 29 0 R 31 0 R 33 0 R 35 0 R 37 0 R 39 0 R 41 0 R 43 0 R 45 0 R 47 0 R 49 0 R 51 0 R 53 0 R 55 0 R 57 0 R 59 0 R 61 0 R 63 0 R 65 0 R] /Count 31 >>
 endobj
 3 0 obj
 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
@@ -230,12 +230,12 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 842 595] /Resources << /Font << /F1 3 0 R >> >> /Contents 36 0 R >>
 endobj
 38 0 obj
-<< /Length 309 >>
+<< /Length 311 >>
 stream
 BT /F1 28 Tf 60 500 Td (Beispiel-Unterlage - Folie 18) Tj ET
 BT /F1 16 Tf 60 440 Td (Erfundener Testinhalt fuer die OTA-Lern-App.) Tj ET
 BT /F1 16 Tf 60 412 Td (Diese Seite hat die Nummer 18.) Tj ET
-BT /F1 16 Tf 60 384 Td (Hier steht der Inhalt von Folie 18 (Magen).) Tj ET
+BT /F1 16 Tf 60 384 Td (Hier steht der Inhalt von Folie 18 \(Magen\).) Tj ET
 BT /F1 120 Tf 560 120 Td (18) Tj ET
 endstream
 endobj
@@ -268,54 +268,226 @@ endobj
 43 0 obj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 842 595] /Resources << /Font << /F1 3 0 R >> >> /Contents 42 0 R >>
 endobj
+44 0 obj
+<< /Length 281 >>
+stream
+BT /F1 28 Tf 60 500 Td (Fachbegriffe Verdauung) Tj ET
+BT /F1 16 Tf 60 440 Td (Magen -> Gaster) Tj ET
+BT /F1 16 Tf 60 412 Td (Dünndarm -> Enteron) Tj ET
+BT /F1 16 Tf 60 384 Td (Leber -> Hepar) Tj ET
+BT /F1 10 Tf 60 30 Td (Kurs ATA/OTA L 25) Tj ET
+BT /F1 120 Tf 560 120 Td (21) Tj ET
+endstream
+endobj
+45 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 842 595] /Resources << /Font << /F1 3 0 R >> >> /Contents 44 0 R >>
+endobj
+46 0 obj
+<< /Length 126 >>
+stream
+BT /F1 28 Tf 60 500 Td (Speiseröhre) Tj ET
+BT /F1 10 Tf 60 30 Td (Kurs ATA/OTA L 25) Tj ET
+BT /F1 120 Tf 560 120 Td (22) Tj ET
+endstream
+endobj
+47 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 842 595] /Resources << /Font << /F1 3 0 R >> >> /Contents 46 0 R >>
+endobj
+48 0 obj
+<< /Length 373 >>
+stream
+BT /F1 28 Tf 60 500 Td (Aufbau der Speiseröhre) Tj ET
+BT /F1 16 Tf 60 440 Td (• Speiseröhre \(Ösophagus\)) Tj ET
+BT /F1 16 Tf 60 412 Td (• Rachen \(Pharynx\)) Tj ET
+BT /F1 16 Tf 60 384 Td (• Kehldeckel \(Epiglottis\)) Tj ET
+BT /F1 16 Tf 60 356 Td (Quelle: erfundenes Lehrbuch, S. 12) Tj ET
+BT /F1 10 Tf 60 30 Td (Kurs ATA/OTA L 25) Tj ET
+BT /F1 120 Tf 560 120 Td (23) Tj ET
+endstream
+endobj
+49 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 842 595] /Resources << /Font << /F1 3 0 R >> >> /Contents 48 0 R >>
+endobj
+50 0 obj
+<< /Length 278 >>
+stream
+BT /F1 28 Tf 60 500 Td (Ösophagus) Tj ET
+BT /F1 16 Tf 60 440 Td (Länge: 25–30 cm) Tj ET
+BT /F1 16 Tf 60 412 Td (Durchmesser: 2 cm) Tj ET
+BT /F1 16 Tf 60 384 Td (Lage: hinter der Luftröhre) Tj ET
+BT /F1 10 Tf 60 30 Td (Kurs ATA/OTA L 25) Tj ET
+BT /F1 120 Tf 560 120 Td (24) Tj ET
+endstream
+endobj
+51 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 842 595] /Resources << /Font << /F1 3 0 R >> >> /Contents 50 0 R >>
+endobj
+52 0 obj
+<< /Length 309 >>
+stream
+BT /F1 28 Tf 60 500 Td (Engstellen der Speiseröhre \(von oben nach unten\)) Tj ET
+BT /F1 16 Tf 60 440 Td (1. Ringknorpelenge) Tj ET
+BT /F1 16 Tf 60 412 Td (2. Aortenenge) Tj ET
+BT /F1 16 Tf 60 384 Td (3. Zwerchfellenge) Tj ET
+BT /F1 10 Tf 60 30 Td (Kurs ATA/OTA L 25) Tj ET
+BT /F1 120 Tf 560 120 Td (25) Tj ET
+endstream
+endobj
+53 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 842 595] /Resources << /Font << /F1 3 0 R >> >> /Contents 52 0 R >>
+endobj
+54 0 obj
+<< /Length 278 >>
+stream
+BT /F1 28 Tf 60 500 Td (Ösophagus) Tj ET
+BT /F1 16 Tf 60 440 Td (Länge: 25–30 cm) Tj ET
+BT /F1 16 Tf 60 412 Td (Durchmesser: 2 cm) Tj ET
+BT /F1 16 Tf 60 384 Td (Lage: hinter der Luftröhre) Tj ET
+BT /F1 10 Tf 60 30 Td (Kurs ATA/OTA L 25) Tj ET
+BT /F1 120 Tf 560 120 Td (26) Tj ET
+endstream
+endobj
+55 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 842 595] /Resources << /Font << /F1 3 0 R >> >> /Contents 54 0 R >>
+endobj
+56 0 obj
+<< /Length 217 >>
+stream
+BT /F1 28 Tf 60 500 Td (Ösophagus) Tj ET
+BT /F1 16 Tf 60 440 Td (Länge: 30 cm) Tj ET
+BT /F1 16 Tf 60 412 Td (Durchmesser: 2 cm) Tj ET
+BT /F1 10 Tf 60 30 Td (Kurs ATA/OTA L 25) Tj ET
+BT /F1 120 Tf 560 120 Td (27) Tj ET
+endstream
+endobj
+57 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 842 595] /Resources << /Font << /F1 3 0 R >> >> /Contents 56 0 R >>
+endobj
+58 0 obj
+<< /Length 123 >>
+stream
+BT /F1 28 Tf 60 500 Td (Dickdarm) Tj ET
+BT /F1 10 Tf 60 30 Td (Kurs ATA/OTA L 25) Tj ET
+BT /F1 120 Tf 560 120 Td (28) Tj ET
+endstream
+endobj
+59 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 842 595] /Resources << /Font << /F1 3 0 R >> >> /Contents 58 0 R >>
+endobj
+60 0 obj
+<< /Length 347 >>
+stream
+BT /F1 28 Tf 60 500 Td (Hauptaufgaben des Dickdarms) Tj ET
+BT /F1 16 Tf 60 440 Td (• Wasser resorbieren) Tj ET
+BT /F1 16 Tf 60 412 Td (• Elektrolyte aufnehmen) Tj ET
+BT /F1 16 Tf 60 384 Td (• Stuhl eindicken) Tj ET
+BT /F1 16 Tf 60 356 Td (• Stuhl speichern) Tj ET
+BT /F1 10 Tf 60 30 Td (Kurs ATA/OTA L 25) Tj ET
+BT /F1 120 Tf 560 120 Td (29) Tj ET
+endstream
+endobj
+61 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 842 595] /Resources << /Font << /F1 3 0 R >> >> /Contents 60 0 R >>
+endobj
+62 0 obj
+<< /Length 309 >>
+stream
+BT /F1 28 Tf 60 500 Td (Wiederholungsfragen) Tj ET
+BT /F1 16 Tf 60 440 Td (Was ist der Ösophagus?) Tj ET
+BT /F1 16 Tf 60 412 Td (Welche Aufgaben hat der Dickdarm?) Tj ET
+BT /F1 16 Tf 60 384 Td (https://example.org/quiz) Tj ET
+BT /F1 10 Tf 60 30 Td (Kurs ATA/OTA L 25) Tj ET
+BT /F1 120 Tf 560 120 Td (30) Tj ET
+endstream
+endobj
+63 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 842 595] /Resources << /Font << /F1 3 0 R >> >> /Contents 62 0 R >>
+endobj
+64 0 obj
+<< /Length 329 >>
+stream
+BT /F1 28 Tf 60 500 Td (Schichten der Darmwand \(von innen nach außen\)) Tj ET
+BT /F1 16 Tf 60 440 Td (• Mukosa) Tj ET
+BT /F1 16 Tf 60 412 Td (• Submukosa) Tj ET
+BT /F1 16 Tf 60 384 Td (• Muskularis) Tj ET
+BT /F1 16 Tf 60 356 Td (• Serosa) Tj ET
+BT /F1 10 Tf 60 30 Td (Kurs ATA/OTA L 25) Tj ET
+BT /F1 120 Tf 560 120 Td (31) Tj ET
+endstream
+endobj
+65 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 842 595] /Resources << /Font << /F1 3 0 R >> >> /Contents 64 0 R >>
+endobj
 xref
-0 44
+0 66
 0000000000 65535 f 
 0000000009 00000 n 
 0000000058 00000 n 
-0000000247 00000 n 
-0000000344 00000 n 
-0000000684 00000 n 
-0000000810 00000 n 
-0000001150 00000 n 
-0000001276 00000 n 
-0000001616 00000 n 
-0000001742 00000 n 
-0000002083 00000 n 
-0000002211 00000 n 
-0000002552 00000 n 
-0000002680 00000 n 
-0000003021 00000 n 
-0000003149 00000 n 
-0000003490 00000 n 
-0000003618 00000 n 
-0000003959 00000 n 
-0000004087 00000 n 
-0000004428 00000 n 
-0000004556 00000 n 
-0000004900 00000 n 
-0000005028 00000 n 
-0000005372 00000 n 
-0000005500 00000 n 
-0000005844 00000 n 
-0000005972 00000 n 
-0000006316 00000 n 
-0000006444 00000 n 
-0000006788 00000 n 
-0000006916 00000 n 
-0000007260 00000 n 
-0000007388 00000 n 
-0000007732 00000 n 
-0000007860 00000 n 
-0000008204 00000 n 
-0000008332 00000 n 
-0000008693 00000 n 
-0000008821 00000 n 
-0000009165 00000 n 
-0000009293 00000 n 
-0000009637 00000 n 
+0000000324 00000 n 
+0000000421 00000 n 
+0000000761 00000 n 
+0000000887 00000 n 
+0000001227 00000 n 
+0000001353 00000 n 
+0000001693 00000 n 
+0000001819 00000 n 
+0000002160 00000 n 
+0000002288 00000 n 
+0000002629 00000 n 
+0000002757 00000 n 
+0000003098 00000 n 
+0000003226 00000 n 
+0000003567 00000 n 
+0000003695 00000 n 
+0000004036 00000 n 
+0000004164 00000 n 
+0000004505 00000 n 
+0000004633 00000 n 
+0000004977 00000 n 
+0000005105 00000 n 
+0000005449 00000 n 
+0000005577 00000 n 
+0000005921 00000 n 
+0000006049 00000 n 
+0000006393 00000 n 
+0000006521 00000 n 
+0000006865 00000 n 
+0000006993 00000 n 
+0000007337 00000 n 
+0000007465 00000 n 
+0000007809 00000 n 
+0000007937 00000 n 
+0000008281 00000 n 
+0000008409 00000 n 
+0000008772 00000 n 
+0000008900 00000 n 
+0000009244 00000 n 
+0000009372 00000 n 
+0000009716 00000 n 
+0000009844 00000 n 
+0000010177 00000 n 
+0000010305 00000 n 
+0000010483 00000 n 
+0000010611 00000 n 
+0000011036 00000 n 
+0000011164 00000 n 
+0000011494 00000 n 
+0000011622 00000 n 
+0000011983 00000 n 
+0000012111 00000 n 
+0000012441 00000 n 
+0000012569 00000 n 
+0000012838 00000 n 
+0000012966 00000 n 
+0000013141 00000 n 
+0000013269 00000 n 
+0000013668 00000 n 
+0000013796 00000 n 
+0000014157 00000 n 
+0000014285 00000 n 
+0000014666 00000 n 
 trailer
-<< /Size 44 /Root 1 0 R >>
+<< /Size 66 /Root 1 0 R >>
 startxref
-9765
+14794
 %%EOF

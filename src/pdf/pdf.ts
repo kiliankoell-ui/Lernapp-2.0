@@ -1,6 +1,7 @@
 import * as pdfjs from 'pdfjs-dist';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
+import { stueckeZuZeilen, type TextStueck } from '../domain/textzeilen';
 
 pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
 
@@ -44,4 +45,27 @@ export function vergissPdf(schluessel?: string): void {
 export async function zaehleSeiten(daten: ArrayBuffer): Promise<number> {
   const dok = await oeffnePdf(daten);
   try { return dok.numPages; } finally { await dok.loadingTask.destroy(); }
+}
+
+/** Liest den Text jeder Seite als Zeilen (für Regel-Import, Suche und KI). */
+export async function leseSeitenZeilen(daten: ArrayBuffer, fortschritt?: (seite: number, gesamt: number) => void): Promise<string[][]> {
+  const dok = await oeffnePdf(daten);
+  try {
+    const ergebnis: string[][] = [];
+    for (let n = 1; n <= dok.numPages; n++) {
+      const seite = await dok.getPage(n);
+      const inhalt = await seite.getTextContent();
+      const stuecke: TextStueck[] = [];
+      for (const item of inhalt.items) {
+        if (!('str' in item)) continue;
+        stuecke.push({ str: item.str, x: item.transform[4], y: item.transform[5], hoehe: item.height, breite: item.width });
+      }
+      ergebnis.push(stueckeZuZeilen(stuecke));
+      seite.cleanup();
+      fortschritt?.(n, dok.numPages);
+    }
+    return ergebnis;
+  } finally {
+    await dok.loadingTask.destroy();
+  }
 }
