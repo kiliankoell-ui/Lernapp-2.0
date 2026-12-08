@@ -87,7 +87,7 @@ e2e/           Playwright-Tests
 | --- | --- | --- | --- |
 | M1 | Gerüst, PWA, Dexie-Schema, Routing, Layout 1/2-spaltig, Dunkelmodus, Deployment (GitHub Actions → Pages) | installierbar + offline öffnen (E2E: Service Worker, Offline-Reload) | erledigt |
 | M2 | Kartenpaket-Import (zod), Lernpfad-Ansicht, PDF-Import + -Ansicht | Beispielpaket importiert, Stationen sichtbar, Folie 18 öffnet | erledigt |
-| M3 | Prüf-Warteschlange, Bearbeiten, Konfliktanzeige | annehmen, ändern, verwerfen | offen |
+| M3 | Prüf-Warteschlange, Bearbeiten, Konfliktanzeige | annehmen, ändern, verwerfen | erledigt |
 | M4 | Lernen mit FSRS, fünf Kartentypen, Melden, Tastenkürzel, 5-Minuten-Modus | Sitzung mit allen Typen läuft durch | offen |
 | M5 | Heute-Bildschirm, Tagesziel, Serie mit Jokern, neue pro Tag, Hinweise | Zahlen stimmen mit Testdatensatz | offen |
 | M6 | Lernstand-Export/-Import, Speicherstatus, Alles löschen | Abgleich zweier Browser ohne Verlust/Doppelungen | offen |
