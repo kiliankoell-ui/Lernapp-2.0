@@ -1,0 +1,44 @@
+{
+  "format": "ota-lernapp-kartenpaket",
+  "version": 1,
+  "paket": {
+    "id": "beispiel-gi",
+    "titel": "Beispielpaket Verdauung (erfunden)",
+    "erstellt": "2026-12-01",
+    "quelle": { "dokumentDateiname": "beispiel-unterlage.pdf", "seiten": 20 }
+  },
+  "lernpfad": {
+    "id": "beispiel-gi-pfad",
+    "titel": "Verdauungstrakt – Beispiel",
+    "schwerpunkte": ["Anatomie", "Physiologie"],
+    "stationen": [
+      { "id": "mund", "titel": "Mundhöhle und Speiseröhre", "reihenfolge": 1 },
+      { "id": "magen", "titel": "Magen", "reihenfolge": 2 },
+      { "id": "darm", "titel": "Dünn- und Dickdarm", "reihenfolge": 3 }
+    ]
+  },
+  "konflikte": [
+    {
+      "id": "laenge-speiseroehre",
+      "thema": "Länge der Speiseröhre",
+      "aussagen": [
+        { "text": "Die Speiseröhre ist etwa 25 cm lang.", "seite": 4 },
+        { "text": "Die Speiseröhre ist etwa 30 cm lang.", "seite": 6 }
+      ]
+    }
+  ],
+  "karten": [
+    { "id": "k01", "station": "mund", "typ": "basic", "vorne": "Wie heißt der Fachbegriff für Speiseröhre?", "hinten": "Ösophagus", "quelle": { "seiten": [3] } },
+    { "id": "k02", "station": "mund", "typ": "basic", "vorne": "Wie lang ist die Speiseröhre ungefähr?", "hinten": "ca. 25 cm", "quelle": { "seiten": [4, 6] }, "hinweis": "Die Unterlagen nennen unterschiedliche Werte.", "konflikte": ["laenge-speiseroehre"] },
+    { "id": "k03", "station": "mund", "typ": "cloze", "vorne": "Der Speichel enthält das Enzym {{c1::Amylase}}, das {{c2::Stärke}} spaltet.", "quelle": { "seiten": [5] } },
+    { "id": "k04", "station": "mund", "typ": "reihenfolge", "vorne": "Ordne die Abschnitte in Richtung des Nahrungsbreis.", "elemente": ["Mundhöhle", "Rachen", "Speiseröhre", "Magen"], "quelle": { "seiten": [7] } },
+    { "id": "k05", "station": "magen", "typ": "basic", "vorne": "Welche Zellen bilden die Salzsäure im Magen?", "hinten": "Belegzellen (Parietalzellen)", "quelle": { "seiten": [18] } },
+    { "id": "k06", "station": "magen", "typ": "mc", "vorne": "Welche Aufgaben hat die Magensäure? (Mehrfachauswahl)", "optionen": ["Keime abtöten", "Eiweiß denaturieren", "Fett emulgieren", "Glukose aufnehmen"], "richtig": [0, 1], "quelle": { "seiten": [18] } },
+    { "id": "k07", "station": "magen", "typ": "cloze", "vorne": "Der Magenausgang heißt {{c1::Pylorus}}.", "hinten": "Pförtner", "quelle": { "seiten": [12] } },
+    { "id": "k08", "station": "magen", "typ": "zuordnung", "vorne": "Ordne die Zellen ihrem Produkt zu.", "paare": [ { "element": "Hauptzellen", "gruppe": "Pepsinogen" }, { "element": "Belegzellen", "gruppe": "Salzsäure" }, { "element": "Nebenzellen", "gruppe": "Schleim" } ], "quelle": { "seiten": [14] } },
+    { "id": "k09", "station": "darm", "typ": "basic", "vorne": "Nenne die drei Abschnitte des Dünndarms.", "hinten": "Duodenum, Jejunum, Ileum", "quelle": { "seiten": [15] } },
+    { "id": "k10", "station": "darm", "typ": "reihenfolge", "vorne": "Ordne die Abschnitte des Dünndarms von oral nach aboral.", "elemente": ["Duodenum", "Jejunum", "Ileum"], "quelle": { "seiten": [15] } },
+    { "id": "k11", "station": "darm", "typ": "mc", "vorne": "Wo wird Vitamin B12 hauptsächlich aufgenommen?", "optionen": ["Duodenum", "Jejunum", "terminales Ileum", "Kolon"], "richtig": [2], "quelle": { "seiten": [16] } },
+    { "id": "k12", "station": "darm", "typ": "zuordnung", "vorne": "Ordne die Abschnitte Dünndarm oder Dickdarm zu.", "paare": [ { "element": "Jejunum", "gruppe": "Dünndarm" }, { "element": "Zäkum", "gruppe": "Dickdarm" }, { "element": "Ileum", "gruppe": "Dünndarm" }, { "element": "Sigma", "gruppe": "Dickdarm" } ], "quelle": { "seiten": [17] } }
+  ]
+}

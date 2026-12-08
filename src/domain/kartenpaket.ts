@@ -1,0 +1,237 @@
+import { z } from 'zod';
+import type { LernDb } from '../db/db';
+import type { Karte, Konflikt, Lernpfad, Paket } from '../db/typen';
+import { lueckenNummern } from './cloze';
+
+// Schema für *.kartenpaket.json (Bauauftrag §5).
+
+const text = z.string().trim().min(1);
+const seitenListe = z.array(z.number().int().positive()).min(1);
+
+const quelleKarte = z.object({
+  seiten: seitenListe,
+  dokumentDateiname: text.optional(),
+});
+
+const basisKarte = {
+  id: text,
+  station: text,
+  vorne: text,
+  hinten: z.string().optional(),
+  quelle: quelleKarte,
+  hinweis: z.string().optional(),
+  konflikte: z.array(text).optional(),
+};
+
+const karteSchema = z.discriminatedUnion('typ', [
+  z.object({ ...basisKarte, typ: z.literal('basic'), hinten: text }),
+  z.object({ ...basisKarte, typ: z.literal('cloze') }),
+  z.object({
+    ...basisKarte, typ: z.literal('mc'),
+    optionen: z.array(text).min(2), richtig: z.array(z.number().int().nonnegative()).min(1),
+  }),
+  z.object({ ...basisKarte, typ: z.literal('reihenfolge'), elemente: z.array(text).min(2) }),
+  z.object({
+    ...basisKarte, typ: z.literal('zuordnung'),
+    paare: z.array(z.object({ element: text, gruppe: text })).min(2),
+  }),
+]);
+
+export const kartenpaketSchema = z.object({
+  format: z.literal('ota-lernapp-kartenpaket'),
+  version: z.literal(1),
+  paket: z.object({
+    id: text,
+    titel: text,
+    erstellt: text,
+    quelle: z.object({ dokumentDateiname: text, seiten: z.number().int().positive() }),
+  }),
+  lernpfad: z.object({
+    id: text,
+    titel: text,
+    schwerpunkte: z.array(z.string()).default([]),
+    stationen: z.array(z.object({ id: text, titel: text, reihenfolge: z.number() })).min(1),
+  }),
+  konflikte: z.array(z.object({
+    id: text,
+    thema: text,
+    aussagen: z.array(z.object({ text: text, seite: z.number().int().positive() })).min(2),
+  })).default([]),
+  karten: z.array(karteSchema).min(1),
+}).superRefine((p, ctx) => {
+  const stationen = new Set(p.lernpfad.stationen.map((s) => s.id));
+  const konflikte = new Set(p.konflikte.map((k) => k.id));
+  const ids = new Set<string>();
+  p.karten.forEach((k, i) => {
+    const pfad = ['karten', i];
+    if (ids.has(k.id)) ctx.addIssue({ code: 'custom', path: [...pfad, 'id'], message: `Karten-ID „${k.id}“ kommt doppelt vor` });
+    ids.add(k.id);
+    if (!stationen.has(k.station)) ctx.addIssue({ code: 'custom', path: [...pfad, 'station'], message: `Station „${k.station}“ gibt es im Lernpfad nicht` });
+    for (const kid of k.konflikte ?? []) {
+      if (!konflikte.has(kid)) ctx.addIssue({ code: 'custom', path: [...pfad, 'konflikte'], message: `Widerspruch „${kid}“ ist nicht beschrieben` });
+    }
+    if (k.typ === 'cloze' && lueckenNummern(k.vorne).length === 0) {
+      ctx.addIssue({ code: 'custom', path: [...pfad, 'vorne'], message: 'Lückentext ohne Lücke ({{c1::…}} fehlt)' });
+    }
+    if (k.typ === 'mc' && k.richtig.some((r) => r >= k.optionen.length)) {
+      ctx.addIssue({ code: 'custom', path: [...pfad, 'richtig'], message: 'Richtige Antwort verweist auf eine Option, die es nicht gibt' });
+    }
+    if (k.typ === 'zuordnung' && new Set(k.paare.map((x) => x.gruppe)).size < 2) {
+      ctx.addIssue({ code: 'custom', path: [...pfad, 'paare'], message: 'Zuordnung braucht mindestens zwei Gruppen' });
+    }
+    for (const s of k.quelle.seiten) {
+      if (!k.quelle.dokumentDateiname && s > p.paket.quelle.seiten) {
+        ctx.addIssue({ code: 'custom', path: [...pfad, 'quelle', 'seiten'], message: `Seite ${s} liegt hinter dem Ende der Unterlage (${p.paket.quelle.seiten} Seiten)` });
+      }
+    }
+  });
+});
+
+export type Kartenpaket = z.infer<typeof kartenpaketSchema>;
+
+function pfadText(pfad: PropertyKey[], roh: unknown): string {
+  let s = '';
+  for (const teil of pfad) s += typeof teil === 'number' ? `[${teil}]` : (s ? '.' : '') + String(teil);
+  // Bei Karten die ID nennen, damit man die Stelle in der Datei findet.
+  if (pfad[0] === 'karten' && typeof pfad[1] === 'number') {
+    const karten = (roh as { karten?: { id?: unknown }[] })?.karten;
+    const id = karten?.[pfad[1]]?.id;
+    if (typeof id === 'string') s = `Karte „${id}“ (Nr. ${pfad[1] + 1})` + s.slice(`karten[${pfad[1]}]`.length);
+  }
+  return s || 'Datei';
+}
+
+function meldung(issue: z.core.$ZodIssue): string {
+  switch (issue.code) {
+    case 'invalid_type':
+      return issue.input === undefined ? 'fehlt' : `hat den falschen Typ (erwartet: ${issue.expected})`;
+    case 'invalid_value':
+      return `hat einen ungültigen Wert (erlaubt: ${issue.values.map((v) => JSON.stringify(v)).join(', ')})`;
+    case 'invalid_union':
+      return 'hat einen unbekannten Kartentyp (erlaubt: basic, cloze, mc, reihenfolge, zuordnung)';
+    case 'too_small':
+      return issue.origin === 'array' ? `braucht mindestens ${issue.minimum} Einträge` : 'ist leer oder zu klein';
+    case 'custom':
+      return issue.message;
+    default:
+      return issue.message;
+  }
+}
+
+export type PruefErgebnis =
+  | { ok: true; paket: Kartenpaket }
+  | { ok: false; fehler: string[] };
+
+/** Prüft den Dateiinhalt und liefert verständliche deutsche Fehlermeldungen. */
+export function pruefeKartenpaket(dateiText: string): PruefErgebnis {
+  let roh: unknown;
+  try {
+    roh = JSON.parse(dateiText);
+  } catch {
+    return { ok: false, fehler: ['Die Datei ist keine gültige JSON-Datei (vielleicht beschädigt oder unvollständig).'] };
+  }
+  if (typeof roh !== 'object' || roh === null || (roh as { format?: unknown }).format !== 'ota-lernapp-kartenpaket') {
+    return { ok: false, fehler: ['Die Datei ist kein Kartenpaket der OTA-Lern-App (Feld „format“ fehlt oder stimmt nicht).'] };
+  }
+  const r = kartenpaketSchema.safeParse(roh);
+  if (r.success) return { ok: true, paket: r.data };
+  const fehler = r.error.issues.slice(0, 20).map((i) => {
+    const wo = pfadText(i.path, roh);
+    return i.code === 'custom' ? `${wo}: ${meldung(i)}` : `${wo} ${meldung(i)}`;
+  });
+  if (r.error.issues.length > 20) fehler.push(`… und ${r.error.issues.length - 20} weitere Fehler.`);
+  return { ok: false, fehler };
+}
+
+export const paketKarteId = (paketId: string, karteId: string) => `${paketId}/${karteId}`;
+
+type KartenInhalt = Omit<Karte, 'status' | 'geaendertAm' | 'bearbeitet' | 'herkunft'>;
+
+function inhaltAusPaket(p: Kartenpaket, k: Kartenpaket['karten'][number]): KartenInhalt {
+  const basis: KartenInhalt = {
+    id: paketKarteId(p.paket.id, k.id),
+    paketId: p.paket.id,
+    lernpfadId: p.lernpfad.id,
+    stationId: k.station,
+    typ: k.typ,
+    vorne: k.vorne,
+    quelle: { dokumentDateiname: k.quelle.dokumentDateiname ?? p.paket.quelle.dokumentDateiname, seiten: k.quelle.seiten },
+  };
+  if (k.hinten !== undefined && k.hinten !== '') basis.hinten = k.hinten;
+  if (k.hinweis) basis.hinweis = k.hinweis;
+  if (k.konflikte?.length) basis.konfliktIds = k.konflikte.map((id) => paketKarteId(p.paket.id, id));
+  if (k.typ === 'mc') { basis.optionen = k.optionen; basis.richtig = [...k.richtig].sort((a, b) => a - b); }
+  if (k.typ === 'reihenfolge') basis.elemente = k.elemente;
+  if (k.typ === 'zuordnung') basis.paare = k.paare;
+  return basis;
+}
+
+const INHALTSFELDER = ['lernpfadId', 'stationId', 'typ', 'vorne', 'hinten', 'optionen', 'richtig', 'elemente',
+  'paare', 'quelle', 'hinweis', 'konfliktIds'] as const;
+
+export function gleicherInhalt(a: Partial<Karte>, b: Partial<Karte>): boolean {
+  return INHALTSFELDER.every((f) => JSON.stringify(a[f] ?? null) === JSON.stringify(b[f] ?? null));
+}
+
+export interface ImportBericht {
+  paketTitel: string;
+  neu: number;
+  aktualisiert: number;
+  uebersprungen: number;
+}
+
+/**
+ * Übernimmt ein geprüftes Paket. Neue Karten: herkunft 'kartenpaket', status 'vorgeschlagen'.
+ * Re-Import: vom Nutzer bearbeitete oder unveränderte Karten werden übersprungen; geänderte Karten
+ * werden aktualisiert und müssen erneut geprüft werden.
+ */
+export async function uebernehmeKartenpaket(p: Kartenpaket, d: LernDb, jetzt: Date): Promise<ImportBericht> {
+  const zeit = jetzt.toISOString();
+  const bericht: ImportBericht = { paketTitel: p.paket.titel, neu: 0, aktualisiert: 0, uebersprungen: 0 };
+
+  await d.transaction('rw', [d.karten, d.lernpfade, d.konflikte, d.pakete], async () => {
+    const lernpfad: Lernpfad = {
+      id: p.lernpfad.id, titel: p.lernpfad.titel, schwerpunkte: p.lernpfad.schwerpunkte,
+      stationen: [...p.lernpfad.stationen].sort((a, b) => a.reihenfolge - b.reihenfolge),
+    };
+    await d.lernpfade.put(lernpfad);
+
+    for (const k of p.konflikte) {
+      const id = paketKarteId(p.paket.id, k.id);
+      const alt = await d.konflikte.get(id);
+      const neuK: Konflikt = { id, thema: k.thema, aussagen: k.aussagen };
+      if (alt?.aufgeloest) neuK.aufgeloest = alt.aufgeloest;
+      await d.konflikte.put(neuK);
+    }
+
+    const paket: Paket = {
+      id: p.paket.id, titel: p.paket.titel, erstellt: p.paket.erstellt,
+      dokumentDateiname: p.paket.quelle.dokumentDateiname, seiten: p.paket.quelle.seiten,
+      lernpfadId: p.lernpfad.id, importiertAm: zeit,
+    };
+    await d.pakete.put(paket);
+
+    for (const k of p.karten) {
+      const inhalt = inhaltAusPaket(p, k);
+      const alt = await d.karten.get(inhalt.id);
+      if (!alt) {
+        await d.karten.add({ ...inhalt, herkunft: 'kartenpaket', status: 'vorgeschlagen', geaendertAm: zeit });
+        bericht.neu++;
+      } else if (alt.bearbeitet || gleicherInhalt(alt, inhalt)) {
+        bericht.uebersprungen++;
+      } else {
+        await d.karten.put({ ...inhalt, herkunft: alt.herkunft, status: 'vorgeschlagen', geaendertAm: zeit });
+        bericht.aktualisiert++;
+      }
+    }
+  });
+  return bericht;
+}
+
+export type ImportErgebnis = ({ ok: true } & ImportBericht) | { ok: false; fehler: string[] };
+
+export async function importiereKartenpaket(dateiText: string, d: LernDb, jetzt: Date = new Date()): Promise<ImportErgebnis> {
+  const pruefung = pruefeKartenpaket(dateiText);
+  if (!pruefung.ok) return pruefung;
+  return { ok: true, ...(await uebernehmeKartenpaket(pruefung.paket, d, jetzt)) };
+}

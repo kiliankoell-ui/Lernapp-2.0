@@ -1,0 +1,49 @@
+import { useLiveQuery } from 'dexie-react-hooks';
+import { db } from '../../db/db';
+import { GESCHAFFT_AB, lernpfadFortschritt } from '../../domain/fortschritt';
+import { link } from '../../router';
+import { useFsrsZustaende } from '../daten';
+
+export function LernpfadSeite() {
+  const lernpfade = useLiveQuery(() => db.lernpfade.toArray(), []);
+  const karten = useLiveQuery(() => db.karten.toArray(), []);
+  const zustaende = useFsrsZustaende();
+  if (!lernpfade || !karten || !zustaende) return <section><h1>Lernpfad</h1></section>;
+  const jetzt = new Date();
+
+  if (lernpfade.length === 0) {
+    return (
+      <section>
+        <h1>Lernpfad</h1>
+        <p className="leise">Noch kein Lernpfad. <a href={link('bibliothek')}>Kartenpaket importieren</a></p>
+      </section>
+    );
+  }
+  return (
+    <section>
+      <h1>Lernpfad</h1>
+      {lernpfade.map((lp) => (
+        <div key={lp.id} className="stapel">
+          <h2>{lp.titel}</h2>
+          {lp.schwerpunkte.length > 0 && <p className="leise">Schwerpunkte: {lp.schwerpunkte.join(', ')}</p>}
+          <ol className="liste" aria-label={`Stationen von ${lp.titel}`}>
+            {lernpfadFortschritt(lp, karten, zustaende, jetzt).map((s, i) => (
+              <li key={s.stationId} className="stapel" data-testid="station">
+                <div style={{ display: 'flex', justifyContent: 'space-between', gap: '0.5rem', alignItems: 'baseline' }}>
+                  <strong>{i + 1}. {s.titel}</strong>
+                  {s.geschafft && <span className="marke geschafft">geschafft</span>}
+                </div>
+                <div className="balken" role="progressbar" aria-label={`Fortschritt ${s.titel}`}
+                     aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(s.anteil * 100)}>
+                  <span style={{ width: `${Math.round(s.anteil * 100)}%` }} />
+                </div>
+                <span className="leise">{s.sicher} von {s.karten} Karten sicher</span>
+              </li>
+            ))}
+          </ol>
+          <p className="leise">Eine Station gilt ab {GESCHAFFT_AB * 100} % sicheren Karten als geschafft.</p>
+        </div>
+      ))}
+    </section>
+  );
+}

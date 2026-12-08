@@ -160,3 +160,14 @@ vite.config.ts.timestamp-*
 *.kartenpaket.json
 lernstand-*.json
 *.pdf
+
+# --- OTA-Lern-App: keine Lerninhalte ins Repository (Bauauftrag §8) ---
+*.kartenpaket.json
+!testdaten/*.kartenpaket.json
+*.pdf
+!testdaten/*.pdf
+lernstand-*.json
+lernstand-*.zip
+test-results/
+playwright-report/
+public/pdfjs/

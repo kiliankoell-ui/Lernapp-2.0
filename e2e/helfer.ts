@@ -1,0 +1,61 @@
+import { test as basis, expect, type Page } from '@playwright/test';
+
+// Abnahmekriterium 8: keine Netzwerkaufrufe außer zum eigenen Hosting.
+// Alle Anfragen des Kontexts (Seiten und Service Worker) werden mitgeschnitten; jede an einen
+// fremden Host lässt den Test scheitern. Bewusst ohne context.route(): Routing umgeht den Service Worker.
+export const test = basis.extend<{ fremdeAnfragen: string[] }>({
+  fremdeAnfragen: [async ({ context, baseURL }, use) => {
+    const eigen = new URL(baseURL!).host;
+    const fremde: string[] = [];
+    context.on('request', (req) => {
+      const url = new URL(req.url());
+      if (['http:', 'https:', 'ws:', 'wss:'].includes(url.protocol) && url.host !== eigen) fremde.push(url.href);
+    });
+    await use(fremde);
+    expect(fremde, 'Fremde Netzwerkaufrufe').toEqual([]);
+  }, { auto: true }],
+});
+export { expect };
+
+export async function warteAufServiceWorker(page: Page): Promise<void> {
+  await page.waitForFunction(async () => {
+    const reg = await navigator.serviceWorker.ready;
+    return reg.active?.state === 'activated' && !!navigator.serviceWorker.controller;
+  }, undefined, { timeout: 20_000 });
+}
+
+export const BEISPIEL_PAKET = 'testdaten/beispiel.kartenpaket.json';
+export const BEISPIEL_PDF = 'testdaten/beispiel-unterlage.pdf';
+
+export async function importiereBeispiel(page: Page, { pdf = true } = {}): Promise<void> {
+  await page.goto('./#/bibliothek');
+  await page.getByLabel('Kartenpaket-Datei wählen').setInputFiles(BEISPIEL_PAKET);
+  await expect(page.getByText('„Beispielpaket Verdauung (erfunden)“ importiert.')).toBeVisible();
+  if (pdf) {
+    await page.getByLabel('PDF-Datei wählen').setInputFiles(BEISPIEL_PDF);
+    await expect(page.getByText('„beispiel-unterlage.pdf“ importiert.')).toBeVisible();
+  }
+}
+
+/** Nimmt alle Karten über die Prüf-Seite an (Durchsicht jeder Karte, dann Sammelaktion je Station). */
+export async function nimmAlleAn(page: Page): Promise<void> {
+  await page.goto('./#/pruefen');
+  const leer = page.getByText('Keine Karten zu prüfen.');
+  for (let runde = 0; runde < 50; runde++) {
+    await expect(page.getByText(/Karten warten auf Durchsicht|Keine Karten zu prüfen/)).toBeVisible();
+    if (await leer.isVisible()) return;
+    const station = page.getByTestId('pruef-station').first();
+    const titel = await station.getByRole('heading').innerText();
+    const karten = station.getByTestId('pruef-karte');
+    const n = await karten.count();
+    for (let i = 0; i < n; i++) await karten.nth(i).getByRole('button').first().click();
+    await station.getByRole('button', { name: 'Station komplett annehmen' }).click();
+    await expect(page.getByRole('heading', { name: titel, exact: true })).toHaveCount(0);
+  }
+  throw new Error('Prüf-Warteschlange wurde nicht leer');
+}
+
+export interface BeispielKarte {
+  id: string; typ: string; vorne: string; hinten?: string; quelle: { seiten: number[] };
+  optionen?: string[]; richtig?: number[]; elemente?: string[]; paare?: { element: string; gruppe: string }[];
+}
