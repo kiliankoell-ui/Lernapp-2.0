@@ -36,3 +36,26 @@ export async function importiereBeispiel(page: Page, { pdf = true } = {}): Promi
     await expect(page.getByText('„beispiel-unterlage.pdf“ importiert.')).toBeVisible();
   }
 }
+
+/** Nimmt alle Karten über die Prüf-Seite an (Durchsicht jeder Karte, dann Sammelaktion je Station). */
+export async function nimmAlleAn(page: Page): Promise<void> {
+  await page.goto('./#/pruefen');
+  const leer = page.getByText('Keine Karten zu prüfen.');
+  for (let runde = 0; runde < 50; runde++) {
+    await expect(page.getByText(/Karten warten auf Durchsicht|Keine Karten zu prüfen/)).toBeVisible();
+    if (await leer.isVisible()) return;
+    const station = page.getByTestId('pruef-station').first();
+    const titel = await station.getByRole('heading').innerText();
+    const karten = station.getByTestId('pruef-karte');
+    const n = await karten.count();
+    for (let i = 0; i < n; i++) await karten.nth(i).getByRole('button').first().click();
+    await station.getByRole('button', { name: 'Station komplett annehmen' }).click();
+    await expect(page.getByRole('heading', { name: titel, exact: true })).toHaveCount(0);
+  }
+  throw new Error('Prüf-Warteschlange wurde nicht leer');
+}
+
+export interface BeispielKarte {
+  id: string; typ: string; vorne: string; hinten?: string; quelle: { seiten: number[] };
+  optionen?: string[]; richtig?: number[]; elemente?: string[]; paare?: { element: string; gruppe: string }[];
+}

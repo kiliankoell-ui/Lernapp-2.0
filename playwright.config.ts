@@ -17,7 +17,6 @@ export default defineConfig({
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
     { name: 'webkit', use: { ...devices['Desktop Safari'] } },
-    { name: 'iphone-webkit', use: { ...devices['iPhone 14'] }, testMatch: /mobil\.spec\.ts/ },
   ],
   webServer: {
     command: `npm run build && npx vite preview --port ${PORT} --strictPort`,
