@@ -1,5 +1,6 @@
 import { Fragment } from 'react';
 import type { Karte, Kartentyp } from '../../db/typen';
+import { BildFlaeche } from './BildFlaeche';
 
 export const TYP_NAME: Record<Kartentyp, string> = {
   basic: 'Frage', cloze: 'Lückentext', mc: 'Auswahl', reihenfolge: 'Reihenfolge', zuordnung: 'Zuordnung',
@@ -33,6 +34,14 @@ export function KartenVorschau({ karte }: { karte: Karte }) {
         ))}</ul>
       )}
       {karte.typ === 'reihenfolge' && <ol>{karte.elemente?.map((e, i) => <li key={i}>{e}</li>)}</ol>}
+      {karte.typ === 'bildverdecken' && (
+        <>
+          <BildFlaeche bildId={karte.bildId} verdeckungen={karte.verdeckungen ?? []} alt={karte.vorne}
+            rechteck={(_v, nr) => <div className="deckel rahmen"><span className="nr">{nr}</span></div>} />
+          <ol>{karte.verdeckungen?.map((v) => <li key={v.id}>{v.text || <span className="leise">(ohne Text)</span>}</li>)}</ol>
+          <div className="leise">{karte.modus === 'alle' ? 'Alle verdecken, eins abfragen' : 'Eins verdecken, Rest sichtbar'}</div>
+        </>
+      )}
       {karte.typ === 'zuordnung' && <ul>{karte.paare?.map((p, i) => <li key={i}>{p.element} → <strong>{p.gruppe}</strong></li>)}</ul>}
       {karte.hinten && <div><span className="leise">{karte.typ === 'basic' ? 'Antwort: ' : 'Zusatz: '}</span><strong className="mehrzeilig">{karte.hinten}</strong></div>}
       {karte.hinweis && <div className="leise">Hinweis: {karte.hinweis}</div>}

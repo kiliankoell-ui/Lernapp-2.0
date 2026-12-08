@@ -158,7 +158,7 @@ export function LernenSeite({ modus }: { modus: string | null }) {
   const links = (
     <section className="stapel">
       {kopf}
-      <LernKarte karte={aktuell.karte} luecke={aktuell.abfrage.luecke} aufgedeckt={aufgedeckt}
+      <LernKarte karte={aktuell.karte} luecke={aktuell.abfrage.luecke} verdeckung={aktuell.abfrage.verdeckung} aufgedeckt={aufgedeckt}
                  durchgang={aktuell.durchgang} onErgebnis={(r) => setVorgeschlagen(vorschlag(r))} />
       <div className="knopf-reihe">
         <button className="knopf" onClick={() => setQuelleOffen((q) => !q)} aria-pressed={quelleOffen}>Quelle</button>

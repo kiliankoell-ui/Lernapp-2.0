@@ -1,8 +1,10 @@
 import { strFromU8, strToU8, unzipSync, zipSync, type Zippable } from 'fflate';
 import { z } from 'zod';
 import { ladeEinstellungen, schreibeMeta, type LernDb } from '../db/db';
-import type { Dokument, Einstellungen, Karte, Konflikt, Lernereignis, Lernpfad, Paket } from '../db/typen';
+import type { Bild, Dokument, Einstellungen, GlossarEintrag, Karte, Konflikt, Lernereignis, Lernpfad, Paket } from '../db/typen';
+import { dateiendung } from './bilder';
 import { speicherbar, spieleAb } from './fsrs';
+import { verdeckungSchema } from './kartenpaket';
 import { datumKurz } from './zeit';
 
 // Lernstand-Export/-Import (Bauauftrag §7): Abgleich zwischen Geräten ohne Server.
@@ -10,10 +12,12 @@ import { datumKurz } from './zeit';
 export const LERNSTAND_FORMAT = 'ota-lernapp-lernstand';
 
 type DokumentMeta = Omit<Dokument, 'daten'> & { datei?: string };
+type BildMeta = Omit<Bild, 'daten'> & { datei: string };
 
 export interface Lernstand {
   format: typeof LERNSTAND_FORMAT;
-  version: 1;
+  /** 1 = Phase 1; 2 = Phase 2 (Bilder, Glossar, Prüfungen, Probeklausuren). Version 1 bleibt lesbar. */
+  version: 1 | 2;
   exportiertAm: string;
   geraet: string;
   lernpfade: Lernpfad[];
@@ -23,6 +27,8 @@ export interface Lernstand {
   pakete: Paket[];
   dokumente: DokumentMeta[];
   einstellungen: Einstellungen;
+  bilder: BildMeta[];
+  glossar: GlossarEintrag[];
 }
 
 const text = z.string().min(1);
@@ -30,7 +36,7 @@ const iso = z.iso.datetime({ offset: true });
 
 const karteSchema = z.object({
   id: text, paketId: z.string().optional(), lernpfadId: text, stationId: text,
-  typ: z.enum(['basic', 'cloze', 'mc', 'reihenfolge', 'zuordnung']),
+  typ: z.enum(['basic', 'cloze', 'mc', 'reihenfolge', 'zuordnung', 'bildverdecken']),
   vorne: z.string(), hinten: z.string().optional(),
   optionen: z.array(z.string()).optional(), richtig: z.array(z.number().int().nonnegative()).optional(),
   elemente: z.array(z.string()).optional(),
@@ -40,11 +46,13 @@ const karteSchema = z.object({
   herkunft: z.enum(['kartenpaket', 'regel', 'hand', 'ki']),
   status: z.enum(['vorgeschlagen', 'geprueft', 'verworfen', 'gemeldet']),
   geaendertAm: iso, bearbeitet: z.boolean().optional(),
+  schwaeche: z.boolean().optional(), schwaecheSeit: iso.optional(),
+  bildId: z.string().optional(), verdeckungen: z.array(verdeckungSchema).optional(), modus: z.enum(['eins', 'alle']).optional(),
 });
 
 const lernstandSchema = z.object({
   format: z.literal(LERNSTAND_FORMAT),
-  version: z.literal(1),
+  version: z.union([z.literal(1), z.literal(2)]),
   exportiertAm: iso,
   geraet: z.string(),
   lernpfade: z.array(z.object({
@@ -69,6 +77,12 @@ const lernstandSchema = z.object({
     importiertAm: iso, herkunft: z.enum(['schule', 'haus', 'eigen']), datei: z.string().optional(),
   })).default([]),
   einstellungen: z.object({}).passthrough(),
+  bilder: z.array(z.object({
+    id: text, mime: z.string(), breite: z.number(), hoehe: z.number(), erstelltAm: iso, datei: text,
+  })).default([]),
+  glossar: z.array(z.object({
+    id: text, deutsch: z.string(), fachbegriff: z.string(), seiten: z.array(z.number()), dokumentDateiname: z.string().optional(), geaendertAm: iso,
+  })).default([]),
 });
 
 /** Dateiname: lernstand-<geraet>-<datum>.json bzw. .zip */
@@ -85,29 +99,36 @@ export interface ExportDatei {
   bytes: Uint8Array;
 }
 
-export async function erstelleLernstand(d: LernDb, jetzt: Date): Promise<{ lernstand: Lernstand; dokumente: Dokument[] }> {
-  const [lernpfade, karten, lernereignisse, konflikte, pakete, dokumente, einstellungen] = await Promise.all([
+export const bildPfad = (b: Pick<Bild, 'id' | 'mime'>) => `bilder/${encodeURIComponent(b.id)}.${dateiendung(b.mime)}`;
+
+export async function erstelleLernstand(d: LernDb, jetzt: Date): Promise<{ lernstand: Lernstand; dokumente: Dokument[]; bilder: Bild[] }> {
+  const [lernpfade, karten, lernereignisse, konflikte, pakete, dokumente, einstellungen, bilder, glossar] = await Promise.all([
     d.lernpfade.toArray(), d.karten.toArray(), d.lernereignisse.orderBy('zeitpunkt').toArray(), d.konflikte.toArray(),
-    d.pakete.toArray(), d.dokumente.toArray(), ladeEinstellungen(d),
+    d.pakete.toArray(), d.dokumente.toArray(), ladeEinstellungen(d), d.bilder.toArray(), d.glossar.toArray(),
   ]);
   const lernstand: Lernstand = {
-    format: LERNSTAND_FORMAT, version: 1, exportiertAm: jetzt.toISOString(), geraet: einstellungen.geraeteName,
-    lernpfade, karten, lernereignisse, konflikte, pakete, einstellungen,
+    format: LERNSTAND_FORMAT, version: 2, exportiertAm: jetzt.toISOString(), geraet: einstellungen.geraeteName,
+    lernpfade, karten, lernereignisse, konflikte, pakete, einstellungen, glossar,
     dokumente: dokumente.map(({ daten: _daten, ...meta }) => meta),
+    bilder: bilder.map(({ daten: _daten, ...meta }) => ({ ...meta, datei: bildPfad(meta) })),
   };
-  return { lernstand, dokumente };
+  return { lernstand, dokumente, bilder };
 }
 
-/** Erzeugt die Exportdatei. Mit PDFs als ZIP (lernstand.json + pdfs/<sha256>.pdf). */
+/**
+ * Erzeugt die Exportdatei. Mit PDFs oder Bildern als ZIP (lernstand.json + pdfs/<sha256>.pdf +
+ * bilder/<id>.webp). Bilder gehören zu Karten und kommen deshalb immer mit.
+ */
 export async function exportiereLernstand(d: LernDb, optionen: { mitPdfs: boolean; jetzt?: Date }): Promise<ExportDatei> {
   const jetzt = optionen.jetzt ?? new Date();
-  const { lernstand, dokumente } = await erstelleLernstand(d, jetzt);
-  const zip = optionen.mitPdfs && dokumente.length > 0;
+  const { lernstand, dokumente, bilder } = await erstelleLernstand(d, jetzt);
+  const zip = (optionen.mitPdfs && dokumente.length > 0) || bilder.length > 0;
   const dateiname = lernstandDateiname(lernstand.geraet, jetzt, zip);
   let ergebnis: ExportDatei;
   if (zip) {
     const inhalt: Zippable = {};
-    for (const dok of dokumente) {
+    for (const b of bilder) inhalt[bildPfad(b)] = [new Uint8Array(b.daten), { level: 0 }];
+    if (optionen.mitPdfs) for (const dok of dokumente) {
       const pfad = `pdfs/${dok.sha256}.pdf`;
       lernstand.dokumente.find((m) => m.id === dok.id)!.datei = pfad;
       inhalt[pfad] = [new Uint8Array(dok.daten), { level: 0 }]; // PDFs sind schon komprimiert
@@ -130,6 +151,7 @@ export interface ImportBericht {
   kartenUnveraendert: number;
   dokumenteNeu: number;
   neuBerechnet: number;
+  bilderNeu: number;
 }
 
 export type LernstandImport = ({ ok: true } & ImportBericht) | { ok: false; fehler: string[] };
@@ -179,9 +201,27 @@ export async function importiereLernstand(d: LernDb, bytes: Uint8Array): Promise
   if (!pruefung.ok) return pruefung;
   const ls = pruefung.lernstand;
   const b: ImportBericht = { geraet: ls.geraet, ereignisseNeu: 0, ereignisseVorhanden: 0, kartenNeu: 0, kartenAktualisiert: 0,
-    kartenUnveraendert: 0, dokumenteNeu: 0, neuBerechnet: 0 };
+    kartenUnveraendert: 0, dokumenteNeu: 0, neuBerechnet: 0, bilderNeu: 0 };
 
-  await d.transaction('rw', [d.lernpfade, d.karten, d.lernereignisse, d.fsrs, d.konflikte, d.pakete, d.dokumente], async () => {
+  await d.transaction('rw', [d.lernpfade, d.karten, d.lernereignisse, d.fsrs, d.konflikte, d.pakete, d.dokumente, d.bilder, d.glossar], async () => {
+    // Bilder (Bild-Verdecken): fehlende per id übernehmen
+    for (const meta of ls.bilder) {
+      const bytesBild = gelesen.pdfs[meta.datei];
+      if (!bytesBild || (await d.bilder.get(meta.id))) continue;
+      const { datei: _datei, ...rest } = meta;
+      await d.bilder.add({ ...rest, daten: bytesBild.slice().buffer as ArrayBuffer });
+      b.bilderNeu++;
+    }
+    // Glossar: jüngere Änderung gewinnt, Seiten vereinigen
+    for (const g of ls.glossar) {
+      const alt = await d.glossar.get(g.id);
+      if (!alt) await d.glossar.add(g);
+      else {
+        const seiten = [...new Set([...alt.seiten, ...g.seiten])].sort((x, y) => x - y);
+        const basis = g.geaendertAm > alt.geaendertAm ? g : alt;
+        if (seiten.length !== alt.seiten.length || basis !== alt) await d.glossar.put({ ...basis, seiten });
+      }
+    }
     // Lernpfade: fehlende anlegen, fehlende Stationen ergänzen
     for (const lp of ls.lernpfade) {
       const alt = await d.lernpfade.get(lp.id);

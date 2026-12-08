@@ -209,3 +209,20 @@ input[type='search'] { width: 100%; min-height: var(--tipp); padding: 0.5rem 0.7
   padding: 0.35rem 0.5rem; margin: 0 0.1rem; min-height: 40px; cursor: pointer; }
 .luecke-knopf { border-color: var(--akzent); color: var(--akzent); font-weight: 600; }
 .mehr-liste a { display: flex; align-items: center; justify-content: space-between; min-height: 56px; text-decoration: none; color: inherit; }
+
+/* Bild-Verdecken */
+.bild-flaeche { position: relative; display: block; max-width: 100%; user-select: none; -webkit-user-select: none;
+  touch-action: none; background: var(--flaeche-2); border-radius: 8px; overflow: hidden; }
+.bild-flaeche img { display: block; width: 100%; height: auto; pointer-events: none; }
+.verdeckung-rahmen { position: absolute; }
+.deckel { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; border-radius: 4px;
+  font-weight: 700; font-size: 0.9rem; overflow: hidden; }
+.deckel.frage { background: var(--akzent); color: var(--akzent-text); box-shadow: 0 0 0 3px var(--b2); }
+.deckel.zu { background: #8a949e; color: #fff; }
+.deckel.offen { border: 3px solid var(--erfolg); background: color-mix(in srgb, var(--erfolg) 12%, transparent); color: var(--text); }
+.deckel.rahmen { border: 2px solid var(--akzent); background: color-mix(in srgb, var(--akzent) 25%, transparent); color: var(--text); }
+.deckel.gewaehlt { border: 3px solid var(--b2); background: color-mix(in srgb, var(--b2) 30%, transparent); }
+.deckel .nr { background: var(--flaeche); color: var(--text); border-radius: 999px; padding: 0 0.4rem; font-size: 0.75rem; }
+.ziehrahmen { position: absolute; border: 2px dashed var(--b2); background: color-mix(in srgb, var(--b2) 20%, transparent); pointer-events: none; }
+.ausschnitt-ebene { position: absolute; inset: 0; touch-action: none; cursor: crosshair; }
+.gewaehlt-zeile { outline: 2px solid var(--b2); outline-offset: 4px; border-radius: 6px; }

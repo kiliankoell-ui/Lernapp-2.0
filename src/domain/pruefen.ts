@@ -17,12 +17,19 @@ export const verwerfen = (d: LernDb, ids: string[], jetzt = new Date()) => setze
 export const melden = (d: LernDb, ids: string[], jetzt = new Date()) => setzeStatus(d, ids, 'gemeldet', jetzt);
 
 export type KartenAenderung = Partial<Pick<Karte,
-  'vorne' | 'hinten' | 'optionen' | 'richtig' | 'elemente' | 'paare' | 'hinweis' | 'quelle'>>;
+  'vorne' | 'hinten' | 'optionen' | 'richtig' | 'elemente' | 'paare' | 'hinweis' | 'quelle' | 'verdeckungen' | 'modus'>>;
 
 /** Prüft einen bearbeiteten Karteninhalt; liefert deutsche Fehlermeldungen (leer = in Ordnung). */
-export function pruefeKartenInhalt(k: Pick<Karte, 'typ' | 'vorne' | 'hinten' | 'optionen' | 'richtig' | 'elemente' | 'paare' | 'quelle'>): string[] {
+export function pruefeKartenInhalt(k: Pick<Karte, 'typ' | 'vorne' | 'hinten' | 'optionen' | 'richtig' | 'elemente' | 'paare' | 'quelle'>
+  & Partial<Pick<Karte, 'bildId' | 'verdeckungen'>>): string[] {
   const f: string[] = [];
   if (!k.vorne.trim()) f.push('Die Vorderseite darf nicht leer sein.');
+  if (k.typ === 'bildverdecken') {
+    if (!k.bildId) f.push('Es fehlt ein Bild.');
+    if (!k.verdeckungen?.length) f.push('Ziehe mindestens ein Rechteck über eine Beschriftung.');
+    if (k.verdeckungen?.some((v) => v.x < 0 || v.y < 0 || v.b <= 0 || v.h <= 0 || v.x + v.b > 1.0001 || v.y + v.h > 1.0001)) f.push('Ein Rechteck liegt außerhalb des Bildes.');
+    if (new Set(k.verdeckungen?.map((v) => v.id)).size !== (k.verdeckungen?.length ?? 0)) f.push('Rechteck-IDs sind doppelt.');
+  }
   if (k.typ === 'basic' && !k.hinten?.trim()) f.push('Die Rückseite darf nicht leer sein.');
   if (k.typ === 'cloze' && lueckenNummern(k.vorne).length === 0) f.push('Der Lückentext braucht mindestens eine Lücke, z. B. {{c1::Antwort}}.');
   if (k.typ === 'mc') {

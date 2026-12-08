@@ -155,6 +155,13 @@ e2e/           Playwright-Tests
   übernimmt `bewertung` des Originals, `dauerMs = 0`. Lernzeit zählt die zurückgenommene Bewertung weiter (die
   Zeit wurde gelernt); Zählungen (neue heute, Bewertungen, Serie, FSRS) nur wirksame Ereignisse. Fällt die
   letzte wirksame Bewertung weg, wird der FSRS-Cache der Abfrage gelöscht (Abfrage gilt wieder als neu).
+- **Bild-Verdecken** (Phase 2, entschieden): Bild aus Folien-Ausschnitt (Rahmen auf der gerenderten Seite; ohne Rahmen
+  ganze Folie) oder Foto/Bild vom Gerät; lange Kante auf 1600 px verkleinert, WebP (Safari: JPEG-Fallback). Rechtecke
+  relativ (0–1), IDs `o1, o2 …`, Mindestgröße 1,5 % (Antippen erzeugt nichts). Abfrage-IDs `karteId#oN`. Modus „eins“
+  (Standard) / „alle“. Frage-Standard „Was ist hier verdeckt?“. Ersetztes Bild wird gelöscht, wenn keine Karte es nutzt.
+  Im Kartenpaket ist das Bild eine `data:`-URL (`bild`), gespeichert unter `<paket>/bild/<karte>` (Maße 0 = unbekannt).
+  Lernstand mit Bildern ist immer ein ZIP (`bilder/<id>.<endung>`), auch ohne PDFs. Bild-Verdecken kommt nicht in die
+  Probeklausur (dort nicht sinnvoll bewertbar ohne Selbstbewertung je Rechteck).
 - **Kartenbrowser:** 50 Karten je Seite („Weitere anzeigen“); Station ändern gilt als Bearbeitung
   (`bearbeitet = true`, Paket-Re-Import überschreibt nicht).
 
@@ -170,7 +177,7 @@ e2e/           Playwright-Tests
 | M6 | Lernstand-Export/-Import, Speicherstatus, Alles löschen | Abgleich zweier Browser ohne Verlust/Doppelungen | erledigt |
 | M7 | Seitentexte, Bereinigung, Dubletten, Regel-Import, Widersprüche, Glossar | erwartete Vorschläge je Regel, Fußzeile/Dublette weg, Widerspruch erkannt | erledigt |
 | M8 | Karten-Editor, Text von Folie, Lücke per Antippen, Kartenbrowser, Rückgängig | Karte aus Folientext, Bewertung zurückgenommen, Abgleich korrekt | erledigt |
-| M9 | Bild-Verdecken | 3 Verdeckungen = 3 Abfragen; Touch-E2E | offen |
+| M9 | Bild-Verdecken | 3 Verdeckungen = 3 Abfragen; Touch-E2E | erledigt |
 | M10 | Volltextsuche, Glossar-Bildschirm | „oesophagus“ findet „Ösophagus“ | offen |
 | M11 | Prüfungskalender, Countdown, Lernplan, .ics | Empfehlung stimmt, .ics importierbar | offen |
 | M12 | Probeklausur, Auswertung, Schwächen-Pfad | Zeitlimit, Note, Schwächen-Pfad | offen |
@@ -193,7 +200,7 @@ Nach jedem Meilenstein: `npm run lint && npm run test && npm run test:e2e` grün
 9. Einhandbedienung iPhone 14 → E2E prüft Lage der Hauptknöpfe
 
 Phase 2 (§6): 2. Migration → `src/db/migration.test.ts` · 3. Regel-Vorschläge mit Seitenangaben →
-`regelimport.test.ts`, E2E `regelimport.spec.ts` · M8 → `karten.test.ts`, `rueckgaengig.test.ts`, E2E `editor.spec.ts`
+`regelimport.test.ts`, E2E `regelimport.spec.ts` · M8 → `karten.test.ts`, `rueckgaengig.test.ts`, E2E `editor.spec.ts` · M9 → `bilder.test.ts`, E2E `bildverdecken.spec.ts`
 
 ## Konventionen
 
