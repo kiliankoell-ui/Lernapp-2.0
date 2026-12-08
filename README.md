@@ -28,6 +28,12 @@ Einmalig nötig: im Repository unter *Settings → Pages → Build and deploymen
 
 Nach dem ersten Öffnen funktioniert alles offline.
 
+## Lernstand zwischen Geräten abgleichen
+
+Einstellungen → *Lernstand übertragen*: auf Gerät A exportieren, Datei per AirDrop/Teilen oder als
+Datei auf Gerät B bringen und dort importieren. Ein Import ist idempotent: Lernereignisse werden
+vereinigt, bei Karten gewinnt die jüngere Änderung, nichts wird doppelt.
+
 ## Daten
 
 Kartenpakete und PDFs der Schule werden **nur** auf dem Gerät gespeichert (IndexedDB) und gehören

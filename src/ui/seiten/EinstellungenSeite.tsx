@@ -2,6 +2,9 @@ import { useEffect, useState } from 'react';
 import { speichereEinstellungen } from '../../db/db';
 import type { Einstellungen } from '../../db/typen';
 import { useEinstellungen } from '../hooks';
+import { LernstandBereich } from '../komponenten/LernstandBereich';
+import { LoeschenBereich } from '../komponenten/LoeschenBereich';
+import { SpeicherBereich } from '../komponenten/SpeicherBereich';
 
 /** Zahlenfeld, das erst bei gültiger Eingabe speichert (leeres Feld während des Tippens erlaubt). */
 function ZahlFeld({ label, wert, min, max, onWert }: { label: string; wert: number; min: number; max: number; onWert: (n: number) => void }) {
@@ -52,6 +55,15 @@ export function EinstellungenSeite() {
                onChange={(ev) => setName(ev.target.value)}
                onBlur={() => speichereEinstellungen({ geraeteName: name.trim() })} />
       </label>
+
+      <h2>Lernstand übertragen</h2>
+      <LernstandBereich />
+
+      <h2>Speicher</h2>
+      <SpeicherBereich />
+
+      <h2>Alles löschen</h2>
+      <LoeschenBereich />
     </section>
   );
 }

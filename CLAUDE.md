@@ -88,6 +88,15 @@ e2e/           Playwright-Tests
 - **Heute:** „fällig heute“ = Abfragen angenommener Karten mit Fälligkeit vor dem nächsten Lerntag;
   „neue Karten heute“ = verbleibendes Tageskontingent; Export-Hinweis erst, wenn schon gelernt wurde.
   Standard-Tagesziel 10 Minuten (im Bauauftrag nicht festgelegt).
+- **Lernstand-Datei:** `format: 'ota-lernapp-lernstand'`, `version: 1`; enthält zusätzlich Paket- und
+  Dokument-Metadaten. Mit PDFs: ZIP mit `lernstand.json` + `pdfs/<sha256>.pdf`. FSRS-Zustände werden
+  nicht exportiert, sondern beim Import aus den Ereignissen berechnet. Vorhandene PDFs (gleicher
+  Dateiname) werden beim Import nicht überschrieben.
+- **Export zweistufig:** „Lernstand exportieren“ erzeugt die Datei, danach „Teilen“ (Web Share, nur wenn
+  `navigator.canShare` Dateien erlaubt) oder „Als Datei speichern“. Grund: Safari verlangt für
+  `navigator.share` eine frische Nutzeraktion; das ZIP-Erzeugen davor ist asynchron.
+- **Dauerhafter Speicher** wird beim ersten Start einmal angefordert (`meta.persistAngefragt`),
+  in den Einstellungen erneut anforderbar.
 - `dauerMs` eines Lernereignisses wird auf 60 s gekappt (Pausen verfälschen sonst das Tagesziel).
 
 ## Meilensteine (Bauauftrag §9)
@@ -99,7 +108,7 @@ e2e/           Playwright-Tests
 | M3 | Prüf-Warteschlange, Bearbeiten, Konfliktanzeige | annehmen, ändern, verwerfen | erledigt |
 | M4 | Lernen mit FSRS, fünf Kartentypen, Melden, Tastenkürzel, 5-Minuten-Modus | Sitzung mit allen Typen läuft durch | erledigt |
 | M5 | Heute-Bildschirm, Tagesziel, Serie mit Jokern, neue pro Tag, Hinweise | Zahlen stimmen mit Testdatensatz | erledigt |
-| M6 | Lernstand-Export/-Import, Speicherstatus, Alles löschen | Abgleich zweier Browser ohne Verlust/Doppelungen | offen |
+| M6 | Lernstand-Export/-Import, Speicherstatus, Alles löschen | Abgleich zweier Browser ohne Verlust/Doppelungen | erledigt |
 
 Nach jedem Meilenstein: `npm run lint && npm run test && npm run test:e2e` grün, kurzer Bericht, Commit.
 
@@ -126,4 +135,6 @@ Nach jedem Meilenstein: `npm run lint && npm run test && npm run test:e2e` grün
 - Playwrights WebKit-Build (Linux) leitet Anfragen nicht über Service Worker und hat keinen
   Cache Storage, bleibt teils in „activating“ hängen und kann keine Blobs in IndexedDB speichern.
   Der Offline-Neustart wird deshalb in Chromium per E2E geprüft; in WebKit nur die Registrierung. Offline-Start auf iPhone/iPad von Hand abnehmen.
+- Dateien im zweiten Browser-Kontext per Buffer an `setInputFiles` übergeben (Pfade mit „→“ aus
+  Testtiteln kommen sonst nicht an).
 - Netzwerkprüfung in E2E per `context.on('request')`, nicht per `context.route()` (Routing umgeht den Service Worker).
