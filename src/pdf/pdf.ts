@@ -1,4 +1,5 @@
 import * as pdfjs from 'pdfjs-dist';
+export { TextLayer } from 'pdfjs-dist';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import { stueckeZuZeilen, type TextStueck } from '../domain/textzeilen';

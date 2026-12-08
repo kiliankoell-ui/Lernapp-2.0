@@ -4,7 +4,7 @@ import { db, ladeEinstellungen } from '../../db/db';
 import type { Bewertung, Karte } from '../../db/typen';
 import type { Abfrage } from '../../domain/abfragen';
 import { normalisiereCard, vorschau } from '../../domain/fsrs';
-import { bewerteAbfrage, intervallText, ladeWarteschlangenEingabe, naechsteAbfrage, vorschlag } from '../../domain/lernen';
+import { bewerteAbfrage, intervallText, ladeWarteschlangenEingabe, naechsteAbfrage, storniereEreignis, vorschlag } from '../../domain/lernen';
 import { melden } from '../../domain/pruefen';
 import { link } from '../../router';
 import { useBreit } from '../hooks';
@@ -35,15 +35,14 @@ export function LernenSeite({ modus }: { modus: string | null }) {
   const [beendet, setBeendet] = useState(false);
   const [anzahl, setAnzahl] = useState(0);
   const [jetztMs, setJetztMs] = useState(() => Date.now());
+  /** Letzte Bewertung dieser Sitzung (für „Rückgängig“). */
+  const [letztes, setLetztes] = useState<{ ereignisId: string; abfrage: Abfrage } | null>(null);
   const sitzungStart = useRef(Date.now());
   const durchgang = useRef(0);
   const beschaeftigt = useRef(false);
   const breit = useBreit();
 
-  const ladeNaechste = useCallback(async (zuletzt?: string) => {
-    const e = await ladeEinstellungen();
-    const jetzt = new Date();
-    const a = naechsteAbfrage(await ladeWarteschlangenEingabe(db, e.neueProTag, jetzt, zuletzt));
+  const zeige = useCallback(async (a: Abfrage | null) => {
     if (!a) { setAktuell(null); setGeladen(true); return; }
     const [karte, z] = await Promise.all([db.karten.get(a.karteId), db.fsrs.get(a.abfrageId)]);
     durchgang.current++;
@@ -53,6 +52,11 @@ export function LernenSeite({ modus }: { modus: string | null }) {
     setQuelleOffen(false);
     setGeladen(true);
   }, []);
+
+  const ladeNaechste = useCallback(async (zuletzt?: string) => {
+    const e = await ladeEinstellungen();
+    await zeige(naechsteAbfrage(await ladeWarteschlangenEingabe(db, e.neueProTag, new Date(), zuletzt)));
+  }, [zeige]);
 
   useEffect(() => { void ladeNaechste(); }, [ladeNaechste]);
 
@@ -70,7 +74,8 @@ export function LernenSeite({ modus }: { modus: string | null }) {
     beschaeftigt.current = true;
     try {
       const e = await ladeEinstellungen();
-      await bewerteAbfrage(db, { abfrage: aktuell.abfrage, bewertung: b, dauerMs: Date.now() - aktuell.gezeigtUm, geraet: e.geraeteName, jetzt: new Date() });
+      const { ereignis } = await bewerteAbfrage(db, { abfrage: aktuell.abfrage, bewertung: b, dauerMs: Date.now() - aktuell.gezeigtUm, geraet: e.geraeteName, jetzt: new Date() });
+      setLetztes({ ereignisId: ereignis.id, abfrage: aktuell.abfrage });
       setAnzahl((n) => n + 1);
       if (fuenfMinuten && Date.now() - sitzungStart.current >= FUENF_MINUTEN) { setBeendet(true); return; }
       await ladeNaechste(aktuell.abfrage.abfrageId);
@@ -78,6 +83,26 @@ export function LernenSeite({ modus }: { modus: string | null }) {
       beschaeftigt.current = false;
     }
   }, [aktuell, aufgedeckt, fuenfMinuten, ladeNaechste]);
+
+  async function rueckgaengig() {
+    if (!letztes || beschaeftigt.current) return;
+    beschaeftigt.current = true;
+    try {
+      const e = await ladeEinstellungen();
+      await storniereEreignis(db, letztes.ereignisId, e.geraeteName, new Date());
+      setAnzahl((n) => Math.max(0, n - 1));
+      setBeendet(false);
+      const abfrage = letztes.abfrage;
+      setLetztes(null);
+      await zeige(abfrage);
+    } finally {
+      beschaeftigt.current = false;
+    }
+  }
+
+  const rueckgaengigKnopf = letztes && (
+    <button className="knopf" onClick={() => void rueckgaengig()} aria-label="Letzte Bewertung zurücknehmen">↶ Rückgängig</button>
+  );
 
   async function stimmtNicht() {
     if (!aktuell) return;
@@ -121,6 +146,7 @@ export function LernenSeite({ modus }: { modus: string | null }) {
           <p className="zahl">{beendet ? 'Zeit um!' : anzahl > 0 ? 'Geschafft!' : 'Gerade nichts zu lernen.'}</p>
           <p>{anzahl > 0 ? `${anzahl} Karten bewertet.` : 'Keine fälligen oder neuen Karten. Neue Karten erscheinen erst nach dem Annehmen in „Prüfen“.'}</p>
           <a className="knopf primaer gross" href={link('heute')}>Zur Übersicht</a>
+          {rueckgaengigKnopf}
         </div>
       </section>
     );
@@ -137,6 +163,7 @@ export function LernenSeite({ modus }: { modus: string | null }) {
       <div className="knopf-reihe">
         <button className="knopf" onClick={() => setQuelleOffen((q) => !q)} aria-pressed={quelleOffen}>Quelle</button>
         <button className="knopf gefahr" onClick={() => void stimmtNicht()}>Stimmt nicht</button>
+        {rueckgaengigKnopf}
       </div>
       <div className="lern-aktionen">
         {!aufgedeckt ? (
@@ -159,7 +186,7 @@ export function LernenSeite({ modus }: { modus: string | null }) {
   );
 
   return (
-    <ZweiSpalten links={links} rechts={<QuellAnsicht quelle={aktuell.karte.quelle} />}
+    <ZweiSpalten links={links} rechts={<QuellAnsicht quelle={aktuell.karte.quelle} station={`${aktuell.karte.lernpfadId}/${aktuell.karte.stationId}`} />}
                  rechtsOffen={quelleOffen} onSchliessen={() => setQuelleOffen(false)} />
   );
 }

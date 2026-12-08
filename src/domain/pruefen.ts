@@ -37,7 +37,8 @@ export function pruefeKartenInhalt(k: Pick<Karte, 'typ' | 'vorne' | 'hinten' | '
     if (paare.length < 2) f.push('Es braucht mindestens zwei Paare „Element = Gruppe“.');
     if (new Set(paare.map((p) => p.gruppe)).size < 2) f.push('Es braucht mindestens zwei verschiedene Gruppen.');
   }
-  if (!k.quelle.seiten.length || k.quelle.seiten.some((s) => !Number.isInteger(s) || s < 1)) f.push('Bitte gültige Seitenzahlen angeben.');
+  // Ohne Unterlage (eigene Karte) darf die Folienangabe fehlen.
+  if ((k.quelle.dokumentDateiname && !k.quelle.seiten.length) || k.quelle.seiten.some((s) => !Number.isInteger(s) || s < 1)) f.push('Bitte gültige Seitenzahlen angeben.');
   return f;
 }
 

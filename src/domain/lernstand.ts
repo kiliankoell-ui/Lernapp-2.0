@@ -55,7 +55,7 @@ const lernstandSchema = z.object({
   lernereignisse: z.array(z.object({
     id: text, karteId: text, abfrageId: text, zeitpunkt: iso,
     bewertung: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]),
-    dauerMs: z.number().nonnegative(), geraet: z.string(),
+    dauerMs: z.number().nonnegative(), geraet: z.string(), storniert: z.string().optional(),
   })),
   konflikte: z.array(z.object({
     id: text, thema: z.string(), aussagen: z.array(z.object({ text: z.string(), seite: z.number() })), aufgeloest: z.string().optional(),
@@ -221,6 +221,7 @@ export async function importiereLernstand(d: LernDb, bytes: Uint8Array): Promise
       const alle = await d.lernereignisse.where('abfrageId').equals(abfrageId).toArray();
       const card = spieleAb(alle);
       if (card) await d.fsrs.put({ abfrageId, karteId: alle[0]!.karteId, card: speicherbar(card) });
+      else await d.fsrs.delete(abfrageId);
     }
     b.neuBerechnet = betroffen.length;
     // Dokumente (nur aus ZIP mit PDF-Inhalt); vorhandene Dateinamen werden nicht überschrieben

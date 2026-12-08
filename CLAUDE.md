@@ -141,6 +141,22 @@ e2e/           Playwright-Tests
 - **Testdaten:** `testdaten/beispiel-folien.json` beschreibt die erfundenen Folien; `npm run beispiel-pdf`
   erzeugt daraus das PDF (31 Seiten; 1–20 wie Phase 1, 21–31 Regel-Muster, Fußzeile, Dublette S. 26 = S. 24,
   Widerspruch Länge S. 24 ↔ S. 27).
+- **Navigation** (Phase 2, entschieden): untere Leiste Heute · Lernpfad · Prüfen · Bibliothek · Mehr.
+  „Einstellungen“ und alle neuen Bereiche (Karten, Glossar, Prüfungen, Probeklausur, Statistik, Tutor)
+  liegen unter „Mehr“, damit am iPhone jede Trefffläche groß bleibt. Lupe für die Suche oben (M10).
+- **Eigene Karten** (Phase 2, entschieden): Standard-Station „Eigene Karten › Allgemein“ (Lernpfad `eigene`,
+  entsteht bei Bedarf); neue Stationen in jedem Lernpfad anlegbar. Ohne Unterlage ist die Folienangabe
+  optional. Editor `#/karte/neu?dok=&seite=&station=&typ=&vorne=&hinten=` bzw. `#/karte/<id>`.
+- **Text von der Folie** (Phase 2, entschieden): pdf.js-Textebene über der Folie; die letzte Markierung wird
+  gemerkt (iOS hebt sie beim Tippen auf einen Knopf ggf. auf). „→ Rückseite“ hängt bei Auswahl/Reihenfolge/
+  Zuordnung eine Zeile an die Antwortliste an. Die gezeigte Folie wird automatisch als Quelle ergänzt.
+- **Lücke per Antippen:** Wort antippen → nächste Lücke `{{cN::…}}` (N = höchste + 1); Lücke antippen → wieder Text.
+- **Rückgängig** (Phase 2, entschieden): nur die letzte Bewertung der Sitzung (eine Stufe). Storno-Ereignis
+  übernimmt `bewertung` des Originals, `dauerMs = 0`. Lernzeit zählt die zurückgenommene Bewertung weiter (die
+  Zeit wurde gelernt); Zählungen (neue heute, Bewertungen, Serie, FSRS) nur wirksame Ereignisse. Fällt die
+  letzte wirksame Bewertung weg, wird der FSRS-Cache der Abfrage gelöscht (Abfrage gilt wieder als neu).
+- **Kartenbrowser:** 50 Karten je Seite („Weitere anzeigen“); Station ändern gilt als Bearbeitung
+  (`bearbeitet = true`, Paket-Re-Import überschreibt nicht).
 
 ## Meilensteine (Bauauftrag §9)
 
@@ -153,7 +169,7 @@ e2e/           Playwright-Tests
 | M5 | Heute-Bildschirm, Tagesziel, Serie mit Jokern, neue pro Tag, Hinweise | Zahlen stimmen mit Testdatensatz | erledigt |
 | M6 | Lernstand-Export/-Import, Speicherstatus, Alles löschen | Abgleich zweier Browser ohne Verlust/Doppelungen | erledigt |
 | M7 | Seitentexte, Bereinigung, Dubletten, Regel-Import, Widersprüche, Glossar | erwartete Vorschläge je Regel, Fußzeile/Dublette weg, Widerspruch erkannt | erledigt |
-| M8 | Karten-Editor, Text von Folie, Lücke per Antippen, Kartenbrowser, Rückgängig | Karte aus Folientext, Bewertung zurückgenommen, Abgleich korrekt | offen |
+| M8 | Karten-Editor, Text von Folie, Lücke per Antippen, Kartenbrowser, Rückgängig | Karte aus Folientext, Bewertung zurückgenommen, Abgleich korrekt | erledigt |
 | M9 | Bild-Verdecken | 3 Verdeckungen = 3 Abfragen; Touch-E2E | offen |
 | M10 | Volltextsuche, Glossar-Bildschirm | „oesophagus“ findet „Ösophagus“ | offen |
 | M11 | Prüfungskalender, Countdown, Lernplan, .ics | Empfehlung stimmt, .ics importierbar | offen |
@@ -177,7 +193,7 @@ Nach jedem Meilenstein: `npm run lint && npm run test && npm run test:e2e` grün
 9. Einhandbedienung iPhone 14 → E2E prüft Lage der Hauptknöpfe
 
 Phase 2 (§6): 2. Migration → `src/db/migration.test.ts` · 3. Regel-Vorschläge mit Seitenangaben →
-`regelimport.test.ts`, E2E `regelimport.spec.ts`
+`regelimport.test.ts`, E2E `regelimport.spec.ts` · M8 → `karten.test.ts`, `rueckgaengig.test.ts`, E2E `editor.spec.ts`
 
 ## Konventionen
 

@@ -11,6 +11,9 @@ import { BibliothekSeite } from './seiten/BibliothekSeite';
 import { EinstellungenSeite } from './seiten/EinstellungenSeite';
 import { DokumentSeite } from './seiten/DokumentSeite';
 import { VorschlaegeSeite } from './seiten/VorschlaegeSeite';
+import { KarteEditorSeite } from './seiten/KarteEditorSeite';
+import { KartenSeite } from './seiten/KartenSeite';
+import { MehrSeite } from './seiten/MehrSeite';
 
 export function App() {
   const route = useRoute();
@@ -25,8 +28,11 @@ export function App() {
     case 'lernpfad': inhalt = <LernpfadSeite />; break;
     case 'bibliothek': inhalt = <BibliothekSeite />; break;
     case 'einstellungen': inhalt = <EinstellungenSeite />; break;
-    case 'dokument': inhalt = <DokumentSeite id={param ?? ''} seite={Number(route.query.get('seite') ?? 1)} />; break;
+    case 'dokument': inhalt = <DokumentSeite id={param ?? ''} seite={Number(route.query.get('seite') ?? 1)} suche={route.query.get('suche')} />; break;
     case 'vorschlaege': inhalt = <VorschlaegeSeite dokumentId={param ?? ''} />; break;
+    case 'karte': inhalt = <KarteEditorSeite key={param + route.query.toString()} id={param ?? 'neu'} query={route.query} />; break;
+    case 'karten': inhalt = <KartenSeite />; break;
+    case 'mehr': inhalt = <MehrSeite />; break;
     default: inhalt = <HeuteSeite />;
   }
   return (

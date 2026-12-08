@@ -24,9 +24,19 @@ export function sortiereEreignisse<T extends Pick<Lernereignis, 'zeitpunkt' | 'i
   return [...ereignisse].sort((a, b) => (a.zeitpunkt < b.zeitpunkt ? -1 : a.zeitpunkt > b.zeitpunkt ? 1 : a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 }
 
+/**
+ * Ohne Storno-Ereignisse und ohne die Ereignisse, die sie neutralisieren (Rückgängig, Phase 2).
+ * Die Ereignisse selbst bleiben gespeichert, damit der Abgleich zwischen Geräten konfliktfrei bleibt.
+ */
+export function wirksameEreignisse<T extends Pick<Lernereignis, 'id'> & { storniert?: string }>(ereignisse: T[]): T[] {
+  const neutralisiert = new Set<string>();
+  for (const e of ereignisse) if (e.storniert) neutralisiert.add(e.storniert);
+  return ereignisse.filter((e) => !e.storniert && !neutralisiert.has(e.id));
+}
+
 /** Rekonstruiert den FSRS-Zustand einer Abfrage aus ihren Lernereignissen (Wahrheit = Ereignisse). */
-export function spieleAb(ereignisse: Pick<Lernereignis, 'zeitpunkt' | 'id' | 'bewertung'>[]): Card | undefined {
-  const sortiert = sortiereEreignisse(ereignisse);
+export function spieleAb(ereignisse: (Pick<Lernereignis, 'zeitpunkt' | 'id' | 'bewertung'> & { storniert?: string })[]): Card | undefined {
+  const sortiert = sortiereEreignisse(wirksameEreignisse(ereignisse));
   let card: Card | undefined;
   for (const e of sortiert) card = bewerte(card, e.bewertung, new Date(e.zeitpunkt));
   return card;

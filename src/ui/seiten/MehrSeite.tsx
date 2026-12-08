@@ -1,0 +1,25 @@
+import { link } from '../../router';
+
+export const MEHR_SEITEN = [
+  { id: 'karten', text: 'Karten', info: 'Alle Karten durchsuchen, filtern, bearbeiten' },
+  { id: 'einstellungen', text: 'Einstellungen', info: 'Lernziel, Darstellung, Lernstand übertragen' },
+];
+
+// Weitere Bereiche, damit die untere Leiste am iPhone übersichtlich bleibt.
+export function MehrSeite() {
+  return (
+    <section className="stapel">
+      <h1>Mehr</h1>
+      <ul className="liste mehr-liste">
+        {MEHR_SEITEN.map((s) => (
+          <li key={s.id}>
+            <a href={link(s.id)}>
+              <span><strong>{s.text}</strong><br /><span className="leise">{s.info}</span></span>
+              <span aria-hidden="true">›</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
