@@ -370,6 +370,14 @@ describe('Lernzettel-Aufbau (Fortsetzung)', () => {
     expect(k[0]!.vorne).toBe('Teil A (Testsystem): {{c1::oben}}');
     expect(regelSteckbrief(['Testsystem', 'gebildet von', 'Typ A: rund', 'Typ B: eckig'])[0]!.vorne).toBe('Typ A (Testsystem): {{c1::rund}}');
   });
+  it('eine andere Überschrift beendet den Teil', () => {
+    const k = regelSteckbrief(['Ösophagus', 'Pars alpha', 'Länge: 3 cm', 'Breite: 1 cm', 'Besonderheiten:', '• rund', '• glatt', 'Farbe: rot']);
+    expect(k.map((x) => x.steckbrief!.teil)).toEqual(['Pars alpha', 'Pars alpha', undefined]);
+    expect(k[2]!.vorne).toBe('Farbe des Ösophagus: {{c1::rot}}');
+    // Folgende Felder ohne Zwischenüberschrift behalten den Teil
+    expect(regelSteckbrief(['Ösophagus', 'Pars alpha', 'Länge: 3 cm', '• Hinweis ohne Feld', 'Breite: 1 cm']).map((x) => x.steckbrief!.teil))
+      .toEqual(['Pars alpha', 'Pars alpha']);
+  });
 });
 
 describe('Seiten mit Abbildung', () => {

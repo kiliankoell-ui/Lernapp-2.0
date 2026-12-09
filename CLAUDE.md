@@ -336,6 +336,9 @@ e2e/           Playwright-Tests
   zählt zum Dokumentzusatz. Aufzählung: Punkt „Bestandteile:“ (≤ 4 Wörter, endet auf „:“) ist kein Punkt; Überschrift mit > 8 Wörtern
   (ohne Klammerinhalt) ist ein Satz → vorne ohne „Nenne:“. Reihenfolge-Signal nur im Plural („Schichten“, „Abschnitte“, „Phasen“,
   „Schritte“) – „Glanzschicht“ oder „Abschnitt“ allein ist ein einzelnes Teil, keine Folge.
+  Nachtrag (2026-12-09): Steckbrief-Teil endet an der nächsten anderen Überschrift (Zeile auf „:“ ≤ 6 Wörter oder kurze
+  Zeile ohne Aufzählungszeichen, groß, ohne Satzende/Zahl) – vorher klebte er an allen späteren Feldern (15 PDFs: ~20 Karten
+  in 4 Unterlagen bekommen den richtigen Kontext, keine Verschlechterung).
 - **Härtung M17 (vorbeugend)** (Phase 3, entschieden; `docs/GERAETETEST.md` fehlt noch → Befunde folgen am Ende):
   - Installations-Hinweis auf „Heute“, wenn nicht `display-mode: standalone` / `navigator.standalone`; Safari-Text
     „Teilen → Zum Home-Bildschirm“, sonst „App installieren“. **Unter** den Lernen-Knöpfen (Einhandbedienung iPhone),

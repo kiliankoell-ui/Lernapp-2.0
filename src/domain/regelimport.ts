@@ -643,6 +643,14 @@ function istTeilUeberschrift(z: string, naechste: string | undefined): boolean {
   return TEIL_NAME.test(t) || (!!naechste && FELD.test(ohneMarker(naechste)));
 }
 
+/** Überschrift-artige Zeile ohne Aufzählungszeichen: endet auf „:“ oder ist kurz, groß beginnend, ohne Satzende. */
+function istBlockUeberschrift(z: string): boolean {
+  if (istListenpunkt(z)) return false;
+  const t = z.trim();
+  if (/:$/.test(t)) return wortZahl(t) <= 6;
+  return wortZahl(t) <= 5 && /^\p{Lu}/u.test(t) && !/[.,;!?]$/.test(t) && !/\d/.test(t);
+}
+
 function teilText(z: string): string {
   const t = ohneMarker(z).replace(/:$/, '').trim();
   return ADJEKTIV_TEIL.test(t) ? t.toLowerCase() : t;
@@ -693,6 +701,8 @@ export function regelSteckbrief(zeilen: string[]): Roh[] {
       return;
     }
     if (istTeilUeberschrift(z, rest[i + 1])) { teil = teilText(z); teilZeile = z; }
+    // Eine andere Überschrift („Besonderheiten:“) beendet den Teil – sonst klebte er an späteren Feldern.
+    else if (teil && istBlockUeberschrift(z)) { teil = undefined; teilZeile = undefined; }
   });
   if (felder.length < 2) return [];
   return felder.map((f) => ({
