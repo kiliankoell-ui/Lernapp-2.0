@@ -34,14 +34,14 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-thema='hell']) {
     --hg: #0e1114; --flaeche: #171b20; --flaeche-2: #222830; --text: #e9edf1; --leise: #9ea9b5;
-    --rand: #2a3139; --rand-stark: #46505b; --schatten: 0 1px 2px rgba(0, 0, 0, 0.4); --schatten-hoch: 0 8px 28px rgba(0, 0, 0, 0.45); --akzent: #4fb3bd; --akzent-text: #0b1214; --warnung-hg: #3a2f12; --warnung: #f0c060;
+    --rand: #2a3139; --rand-stark: #46505b; --schatten: 0 1px 2px rgba(0, 0, 0, 0.4); --schatten-hoch: 0 8px 28px rgba(0, 0, 0, 0.45); --schatten-akzent: 0 1px 2px rgba(0, 0, 0, 0.4); --akzent: #4fb3bd; --akzent-text: #0b1214; --warnung-hg: #3a2f12; --warnung: #f0c060;
     --b1: #ef7a72; --b2: #f0c060; --b3: #7cc983; --b4: #7fb4f0; --gefahr: #ef7a72; --erfolg: #7cc983;
     color-scheme: dark;
   }
 }
 :root[data-thema='dunkel'] {
   --hg: #0e1114; --flaeche: #171b20; --flaeche-2: #222830; --text: #e9edf1; --leise: #9ea9b5;
-  --rand: #2a3139; --rand-stark: #46505b; --schatten: 0 1px 2px rgba(0, 0, 0, 0.4); --schatten-hoch: 0 8px 28px rgba(0, 0, 0, 0.45); --akzent: #4fb3bd; --akzent-text: #0b1214; --warnung-hg: #3a2f12; --warnung: #f0c060;
+  --rand: #2a3139; --rand-stark: #46505b; --schatten: 0 1px 2px rgba(0, 0, 0, 0.4); --schatten-hoch: 0 8px 28px rgba(0, 0, 0, 0.45); --schatten-akzent: 0 1px 2px rgba(0, 0, 0, 0.4); --akzent: #4fb3bd; --akzent-text: #0b1214; --warnung-hg: #3a2f12; --warnung: #f0c060;
   --b1: #ef7a72; --b2: #f0c060; --b3: #7cc983; --b4: #7fb4f0; --gefahr: #ef7a72; --erfolg: #7cc983;
   color-scheme: dark;
 }
@@ -94,7 +94,7 @@ a { color: var(--akzent); }
 @media (hover: hover) { .knopf:hover:not(:disabled) { border-color: var(--rand-stark); } }
 .knopf:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
 .knopf.primaer { background: var(--akzent); color: var(--akzent-text); border-color: var(--akzent); font-weight: 650;
-  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.08), 0 4px 14px color-mix(in srgb, var(--akzent) 32%, transparent); }
+  box-shadow: var(--schatten-akzent, 0 1px 2px rgba(16, 24, 40, 0.08), 0 4px 14px color-mix(in srgb, var(--akzent) 32%, transparent)); }
 @media (hover: hover) { .knopf.primaer:hover:not(:disabled) { background: color-mix(in srgb, var(--akzent) 90%, #000); } }
 .knopf.gefahr { color: var(--gefahr); border-color: var(--gefahr); }
 .knopf.gross { min-height: 56px; font-size: 1.1rem; width: 100%; border-radius: var(--radius); }
@@ -230,6 +230,11 @@ input[type='search'] { width: 100%; min-height: var(--tipp); padding: 0.5rem 0.7
   padding: 0.35rem 0.5rem; margin: 0 0.1rem; min-height: 40px; cursor: pointer; }
 .luecke-knopf { border-color: var(--akzent); color: var(--akzent); font-weight: 600; }
 .mehr-liste a { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; min-height: 56px; text-decoration: none; color: inherit; padding: 0.7rem 1rem; }
+.liste.gruppiert { background: var(--flaeche); border: 1px solid var(--rand); border-radius: var(--radius); box-shadow: var(--schatten); overflow: hidden; }
+.liste.gruppiert > li { padding: 0.85rem 1.1rem; }
+.liste.gruppiert > li:last-child { border-bottom: none; }
+.liste.gruppiert h3 { margin-top: 0; }
+.liste.gruppiert:empty { display: none; }
 ul.mehr-liste { background: var(--flaeche); border: 1px solid var(--rand); border-radius: var(--radius); box-shadow: var(--schatten); overflow: hidden; }
 ul.mehr-liste > li { padding: 0; }
 ul.mehr-liste > li:last-child { border-bottom: none; }

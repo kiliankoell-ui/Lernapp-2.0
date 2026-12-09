@@ -121,7 +121,7 @@ export function BibliothekSeite() {
 
       <h2>Kartenpakete</h2>
       {pakete.length === 0 ? <p className="leise">Noch kein Kartenpaket importiert.</p> : (
-        <ul className="liste">
+        <ul className="liste gruppiert">
           {pakete.map((p) => {
             const dok = dokumente.find((d) => d.dateiname === p.dokumentDateiname);
             return (
@@ -139,7 +139,7 @@ export function BibliothekSeite() {
 
       <h2>Dokumente</h2>
       {dokumente.length === 0 ? <p className="leise">Noch kein PDF importiert.</p> : (
-        <ul className="liste">
+        <ul className="liste gruppiert">
           {dokumente.map((d) => (
             <li key={d.id}>
               <a href={link('dokument', d.id)}><strong>{d.titel}</strong></a>

@@ -114,8 +114,8 @@ export function PruefungenSeite() {
         {liste.length > 0 && <button type="button" className="knopf" onClick={() => icsLaden(liste)}>Alle in Kalender (.ics)</button>}
       </div>
       {liste.length === 0 && <p className="leise">Noch keine Termine. Lege Klausuren und Prüfungen an, damit die App den Lernplan danach ausrichtet.</p>}
-      {kommend.length > 0 && <><h2>Kommende</h2><ul className="liste">{kommend.map(eintrag)}</ul></>}
-      {vorbei.length > 0 && <><h2>Vergangene</h2><ul className="liste">{vorbei.map(eintrag)}</ul></>}
+      {kommend.length > 0 && <><h2>Kommende</h2><ul className="liste gruppiert">{kommend.map(eintrag)}</ul></>}
+      {vorbei.length > 0 && <><h2>Vergangene</h2><ul className="liste gruppiert">{vorbei.map(eintrag)}</ul></>}
     </section>
   );
 }

@@ -121,7 +121,7 @@ export function KartenSeite() {
         )}
       </div>
 
-      <ul className="liste" data-testid="kartenliste">
+      <ul className="liste gruppiert" data-testid="kartenliste">
         {sichtbar.map((k) => (
           <li key={k.id} data-testid="browser-karte" className="karten-zeile">
             <input type="checkbox" checked={auswahl.has(k.id)} onChange={() => umschalten(k)} aria-label={`Auswählen: ${k.vorne.slice(0, 60)}`} />

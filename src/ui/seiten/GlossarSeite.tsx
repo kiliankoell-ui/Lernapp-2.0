@@ -41,7 +41,7 @@ export function GlossarSeite({ start }: { start: string }) {
       </div>
       {eintraege.length === 0 && <p className="leise">Noch keine Einträge. Sie entstehen beim Übernehmen von Begriffspaaren unter „Karten vorschlagen“.</p>}
       {eintraege.length > 0 && liste.length === 0 && <p className="leise">Keine Treffer.</p>}
-      <ul className="liste">
+      <ul className="liste gruppiert">
         {liste.map((g) => (
           <li key={g.id} className="karten-zeile" data-testid="glossar-eintrag">
             <div style={{ flex: 1 }}>

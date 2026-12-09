@@ -41,7 +41,7 @@ export function LernpfadSeite() {
               {[...spNummern(lp.schwerpunkte).map((n) => `SP ${n} ${schwerpunkt(n)!.kurztitel}`), ...spFreieTexte(lp.schwerpunkte)].join(' · ')}
             </p>
           )}
-          <ol className="liste" aria-label={`Stationen von ${lp.titel}`}>
+          <ol className="liste gruppiert" aria-label={`Stationen von ${lp.titel}`}>
             {lernpfadFortschritt(lp, karten, zustaende, jetzt).map((s, i) => (
               <li key={s.stationId} className="stapel" data-testid="station">
                 <div style={{ display: 'flex', justifyContent: 'space-between', gap: '0.5rem', alignItems: 'baseline' }}>

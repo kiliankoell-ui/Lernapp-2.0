@@ -411,7 +411,7 @@ e2e/           Playwright-Tests
   (regelcheck-Zahlen vorher/nachher am erfundenen Struktur-Dokument; echtes PDF misst Kilian).
 - **Modernes Erscheinungsbild** (2026-12-09, Kilians Wunsch): nur CSS (`stil.css`) – weiche Schatten (`--schatten`,
   `--schatten-hoch`), Radius 16/12 px, Navigation mit Glaseffekt und Pille hinter dem aktiven Symbol, Segmente als Pillen,
-  getönte Bewertungsknöpfe, „Mehr“ als gruppierte Liste, Fokusring an Eingaben. Dunkler Hintergrund `#0e1114`. Kontraste
+  getönte Bewertungsknöpfe, „Mehr“ und Listen (Lernpfad, Bibliothek, Karten, Glossar, Prüfungen) als gruppierte Karte (`.liste.gruppiert`), Fokusring an Eingaben. Dunkler Hintergrund `#0e1114`. Kontraste
   bleiben axe-geprüft (hell/dunkel), Treffflächen unverändert ≥ 44 px.
 - **Dexie v3** (Phase 3, entschieden): alle neuen Tabellen (`regelfeedback`, `simulationen`, `ablaufplaene`, `aufnahmen`) in einer
   Version, wie in Phase 2.
