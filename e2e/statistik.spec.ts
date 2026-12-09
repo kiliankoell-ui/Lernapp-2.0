@@ -6,6 +6,8 @@ test('Statistik: Lernzeit, Prognose, Trefferquote, Bestand, Tabellenansicht', as
   await importiereBeispiel(page, { pdf: false });
   await nimmAlleAn(page);
   await page.goto('./#/lernen');
+  // Uhr anhalten: Nur die vorgespulten 20 s zählen, nicht die echte Wartezeit (langsame CI → sonst 1,1 Min.).
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
   // 3 Basic-/Lückentext-Abfragen per Tastatur „Leicht“ bewerten
   for (let i = 0; i < 3; i++) {
     await page.getByRole('button', { name: /Aufdecken|Auflösen/ }).click();
@@ -13,6 +15,7 @@ test('Statistik: Lernzeit, Prognose, Trefferquote, Bestand, Tabellenansicht', as
     await page.getByRole('button', { name: /^Leicht/ }).click();
     await expect(page.getByRole('group', { name: 'Bewertung' })).toHaveCount(0);
   }
+  await page.clock.resume();
   await page.goto('./#/mehr');
   await page.getByRole('link', { name: /^Statistik/ }).click();
 
