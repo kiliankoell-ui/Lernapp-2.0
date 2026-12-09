@@ -101,15 +101,17 @@ a { color: var(--akzent); }
 /* Formulare */
 .feld { border: none; padding: 0; margin: 0 0 1.25rem; }
 .feld legend, .feld > label, .beschriftung { display: block; font-weight: 600; margin-bottom: 0.35rem; }
-input[type='text'], input[type='password'], input[type='number'], textarea, select {
+input[type='text'], input[type='password'], input[type='number'], input[type='date'], input[type='time'], textarea, select {
   width: 100%; min-height: var(--tipp); padding: 0.5rem 0.75rem; font: inherit; color: var(--text);
   background: var(--flaeche); border: 1px solid var(--rand); border-radius: 10px;
 }
 textarea { min-height: 6rem; }
-.segment { display: flex; border: 1px solid var(--rand); border-radius: var(--radius); overflow: hidden; }
-.segment-teil { flex: 1; min-height: var(--tipp); display: flex; align-items: center; justify-content: center;
-  cursor: pointer; background: var(--flaeche); border-right: 1px solid var(--rand); }
-.segment-teil:last-child { border-right: none; }
+.feld { min-width: 0; }
+/* Segmente brechen bei vielen Teilen um (Kartentyp am iPhone); die Trennlinien entstehen aus der Lücke. */
+.segment { display: flex; flex-wrap: wrap; gap: 1px; background: var(--rand); border: 1px solid var(--rand);
+  border-radius: var(--radius); overflow: hidden; }
+.segment-teil { flex: 1 1 auto; min-height: var(--tipp); padding: 0 0.6rem; display: flex; align-items: center; justify-content: center;
+  cursor: pointer; background: var(--flaeche); }
 .segment-teil.aktiv { background: var(--akzent); color: var(--akzent-text); font-weight: 600; }
 .segment-teil input { position: absolute; opacity: 0; pointer-events: none; }
 .schalter { display: flex; align-items: center; gap: 0.6rem; min-height: var(--tipp); cursor: pointer; }
@@ -270,6 +272,7 @@ input[type='search'] { width: 100%; min-height: var(--tipp); padding: 0.5rem 0.7
 .diagramm-tipp { position: absolute; transform: translate(-50%, calc(-100% - 10px)); background: var(--text); color: var(--hg); padding: 0.3rem 0.55rem;
   border-radius: 6px; font-size: 0.8rem; pointer-events: none; white-space: nowrap; z-index: 2; }
 .diagramm-tabelle summary { cursor: pointer; min-height: var(--tipp); display: flex; align-items: center; color: var(--leise); }
+summary { cursor: pointer; min-height: var(--tipp); box-sizing: border-box; padding-block: calc((var(--tipp) - 1.5em) / 2); line-height: 1.5; }
 .diagramm-tabelle table { border-collapse: collapse; font-size: 0.9rem; margin-bottom: 0.5rem; }
 .diagramm-tabelle th, .diagramm-tabelle td { border-bottom: 1px solid var(--rand); padding: 0.2rem 0.6rem; text-align: left; }
 .diagramm-tabelle td { text-align: right; font-variant-numeric: tabular-nums; }
