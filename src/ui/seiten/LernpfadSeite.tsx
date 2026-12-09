@@ -21,6 +21,13 @@ export function LernpfadSeite() {
     );
   }
   const schwach = karten.filter((k) => k.schwaeche && k.status === 'geprueft');
+  // Reihenfolge: Lernpfade mit Lernkarten vor reinen Fall-/Reflexionspfaden (Prüfungsübung), sonst nach Titel
+  const nurFaelle = new Map(lernpfade.map((lp) => {
+    const eigene = karten.filter((k) => k.lernpfadId === lp.id);
+    return [lp.id, eigene.length > 0 && eigene.every((k) => k.typ === 'fall')];
+  }));
+  const sortiert = [...lernpfade].sort((a, b) =>
+    Number(nurFaelle.get(a.id)) - Number(nurFaelle.get(b.id)) || a.titel.localeCompare(b.titel, 'de'));
   return (
     <section>
       <h1>Lernpfad</h1>
@@ -33,7 +40,7 @@ export function LernpfadSeite() {
           <a className="knopf primaer" href={link('lernen') + '?modus=schwaechen'}>Schwächen üben</a>
         </div>
       )}
-      {lernpfade.map((lp) => (
+      {sortiert.map((lp) => (
         <div key={lp.id} className="stapel">
           <h2>{lp.titel}</h2>
           {lp.schwerpunkte.length > 0 && (

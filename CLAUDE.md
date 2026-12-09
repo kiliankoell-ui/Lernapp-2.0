@@ -455,6 +455,7 @@ e2e/           Playwright-Tests
   `src/domain/paketentfernen.ts` (+ Test).
 - **Prüfen-Liste** (2026-12-09): Stationen nur aus Fall-Karten stehen zuletzt (kurze Karten sind der leichtere Einstieg);
   Vorderseiten in der Liste auf drei Zeilen gekürzt (`.drei-zeilen`), die geöffnete Karte zeigt den ganzen Text.
+  Lernpfad-Seite: Lernpfade mit Lernkarten vor reinen Fall-/Reflexionspfaden, sonst nach Titel (vorher Zufall nach ID).
 - **Dexie v3** (Phase 3, entschieden): alle neuen Tabellen (`regelfeedback`, `simulationen`, `ablaufplaene`, `aufnahmen`) in einer
   Version, wie in Phase 2.
 
