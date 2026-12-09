@@ -6,6 +6,7 @@ import { frischeDb, beispielPaketText } from '../test/hilfen';
 import { ausDatenUrl, speichereBild } from './bilder';
 import { erstelleKarte } from './karten';
 import { importiereKartenpaket, paketKarteId } from './kartenpaket';
+import { speichereKiEinstellungen } from './ki';
 import { kartenpaketText, teileKarten, teilPaketId } from './teilen';
 
 const T0 = new Date('2026-12-09T09:00:00Z');
@@ -27,6 +28,7 @@ describe('Lerngruppe: Karten als Paket teilen (M21)', () => {
 
   it('Paket A → B: Karten in der Warteschlange mit Autor, kein Lernstand, keine Flags, keine Aufnahmen', async () => {
     await speichereEinstellungen({ geraeteName: 'iPad Anna' }, a);
+    await speichereKiEinstellungen(a, { an: true, schluessel: 'sk-ant-GEHEIMER-SCHLUESSEL' });
     const k1 = await erstelleKarte(a, { typ: 'basic', vorne: 'Erfundene Frage A', hinten: 'Antwort A', lernpfadId: 'eigene', stationId: 'allgemein', quelle: ohneQuelle }, T0);
     const k2 = await erstelleKarte(a, { typ: 'cloze', vorne: 'Ein {{c1::Lückenwort}} hier', lernpfadId: 'eigene', stationId: 'allgemein',
       quelle: { dokumentDateiname: 'erfundene-unterlage.pdf', seiten: [3] } }, T0);
@@ -41,7 +43,7 @@ describe('Lerngruppe: Karten als Paket teilen (M21)', () => {
     expect(r!.datei.dateiname).toBe('meine-lernkarten.kartenpaket.json');
     expect(r!.karten).toBe(2);
     const text = await textAus(r!.datei.bytes);
-    expect(text).not.toMatch(/schwaeche|lernereignis|GEHEIME|aufnahme|bewertung|status|bearbeitet|herkunft/i);
+    expect(text).not.toMatch(/schwaeche|lernereignis|GEHEIM|sk-ant|aufnahme|bewertung|status|bearbeitet|herkunft/i);
     const json = JSON.parse(text);
     expect(json.paket.autor).toBe('iPad Anna');
     expect(json.paket.quelle).toEqual({ dokumentDateiname: 'erfundene-unterlage.pdf', seiten: 3 });

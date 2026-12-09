@@ -401,6 +401,12 @@ e2e/           Playwright-Tests
     optional; Seiten ohne Dateiname sind ein Fehler. Karten, die das Schema nicht erfüllen (Frage ohne Antwort …), fallen beim Teilen
     heraus und werden als „ausgelassen“ gezählt.
   - Warteschlange und Bibliothek zeigen „von <autor>“; fehlendes PDF: „Folie n aus <Dateiname> (nicht vorhanden)“ (+ PDF zuordnen).
+- **Feinschliff M22** (Phase 3, entschieden): Hilfe `#/hilfe` (Einstellungen oben und unter „Mehr“): Jeden Tag, je Prüfungsteil,
+  „So sicherst du deinen Lernstand“, „So nutzt du die App auf drei Geräten“, Lerngruppe. Leistung: `erzeugeFaelle(300)`,
+  `erzeugeAblaufplaene(50)` (Unit: Fallauswahl, Vergleich, Lernstand-Abgleich; E2E: Praxis, Simulation, Plan-Editor < 3 s).
+  `zustaende.spec.ts` prüft laufende Abläufe (Simulation, Abhaken, Auswertung, 90 Min., Vergleich, Vortragen, Teilen) am iPhone 14
+  hell/dunkel mit axe, Überlauf und 44 px; `zuKlein()` liegt in `e2e/helfer.ts`. Abschlussbericht `docs/BERICHT_PHASE3.md`
+  (regelcheck-Zahlen vorher/nachher am erfundenen Struktur-Dokument; echtes PDF misst Kilian).
 - **Dexie v3** (Phase 3, entschieden): alle neuen Tabellen (`regelfeedback`, `simulationen`, `ablaufplaene`, `aufnahmen`) in einer
   Version, wie in Phase 2.
 
@@ -429,7 +435,7 @@ e2e/           Playwright-Tests
 | M19 | Mündliche Fallsimulation (Kartentyp `fall`, Simulation, Aufnahmen lokal, KI-Prüfer) | Fall mit 3 Leitfragen = 3 Abfragen; Simulation mit Timer; Auswertung; Aufnahme nicht im Export; KI gemockt | erledigt |
 | M20 | Praktische Prüfung (Ablaufplan-Editor, 90-Min-Übung + Vergleich, Druck, Fallvorstellung, Reflexion) | anlegen, üben, vergleichen, drucken; Fallvorstellung mit Timer; Reflexion als Simulation | erledigt |
 | M21 | Lerngruppe (Karten als Paket teilen, Autor, fehlende PDFs) | Paket A → B in Warteschlange mit Autor; kein Lernstand enthalten | erledigt |
-| M22 | Feinschliff (Hilfe, README, Leistung, Geräte-/axe-Tests, `docs/BERICHT_PHASE3.md`) | alles grün, Abschlussbericht | offen |
+| M22 | Feinschliff (Hilfe, README, Leistung, Geräte-/axe-Tests, `docs/BERICHT_PHASE3.md`) | alles grün, Abschlussbericht | erledigt |
 
 Nach jedem Meilenstein: `npm run lint && npm run test && npm run test:e2e` grün, kurzer Bericht, Commit.
 
@@ -447,7 +453,7 @@ Nach jedem Meilenstein: `npm run lint && npm run test && npm run test:e2e` grün
 
 Phase 2 (§6): 2. Migration → `src/db/migration.test.ts` · 3. Regel-Vorschläge mit Seitenangaben →
 
-Phase 3: M16 → `regelimport.test.ts` (Struktur-Testdokument), E2E `regelimport.spec.ts` · M17 → `zeiger.test.ts`, `zeit.test.tsx`, `lernstand.test.ts`, `heute.test.ts`, E2E `haertung.spec.ts`, `bildverdecken.spec.ts` · M18 → `schwerpunkte.test.ts`, E2E `ausbildung.spec.ts` · M19 → `fall.test.ts`, `ki.test.ts`, `komponenten.test.tsx`, E2E `fall.spec.ts`, `ki.spec.ts` · M20 → `ablaufplan.test.ts`, E2E `praxis.spec.ts` · M21 → `teilen.test.ts`, E2E `lerngruppe.spec.ts`
+Phase 3: M16 → `regelimport.test.ts` (Struktur-Testdokument), E2E `regelimport.spec.ts` · M17 → `zeiger.test.ts`, `zeit.test.tsx`, `lernstand.test.ts`, `heute.test.ts`, E2E `haertung.spec.ts`, `bildverdecken.spec.ts` · M18 → `schwerpunkte.test.ts`, E2E `ausbildung.spec.ts` · M19 → `fall.test.ts`, `ki.test.ts`, `komponenten.test.tsx`, E2E `fall.spec.ts`, `ki.spec.ts` · M20 → `ablaufplan.test.ts`, E2E `praxis.spec.ts` · M21 → `teilen.test.ts`, E2E `lerngruppe.spec.ts` · M22 → `leistung.test.ts`, E2E `feinschliff.spec.ts`, `zustaende.spec.ts`, `geraete.spec.ts`, `barrierefreiheit.spec.ts`
 `regelimport.test.ts`, E2E `regelimport.spec.ts` · M8 → `karten.test.ts`, `rueckgaengig.test.ts`, E2E `editor.spec.ts` · M9 → `bilder.test.ts`, E2E `bildverdecken.spec.ts` · M10 → `suche.test.ts`, E2E `suche.spec.ts` · M11 → `pruefungen.test.ts`, E2E `pruefungen.spec.ts` · M12 → `probeklausur.test.ts`, E2E `probeklausur.spec.ts` · M13 → `statistik.test.ts`, E2E `statistik.spec.ts` · M14 → `ki.test.ts` (Kosten, Budgetgrenze, Monatswechsel, Schema, Schlüssel nicht im Export), E2E `ki.spec.ts` · M15 → `sitzung.test.ts`, `leistung.test.ts`, E2E `feinschliff.spec.ts`
 
 ## Konventionen

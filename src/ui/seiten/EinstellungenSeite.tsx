@@ -34,6 +34,7 @@ export function EinstellungenSeite() {
   return (
     <section className="stapel" style={{ maxWidth: 720 }}>
       <h1>Einstellungen</h1>
+      <a className="knopf" href={link('hilfe')}>Hilfe: Kurzanleitung</a>
 
       <h2>Lernen</h2>
       <ZahlFeld label="Tagesziel in Minuten" wert={e.tageszielMin} min={1} max={240} onWert={(n) => speichereEinstellungen({ tageszielMin: n })} />

@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { erzeugeKarten, erzeugeSeitentexte } from '../src/test/leistungsdaten';
+import { erzeugeAblaufplaene, erzeugeFaelle, erzeugeKarten, erzeugeSeitentexte } from '../src/test/leistungsdaten';
 import { test, expect, importiereBeispiel, nimmAlleAn } from './helfer';
 
 // M15: Erste Schritte, Erinnerung, Sitzungsabschluss, Schriftgröße, Beschriftungen, Leistung.
@@ -88,7 +88,7 @@ test('Lernsitzung: Erinnerung, Fortschrittsbalken und Zusammenfassung; alle Bedi
   await expect(zusammenfassung).toContainText(/Trefferquote\s*9\d %/);
   await expect(zusammenfassung).toContainText(/Nochmal \/ Schwer \/ Gut \/ Leicht\s*0 \/ 1 \/ 0 \/ 13/);
 
-  for (const ziel of ['karten', 'mehr', 'statistik', 'pruefungen', 'probeklausur', 'glossar', 'bibliothek', 'lernpfad', 'suche?q=magen', 'ausbildung', 'simulation', 'praxis', 'ablaufplan/neu?art=ablaufplan']) {
+  for (const ziel of ['karten', 'mehr', 'statistik', 'pruefungen', 'probeklausur', 'glossar', 'bibliothek', 'lernpfad', 'suche?q=magen', 'ausbildung', 'simulation', 'praxis', 'ablaufplan/neu?art=ablaufplan', 'hilfe']) {
     await page.goto(`./#/${ziel}`);
     await expect(page.locator('h1').first()).toBeVisible();
     expect(await ohneNamen(page), ziel).toEqual([]);
@@ -140,4 +140,48 @@ test('Leistung: Kartenbrowser und Suche mit 5.000 Karten und 2.000 Folien', asyn
   expect(filtern).toBeLessThan(1000);
   expect(suchen).toBeLessThan(5000);
   expect(tippen).toBeLessThan(1500);
+});
+
+test('Leistung Phase 3: 300 Fälle und 50 Ablaufpläne (Praxis, Simulation, Plan-Editor)', async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.goto('./');
+  await expect(page.getByRole('heading', { name: 'Heute' })).toBeVisible();
+  const faelle = erzeugeFaelle(300);
+  const plaene = erzeugeAblaufplaene(50);
+  await page.evaluate(async ({ faelle, plaene }) => {
+    const db = await new Promise<IDBDatabase>((ok, fehler) => { const r = indexedDB.open('ota-lernapp'); r.onsuccess = () => ok(r.result); r.onerror = () => fehler(r.error); });
+    await new Promise<void>((ok, fehler) => {
+      const tx = db.transaction(['karten', 'ablaufplaene', 'lernpfade'], 'readwrite');
+      for (const k of faelle) tx.objectStore('karten').put(k);
+      for (const p of plaene) tx.objectStore('ablaufplaene').put(p);
+      tx.objectStore('lernpfade').put({ id: 'perf-faelle', titel: 'Fälle', schwerpunkte: [], stationen: Array.from({ length: 10 }, (_, i) => ({ id: `f${i}`, titel: `F${i}`, reihenfolge: i })) });
+      tx.oncomplete = () => ok(); tx.onerror = () => fehler(tx.error);
+    });
+    db.close();
+  }, { faelle, plaene });
+
+  const muster = plaene.filter((p) => p.art === 'ablaufplan').length;
+  await page.goto('./#/praxis');
+  let t = Date.now();
+  await page.reload();
+  await expect(page.getByTestId('ablaufplaene').getByRole('listitem')).toHaveCount(muster, { timeout: 10_000 });
+  const praxis = Date.now() - t;
+
+  await page.goto('./#/simulation');
+  t = Date.now();
+  await page.reload();
+  // SP 3/4/6 vorgewählt: alle mündlichen Fälle (jeder 10. ist eine Reflexionsfrage)
+  await expect(page.getByTestId('sim-verfuegbar')).toContainText('270 passende Fälle', { timeout: 10_000 });
+  const simulation = Date.now() - t;
+
+  await page.goto('./#/ablaufplan/perf-plan-0');
+  t = Date.now();
+  await page.reload();
+  await expect(page.getByTestId('ablauf-zeile')).toHaveCount(40, { timeout: 10_000 });
+  const editor = Date.now() - t;
+
+  console.log(`Leistung Phase 3: Praxis ${praxis} ms, Simulation ${simulation} ms, Plan-Editor ${editor} ms`);
+  expect(praxis).toBeLessThan(3000);
+  expect(simulation).toBeLessThan(3000);
+  expect(editor).toBeLessThan(3000);
 });

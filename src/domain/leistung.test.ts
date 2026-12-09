@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import type { Karte } from '../db/typen';
-import { erzeugeKarten, erzeugeSeitentexte } from '../test/leistungsdaten';
+import { frischeDb } from '../test/hilfen';
+import { erzeugeAblaufplaene, erzeugeFaelle, erzeugeKarten, erzeugeSeitentexte } from '../test/leistungsdaten';
+import { vergleicheMitMuster } from './ablaufplan';
+import { waehleFaelle } from './fall';
+import { exportiereLernstand, importiereLernstand } from './lernstand';
 import { filtereKarten, karteSuchtext } from './karten';
 import { baueIndex, suche } from './suche';
 
@@ -29,5 +33,34 @@ describe('Leistung (M15)', () => {
     expect(erg.karte.length + erg.folie.length).toBeGreaterThan(0);
     expect(suche(index, 'Folie 1999').folie.some((t) => t.id === 'perfdok#1999')).toBe(true);
     expect(abfrage / 4).toBeLessThan(300);
+  });
+
+  it('Phase 3 (M22): 300 Fälle und 50 Ablaufpläne – Fallauswahl, Vergleich, Lernstand-Abgleich', async () => {
+    const faelle = erzeugeFaelle(300);
+    const plaene = erzeugeAblaufplaene(50);
+    const lernpfad = { id: 'perf-faelle', titel: 'Fälle', schwerpunkte: [], stationen: Array.from({ length: 10 }, (_, i) => ({ id: `f${i}`, titel: `F${i}`, reihenfolge: i })) };
+    let auswahl: Karte[] = [];
+    const waehlen = ms(() => { for (let i = 0; i < 20; i++) auswahl = waehleFaelle([...karten, ...faelle], [lernpfad], [3, 4, 6], 3, Math.random); });
+    expect(auswahl).toHaveLength(3);
+    expect(waehlen / 20).toBeLessThan(50);
+
+    const muster = plaene.find((p) => p.muster)!;
+    const vergleich = ms(() => { for (const p of plaene) vergleicheMitMuster(muster, p.abschnitte); });
+    expect(vergleich).toBeLessThan(500);
+
+    const a = await frischeDb();
+    const b = await frischeDb();
+    await a.karten.bulkPut(faelle);
+    await a.lernpfade.put(lernpfad);
+    await a.ablaufplaene.bulkPut(plaene);
+    const t = performance.now();
+    const datei = await exportiereLernstand(a, { mitPdfs: false });
+    const r = await importiereLernstand(b, datei.bytes);
+    const abgleich = performance.now() - t;
+    expect(r.ok).toBe(true);
+    expect(await b.karten.count()).toBe(300);
+    expect(await b.ablaufplaene.count()).toBe(50);
+    expect(abgleich).toBeLessThan(5000);
+    await a.delete(); await b.delete();
   });
 });

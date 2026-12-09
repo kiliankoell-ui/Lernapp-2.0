@@ -52,10 +52,10 @@ export function TeilenBereich({ karteIds, titelVorschlag, onSchliessen }: { kart
       <p className="leise">Das Paket enthält nur die Karten ({karteIds.length}) – keinen Lernstand, keine Schwächen-Markierungen,
         keine Aufnahmen und keine PDFs (nur Seitenangaben). Gleicher Titel = beim Empfänger wird dasselbe Paket aktualisiert.</p>
       <label className="beschriftung">Titel des Pakets
-        <input value={titel} onChange={(e) => { setTitel(e.target.value); setErgebnis(null); }} maxLength={120} />
+        <input type="text" value={titel} onChange={(e) => { setTitel(e.target.value); setErgebnis(null); }} maxLength={120} />
       </label>
       <label className="beschriftung">Autor (sehen die anderen in „Prüfen“)
-        <input value={autor ?? ''} onChange={(e) => { setAutor(e.target.value); setErgebnis(null); }} maxLength={80} placeholder="z. B. dein Vorname" />
+        <input type="text" value={autor ?? ''} onChange={(e) => { setAutor(e.target.value); setErgebnis(null); }} maxLength={80} placeholder="z. B. dein Vorname" />
       </label>
       {!ergebnis ? (
         <div className="knopf-reihe">

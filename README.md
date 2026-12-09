@@ -4,7 +4,9 @@ Offline-fähige Karteikarten-App (PWA) für die OTA-Ausbildung. Läuft rein loka
 (Edge am Surface, Safari am iPad und iPhone), ohne Konto, ohne Server, ohne Telemetrie.
 Einzige Ausnahme: die freiwillige KI (siehe unten).
 
-- Bauaufträge: [`docs/BAUAUFTRAG_PHASE1.md`](docs/BAUAUFTRAG_PHASE1.md), [`docs/BAUAUFTRAG_PHASE2.md`](docs/BAUAUFTRAG_PHASE2.md)
+- Bauaufträge: [`docs/BAUAUFTRAG_PHASE1.md`](docs/BAUAUFTRAG_PHASE1.md), [`docs/BAUAUFTRAG_PHASE2.md`](docs/BAUAUFTRAG_PHASE2.md),
+  [`docs/BAUAUFTRAG_PHASE3.md`](docs/BAUAUFTRAG_PHASE3.md); Abschlussbericht Phase 3: [`docs/BERICHT_PHASE3.md`](docs/BERICHT_PHASE3.md)
+- Kurzanleitung auch in der App: Einstellungen → *Hilfe* (oder Mehr → *Hilfe*)
 - Arbeitsnotizen und alle Entscheidungen: [`CLAUDE.md`](CLAUDE.md)
 
 ## Anleitung
@@ -21,12 +23,13 @@ dauerhaftem Speicher, damit Safari die Daten nicht nach einigen Wochen ohne Nutz
 
 Es gibt vier Wege, die sich beliebig mischen lassen:
 
-1. **Kartenpaket importieren** (Bibliothek → *Kartenpaket importieren*): fertige `*.kartenpaket.json`.
-   Ist die Datei fehlerhaft, nennt die App die Stelle.
+1. **Kartenpaket importieren** (Bibliothek → *Kartenpaket importieren*): fertige `*.kartenpaket.json` (geteilte Pakete
+   mit Bildern als `.zip`). Ist die Datei fehlerhaft, nennt die App die Stelle.
 2. **PDF importieren** (Bibliothek → *PDF importieren*): Die App liest den Text der Folien, erkennt
    Abschnitte und schlägt Karten nach festen Regeln vor (Begriffspaare, Aufzählungen, Reihenfolgen,
-   Steckbriefe, Fragen). Kopf- und Fußzeilen, Seitenzahlen und doppelte Folien fallen weg;
-   widersprüchliche Angaben werden markiert.
+   Steckbriefe, Fragen). Kopf- und Fußzeilen, Seitenzahlen, Titelfolien und doppelte Folien fallen weg, Foliensätze
+   und Spalten werden erkannt, widersprüchliche Angaben markiert. *Warum?* zeigt Regel und Quellzeilen; was du oft
+   verwirfst, schlägt die App künftig nur noch abgewählt vor. Beschriftungsfolien erscheinen als Liste für Bild-Karten.
 3. **Von Hand** (Mehr → *Karten* → *Neue Karte*, oder in der Folienansicht *Neue Karte*):
    Text auf der Folie markieren und mit *→ Vorderseite* / *→ Rückseite* übernehmen; bei Lückentext ein Wort
    antippen, um eine Lücke daraus zu machen. **Bild verdecken** (*Bild-Karte*): Folienausschnitt oder Foto wählen und
@@ -47,6 +50,18 @@ verwerfen. Gelernt werden nur angenommene Karten.
 
 Der Lerntag beginnt um 4:00 Uhr. Pro Woche überbrücken zwei Joker-Tage die Serie.
 
+### Prüfungsvorbereitung (Phase 3)
+
+- **Ausbildung:** die 8 Kompetenzschwerpunkte (SP) mit Stand je SP. Lernpfade, Stationen und PDFs lassen sich SP zuordnen;
+  ein Prüfungstermin „staatlich …“ übernimmt automatisch den Stoff seiner SP (schriftlich: drei Klausuren auf einmal).
+- **Mündliche Prüfung:** Kartentyp *Fall* (Situation, 2–6 Leitfragen, Erwartungspunkte). Simulation mit 2–3 Fällen und
+  Timer, danach in Ruhe abhaken; optional KI-Prüfer mit Rückfragen und Sprachaufnahme (bleibt nur auf dem Gerät, 30 Tage).
+- **Praktische Prüfung:** Ablaufpläne (prä-, intra-, postoperativ, Hygiene, Risiken) schreiben, ordnen, mit Karten verknüpfen
+  und drucken; *90 Minuten üben* gegen einen Muster-Plan mit Vergleich; *Reihenfolge üben* als Karten; Fallvorstellung
+  *Vortragen* (20 Minuten); Reflexionsgespräch als Simulation. Überall gilt: **nur fiktive Fälle, keine Patientendaten.**
+- **Lerngruppe:** Karten (Auswahl oder ganzer Lernpfad) als Kartenpaket teilen – mit Autor, ohne Lernstand, ohne PDFs. Die
+  anderen importieren es in der Bibliothek, die Karten warten in *Prüfen* („von …“). Nur eigene Karten teilen.
+
 ### Weitere Bereiche (unter „Mehr“)
 
 - **Suche** (Lupe oben rechts): durchsucht Karten, Folientexte und Glossar, Umlaute und kleine Tippfehler inklusive.
@@ -62,7 +77,9 @@ Der Lerntag beginnt um 4:00 Uhr. Pro Woche überbrücken zwei Joker-Tage die Ser
 Einstellungen → *Lernstand übertragen*: auf Gerät A exportieren, Datei per AirDrop/Teilen oder als
 Datei auf Gerät B bringen und dort importieren. Ein Import ist wiederholbar ohne Schaden:
 Lernereignisse werden vereinigt, bei Karten gewinnt die jüngere Änderung, nichts wird doppelt.
-Mit PDFs oder Bildern ist die Datei ein ZIP.
+Mit PDFs oder Bildern ist die Datei ein ZIP. Der Dateiname enthält Gerät, Datum und Uhrzeit; nach dem Import zeigt eine
+Tabelle je Art, was neu, aktualisiert oder unverändert ist. Auf *Heute* erinnert die App ans Sichern (nach 7 Tagen oder
+200 Bewertungen). Aufnahmen, KI-Schlüssel und Regel-Feedback bleiben immer auf dem Gerät.
 
 ### KI einrichten (optional)
 
@@ -75,8 +92,9 @@ Die KI ist ausgeschaltet. Ohne sie verlässt kein einziger Aufruf das Gerät.
    Der Deckel gilt je Gerät.
 
 Dann gibt es: *Karten vorschlagen (KI)* (Karten aus PDFs), *Erklär mir das* (nach dem Aufdecken und im Editor),
-*Antwort bewerten* (eigene Antwort tippen oder diktieren, bei Grundkarten) und den **Tutor** unter „Mehr“,
-der nur aus deinen Folien antwortet und die Seiten verlinkt.
+*Antwort bewerten* (eigene Antwort tippen oder diktieren, bei Grundkarten), den **Tutor** unter „Mehr“,
+der nur aus deinen Folien antwortet und die Seiten verlinkt, den *KI-Prüfer* in der mündlichen Simulation und
+*Fall vorschlagen (KI)* im Vorschlags-Bildschirm. Die KI bekommt nur Text, nie Aufnahmen.
 
 Der Schlüssel bleibt auf dem Gerät und steht nie im Lernstand-Export. Gesendet wird nur Folien- und
 Kartentext – **keine Patientendaten in Karten eintragen.**
@@ -96,7 +114,11 @@ npm run lint         # TypeScript-Prüfung
 npm test             # Unit- und Komponententests (Vitest)
 npm run test:e2e     # Playwright in Chromium und WebKit
 npm run beispiel-pdf # erzeugt testdaten/beispiel-unterlage.pdf aus den erfundenen Folien
+npm run regelcheck -- lokal/<unterlage.pdf>   # Bericht zum Regel-Import nach lokal/ (nie committen)
+npm run regelcheck -- --auswerten lokal/<bericht>.md
 ```
+
+Echte Unterlagen nur im Ordner `lokal/` (von Git ausgeschlossen).
 
 ## Veröffentlichen
 

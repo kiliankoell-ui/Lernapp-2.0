@@ -11,6 +11,7 @@ export const MEHR_SEITEN = [
   { id: 'tutor', text: 'Tutor', info: 'Frag die Unterlagen (KI) – Antworten mit Seitenangaben' },
   { id: 'glossar', text: 'Glossar', info: 'Fachbegriffe und deutsche Begriffe, alphabetisch' },
   { id: 'einstellungen', text: 'Einstellungen', info: 'Lernziel, Darstellung, KI, Lernstand übertragen' },
+  { id: 'hilfe', text: 'Hilfe', info: 'Kurzanleitung: Prüfungsteile, Lernstand sichern, drei Geräte, Lerngruppe' },
 ];
 
 // Weitere Bereiche, damit die untere Leiste am iPhone übersichtlich bleibt.

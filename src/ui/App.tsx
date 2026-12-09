@@ -22,6 +22,7 @@ import { SucheSeite } from './seiten/SucheSeite';
 import { GlossarSeite } from './seiten/GlossarSeite';
 import { TutorSeite } from './seiten/TutorSeite';
 import { AusbildungSeite, SchwerpunktSeite } from './seiten/AusbildungSeite';
+import { HilfeSeite } from './seiten/HilfeSeite';
 import { SimulationSeite } from './seiten/SimulationSeite';
 import { AblaufplanSeite, PraxisSeite } from './seiten/PraxisSeite';
 import { link } from '../router';
@@ -57,6 +58,7 @@ export function App() {
     case 'simulation': inhalt = <SimulationSeite key={(param ?? '') + route.query.toString()} id={param} pruefungId={route.query.get('pruefung')} art={route.query.get('art')} />; break;
     case 'praxis': inhalt = <PraxisSeite key={route.query.toString()} pruefungId={route.query.get('pruefung')} teil={route.query.get('teil')} />; break;
     case 'ablaufplan': inhalt = <AblaufplanSeite key={route.pfad.join('/') + route.query.toString()} id={param ?? 'neu'} art={route.query.get('art')} unter={route.pfad[2]} pruefungId={route.query.get('pruefung')} gespeichert={route.query.has('gespeichert')} />; break;
+    case 'hilfe': inhalt = <HilfeSeite />; break;
     case 'ausbildung': inhalt = param ? <SchwerpunktSeite nr={Number(param)} /> : <AusbildungSeite />; break;
     default: inhalt = <HeuteSeite />;
   }
