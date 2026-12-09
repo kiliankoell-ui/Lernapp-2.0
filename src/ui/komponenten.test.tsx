@@ -3,6 +3,9 @@ import userEvent from '@testing-library/user-event';
 import type { Karte } from '../db/typen';
 import { LernKarte } from './komponenten/LernKarte';
 import { LoeschenBereich } from './komponenten/LoeschenBereich';
+import { UpdateHinweis } from './komponenten/UpdateHinweis';
+import { neueVersionBereit, updateZuruecksetzen } from './update';
+import { act } from 'react';
 
 const mc: Karte = {
   id: 'p/mc', lernpfadId: 'lp', stationId: 's', typ: 'mc', vorne: 'Welche Aufgaben hat die Magensäure?',
@@ -41,5 +44,20 @@ describe('Alles löschen', () => {
     expect(knopf).toBeDisabled();
     await userEvent.type(screen.getByLabelText(/eintippen/), 'N');
     expect(knopf).toBeEnabled();
+  });
+});
+
+describe('Update-Hinweis', () => {
+  afterEach(() => updateZuruecksetzen());
+
+  it('erscheint erst, wenn eine neue Version bereitliegt, und lädt nur auf Knopfdruck neu', async () => {
+    const aktualisieren = vi.fn();
+    render(<UpdateHinweis />);
+    expect(screen.queryByText('Neue Version verfügbar.')).not.toBeInTheDocument();
+    act(() => neueVersionBereit(aktualisieren));
+    expect(screen.getByRole('status')).toHaveTextContent('Neue Version verfügbar.');
+    expect(aktualisieren).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole('button', { name: 'Neu laden' }));
+    expect(aktualisieren).toHaveBeenCalledTimes(1);
   });
 });

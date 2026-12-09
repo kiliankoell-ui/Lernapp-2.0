@@ -22,6 +22,7 @@ import { SucheSeite } from './seiten/SucheSeite';
 import { GlossarSeite } from './seiten/GlossarSeite';
 import { TutorSeite } from './seiten/TutorSeite';
 import { link } from '../router';
+import { UpdateHinweis } from './komponenten/UpdateHinweis';
 
 export function App() {
   const route = useRoute();
@@ -64,6 +65,7 @@ export function App() {
           </a>
         )}
       </header>
+      <UpdateHinweis />
       <main className="haupt" id="haupt">{inhalt}</main>
       <Navigation aktiv={seite ?? 'heute'} />
     </div>
