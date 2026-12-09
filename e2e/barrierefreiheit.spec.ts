@@ -3,7 +3,8 @@ import { test, expect, importiereBeispiel, nimmAlleAn } from './helfer';
 
 // Automatische Barrierefreiheits-Prüfung (axe, WCAG 2.1 A/AA) aller Bildschirme in hellem und dunklem Modus.
 const SEITEN = ['heute', 'lernpfad', 'pruefen', 'bibliothek', 'mehr', 'einstellungen', 'karten', 'glossar', 'pruefungen',
-  'pruefung/neu', 'probeklausur', 'statistik', 'suche?q=magen', 'tutor', 'karte/neu', 'bildkarte/neu', 'lernen'];
+  'pruefung/neu', 'probeklausur', 'statistik', 'suche?q=magen', 'tutor', 'karte/neu', 'bildkarte/neu', 'lernen',
+  'ausbildung', 'ausbildung/1', 'simulation', 'karte/neu?typ=fall', 'praxis', 'ablaufplan/neu?art=ablaufplan', 'ablaufplan/neu?art=fallvorstellung', 'simulation?art=reflexion', 'hilfe'];
 
 for (const schema of ['light', 'dark'] as const) {
   test(`Barrierefreiheit (axe, ${schema === 'light' ? 'hell' : 'dunkel'})`, async ({ page }) => {

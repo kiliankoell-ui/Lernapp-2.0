@@ -8,9 +8,15 @@ export interface Abfrage {
   luecke?: number;
   /** Bild-Verdecken: id des abgefragten Rechtecks (o1, o2 …) */
   verdeckung?: string;
+  /** Fall: Nummer der Leitfrage (1, 2 …) */
+  leitfrage?: number;
 }
 
-export function abfragenFuerKarte(karte: Pick<Karte, 'id' | 'typ' | 'vorne'> & Partial<Pick<Karte, 'verdeckungen'>>): Abfrage[] {
+export function abfragenFuerKarte(karte: Pick<Karte, 'id' | 'typ' | 'vorne'> & Partial<Pick<Karte, 'verdeckungen' | 'leitfragen'>>): Abfrage[] {
+  // Fall (Phase 3): je Leitfrage eine Abfrage (karteId#f1, #f2 …), damit FSRS je Frage plant.
+  if (karte.typ === 'fall' && karte.leitfragen?.length) {
+    return karte.leitfragen.map((_, i) => ({ abfrageId: `${karte.id}#f${i + 1}`, karteId: karte.id, leitfrage: i + 1 }));
+  }
   // Bild-Verdecken: jedes Rechteck ist eine eigene Abfrage (karteId#o1, #o2 … wie bei Lückentext).
   if (karte.typ === 'bildverdecken' && karte.verdeckungen?.length) {
     return karte.verdeckungen.map((v) => ({ abfrageId: `${karte.id}#${v.id}`, karteId: karte.id, verdeckung: v.id }));
@@ -25,7 +31,7 @@ export function abfragenFuerKarte(karte: Pick<Karte, 'id' | 'typ' | 'vorne'> & P
 }
 
 export function karteIdAusAbfrage(abfrageId: string): string {
-  const m = /#[co]\d+$/.exec(abfrageId);
+  const m = /#[cof]\d+$/.exec(abfrageId);
   return m ? abfrageId.slice(0, m.index) : abfrageId;
 }
 

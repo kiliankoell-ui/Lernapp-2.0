@@ -1,0 +1,51 @@
+{
+  "format": "ota-lernapp-kartenpaket",
+  "version": 1,
+  "paket": {
+    "id": "beispiel-reflexion",
+    "titel": "Reflexionsgespräch – Übungsfragen (erfunden)",
+    "erstellt": "2026-12-09",
+    "quelle": { "dokumentDateiname": "reflexion-ohne-unterlage.pdf", "seiten": 1 }
+  },
+  "lernpfad": {
+    "id": "beispiel-reflexion-pfad",
+    "titel": "Praktische Prüfung – Reflexion",
+    "schwerpunkte": [4],
+    "stationen": [{ "id": "reflexion", "titel": "Reflexionsgespräch", "reihenfolge": 1 }]
+  },
+  "karten": [
+    {
+      "id": "r01", "station": "reflexion", "typ": "fall", "fallArt": "reflexion",
+      "situation": "Erfundenes Beispiel: Du hast im praktischen Prüfungsteil einen Eingriff begleitet. Der Ablauf war insgesamt ruhig, an einer Stelle musstest du aber kurz nach einem Instrument suchen.",
+      "leitfragen": ["Was ist dir gut gelungen?", "Was würden Sie beim nächsten Mal anders machen und warum?"],
+      "erwartung": [
+        ["Konkrete gelungene Situation benennen", "Begründen, warum sie gelungen ist"],
+        ["Verbesserung konkret benennen", "Begründung aus Ablauf oder Patientensicherheit", "Maßnahme für das nächste Mal"]
+      ],
+      "schwerpunkte": [4],
+      "quelle": { "seiten": [1] }
+    },
+    {
+      "id": "r02", "station": "reflexion", "typ": "fall", "fallArt": "reflexion",
+      "situation": "Erfundenes Beispiel: Während der Vorbereitung wurde der Zeitplan kurzfristig geändert, und du musstest den Saal schneller als geplant richten.",
+      "leitfragen": ["Wie bist du mit dem Zeitdruck umgegangen?", "Welche Rolle hatte die Absprache im Team?"],
+      "erwartung": [
+        ["Prioritäten setzen", "Ruhe bewahren und Sicherheit vor Tempo"],
+        ["Rechtzeitig im Team ansprechen", "Aufgaben klar verteilen"]
+      ],
+      "schwerpunkte": [3],
+      "quelle": { "seiten": [1] }
+    },
+    {
+      "id": "r03", "station": "reflexion", "typ": "fall", "fallArt": "reflexion",
+      "situation": "Erfundenes Beispiel: Nach dem Eingriff fragt die Prüferin nach deinem Eindruck vom gesamten Tag.",
+      "leitfragen": ["Wie schätzt du deine Leistung insgesamt ein?", "Was nimmst du für deine weitere Ausbildung mit?"],
+      "erwartung": [
+        ["Ehrliche Selbsteinschätzung mit Beispiel", "Stärken und Schwächen nennen"],
+        ["Konkretes Lernziel", "Wie du es erreichen willst"]
+      ],
+      "schwerpunkte": [4],
+      "quelle": { "seiten": [1] }
+    }
+  ]
+}

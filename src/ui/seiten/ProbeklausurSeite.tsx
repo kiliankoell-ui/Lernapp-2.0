@@ -7,11 +7,13 @@ import {
   bewerteAntwort, klausurCloze, KLAUSUR_TYPEN, speichereProbeklausur, standardZeitlimit, STANDARD_ANZAHL, stationsErgebnisse, waehleFragen,
   werteAus, type Antwort, type Ergebnis,
 } from '../../domain/probeklausur';
-import { alleStationen } from '../../domain/pruefungen';
+import { alleStationen, mitSpStoff } from '../../domain/pruefungen';
 import { link, navigiere } from '../../router';
 import { useFsrsZustaende } from '../daten';
 import { TYP_NAME } from '../komponenten/KartenVorschau';
 import { AntwortBewerten } from '../komponenten/Ki';
+import { restMs, uhrText } from '../../domain/timer';
+import { useBildschirmAn, useJetzt } from '../zeit';
 
 const ERGEBNIS_TEXT: Record<Ergebnis, string> = { richtig: 'richtig', teilweise: 'teilweise', falsch: 'falsch' };
 
@@ -20,11 +22,7 @@ function stationsTitel(lernpfade: Lernpfad[], key: string): string {
   return key;
 }
 
-const uhr = (ms: number) => {
-  const s = Math.max(0, Math.ceil(ms / 1000));
-  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
-  return (h ? `${h}:${String(m).padStart(2, '0')}` : String(m)) + ':' + String(r).padStart(2, '0');
-};
+const uhr = uhrText;
 
 // ---------- Fragen (ohne Quelle, ohne Hilfen; Antwort liegt außerhalb, damit Springen nichts verliert) ----------
 
@@ -160,18 +158,12 @@ interface Lauf {
 function Klausur({ lauf, setLauf, onAbgabe }: { lauf: Lauf; setLauf: (l: Lauf) => void; onAbgabe: () => void }) {
   const [nr, setNr] = useState(0);
   const [uebersicht, setUebersicht] = useState(false);
-  const [rest, setRest] = useState(lauf.ende - Date.now());
   const abgegeben = useRef(false);
   const abgeben = useCallback(() => { if (!abgegeben.current) { abgegeben.current = true; onAbgabe(); } }, [onAbgabe]);
-
-  useEffect(() => {
-    const t = setInterval(() => {
-      const r = lauf.ende - Date.now();
-      setRest(r);
-      if (r <= 0) abgeben();
-    }, 1000);
-    return () => clearInterval(t);
-  }, [lauf.ende, abgeben]);
+  // Restzeit ab fester Endzeit (stimmt auch nach dem Hintergrund); Bildschirm bleibt an
+  const rest = restMs(lauf.ende, useJetzt());
+  useBildschirmAn(true);
+  useEffect(() => { if (rest <= 0) abgeben(); }, [rest, abgeben]);
 
   const karte = lauf.karten[nr]!;
   const n = lauf.karten.length;
@@ -286,7 +278,7 @@ function ProbeklausurStart({ pruefungId }: { pruefungId: string | null }) {
 
   useEffect(() => {
     if (stationen === null && pruefung !== undefined && lernpfade) {
-      setStationen(pruefung ? pruefung.stationIds : lernpfade.flatMap(alleStationen));
+      setStationen(pruefung ? mitSpStoff(pruefung, lernpfade).stationIds : lernpfade.flatMap(alleStationen));
       setZeit(standardZeitlimit(pruefung?.art));
     }
   }, [pruefung, lernpfade, stationen]);

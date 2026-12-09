@@ -144,7 +144,7 @@ export function euro(betrag: number): string {
 
 // ---------- Aufruf ----------
 
-export type KiZweck = 'vorschlagen' | 'erklaeren' | 'tutor' | 'bewerten' | 'test';
+export type KiZweck = 'vorschlagen' | 'erklaeren' | 'tutor' | 'bewerten' | 'test' | 'pruefer_frage' | 'pruefer_bewertung' | 'fall_vorschlagen';
 
 /** Maximale Ausgabelänge je Zweck (Token, einschließlich Denkschritte des Modells). */
 export const MAX_AUSGABE: Record<KiZweck, number> = {
@@ -153,6 +153,10 @@ export const MAX_AUSGABE: Record<KiZweck, number> = {
   tutor: 2000,
   bewerten: 800,
   test: 200,
+  // Phase 3 (M19)
+  pruefer_frage: 600,
+  pruefer_bewertung: 800,
+  fall_vorschlagen: 2000,
 };
 
 export interface KiNachricht { role: 'user' | 'assistant'; content: string }

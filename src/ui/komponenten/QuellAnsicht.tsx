@@ -22,8 +22,7 @@ export function QuellAnsicht({ quelle, station }: { quelle: Karte['quelle']; sta
   if (dokument === undefined) {
     return (
       <div className="stapel" data-testid="quelle">
-        <p><strong>Folie {quelle.seiten.join(', ')}</strong> (PDF nicht importiert)</p>
-        <p className="leise">Erwartet: {quelle.dokumentDateiname}</p>
+        <p><strong>Folie {quelle.seiten.join(', ')} aus {quelle.dokumentDateiname}</strong> (nicht vorhanden)</p>
         <PdfZuordnen dateiname={quelle.dokumentDateiname} />
       </div>
     );

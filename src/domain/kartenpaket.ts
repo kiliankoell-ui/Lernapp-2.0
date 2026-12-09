@@ -6,12 +6,15 @@ import { ausDatenUrl } from './bilder';
 
 // Schema für *.kartenpaket.json (Bauauftrag §5).
 
+const spNummer = z.number().int().min(1).max(8);
+export const FALL_MIN_LEITFRAGEN = 2;
+export const FALL_MAX_LEITFRAGEN = 6;
 const text = z.string().trim().min(1);
-const seitenListe = z.array(z.number().int().positive()).min(1);
 
+// Phase 3 (M21): Eigene Karten ohne Unterlage (keine Seiten, Dateiname leer) können geteilt werden.
 const quelleKarte = z.object({
-  seiten: seitenListe,
-  dokumentDateiname: text.optional(),
+  seiten: z.array(z.number().int().positive()),
+  dokumentDateiname: z.string().trim().optional(),
 });
 
 const basisKarte = {
@@ -46,6 +49,14 @@ const karteSchema = z.discriminatedUnion('typ', [
     verdeckungen: z.array(verdeckungSchema).min(1),
     modus: z.enum(['eins', 'alle']).default('eins'),
   }),
+  // Phase 3 (M19): mündlicher Prüfungsfall. `situation` (oder `vorne`) = fiktiver Fall, je Leitfrage Erwartungspunkte.
+  z.object({
+    ...basisKarte, typ: z.literal('fall'), vorne: text.optional(), situation: text.optional(),
+    leitfragen: z.array(text).min(FALL_MIN_LEITFRAGEN).max(FALL_MAX_LEITFRAGEN),
+    erwartung: z.array(z.array(text).min(1)),
+    schwerpunkte: z.array(spNummer).optional(),
+    fallArt: z.enum(['muendlich', 'reflexion']).optional(),
+  }),
 ]);
 
 export const kartenpaketSchema = z.object({
@@ -55,13 +66,16 @@ export const kartenpaketSchema = z.object({
     id: text,
     titel: text,
     erstellt: text,
-    quelle: z.object({ dokumentDateiname: text, seiten: z.number().int().positive() }),
+    // Geteilte Pakete (M21): Autor; ohne gemeinsame Unterlage fehlt `quelle`
+    autor: z.string().trim().max(80).optional(),
+    quelle: z.object({ dokumentDateiname: text, seiten: z.number().int().positive() }).optional(),
   }),
   lernpfad: z.object({
     id: text,
     titel: text,
-    schwerpunkte: z.array(z.string()).default([]),
-    stationen: z.array(z.object({ id: text, titel: text, reihenfolge: z.number() })).min(1),
+    // Phase 3: Zahlen 1–8 = Kompetenzschwerpunkte, Texte = freie Angaben (rückwärtskompatibel)
+    schwerpunkte: z.array(z.union([spNummer, z.string()])).default([]),
+    stationen: z.array(z.object({ id: text, titel: text, reihenfolge: z.number(), schwerpunkte: z.array(spNummer).optional() })).min(1),
   }),
   konflikte: z.array(z.object({
     id: text,
@@ -93,13 +107,22 @@ export const kartenpaketSchema = z.object({
     if (k.typ === 'bildverdecken' && new Set(k.verdeckungen.map((v) => v.id)).size !== k.verdeckungen.length) {
       ctx.addIssue({ code: 'custom', path: [...pfad, 'verdeckungen'], message: 'Rechteck-IDs kommen doppelt vor' });
     }
+    if (k.typ === 'fall' && !k.situation && !k.vorne) {
+      ctx.addIssue({ code: 'custom', path: [...pfad, 'situation'], message: 'Fall ohne Situation' });
+    }
+    if (k.typ === 'fall' && k.erwartung.length !== k.leitfragen.length) {
+      ctx.addIssue({ code: 'custom', path: [...pfad, 'erwartung'], message: 'Je Leitfrage braucht es eine Liste mit Erwartungspunkten' });
+    }
     if (k.typ === 'zuordnung' && new Set(k.paare.map((x) => x.gruppe)).size < 2) {
       ctx.addIssue({ code: 'custom', path: [...pfad, 'paare'], message: 'Zuordnung braucht mindestens zwei Gruppen' });
     }
     for (const s of k.quelle.seiten) {
-      if (!k.quelle.dokumentDateiname && s > p.paket.quelle.seiten) {
+      if (k.quelle.dokumentDateiname === undefined && p.paket.quelle && s > p.paket.quelle.seiten) {
         ctx.addIssue({ code: 'custom', path: [...pfad, 'quelle', 'seiten'], message: `Seite ${s} liegt hinter dem Ende der Unterlage (${p.paket.quelle.seiten} Seiten)` });
       }
+    }
+    if (k.quelle.seiten.length > 0 && !(k.quelle.dokumentDateiname ?? p.paket.quelle?.dokumentDateiname)) {
+      ctx.addIssue({ code: 'custom', path: [...pfad, 'quelle'], message: 'Seitenangabe ohne Unterlage (Dateiname fehlt)' });
     }
   });
 });
@@ -125,7 +148,7 @@ function meldung(issue: z.core.$ZodIssue): string {
     case 'invalid_value':
       return `hat einen ungültigen Wert (erlaubt: ${issue.values.map((v) => JSON.stringify(v)).join(', ')})`;
     case 'invalid_union':
-      return 'hat einen unbekannten Kartentyp (erlaubt: basic, cloze, mc, reihenfolge, zuordnung, bildverdecken)';
+      return 'hat einen unbekannten Kartentyp (erlaubt: basic, cloze, mc, reihenfolge, zuordnung, bildverdecken, fall)';
     case 'too_small':
       return issue.origin === 'array' ? `braucht mindestens ${issue.minimum} Einträge` : 'ist leer oder zu klein';
     case 'custom':
@@ -171,8 +194,8 @@ function inhaltAusPaket(p: Kartenpaket, k: Kartenpaket['karten'][number]): Karte
     lernpfadId: p.lernpfad.id,
     stationId: k.station,
     typ: k.typ,
-    vorne: k.vorne,
-    quelle: { dokumentDateiname: k.quelle.dokumentDateiname ?? p.paket.quelle.dokumentDateiname, seiten: k.quelle.seiten },
+    vorne: k.typ === 'fall' ? (k.situation ?? k.vorne ?? '') : k.vorne,
+    quelle: { dokumentDateiname: k.quelle.dokumentDateiname ?? p.paket.quelle?.dokumentDateiname ?? '', seiten: k.quelle.seiten },
   };
   if (k.hinten !== undefined && k.hinten !== '') basis.hinten = k.hinten;
   if (k.hinweis) basis.hinweis = k.hinweis;
@@ -181,13 +204,18 @@ function inhaltAusPaket(p: Kartenpaket, k: Kartenpaket['karten'][number]): Karte
   if (k.typ === 'reihenfolge') basis.elemente = k.elemente;
   if (k.typ === 'zuordnung') basis.paare = k.paare;
   if (k.typ === 'bildverdecken') { basis.bildId = paketBildId(p.paket.id, k.id); basis.verdeckungen = k.verdeckungen; basis.modus = k.modus; }
+  if (k.typ === 'fall') {
+    basis.leitfragen = k.leitfragen; basis.erwartung = k.erwartung;
+    if (k.schwerpunkte?.length) basis.schwerpunkte = k.schwerpunkte;
+    if (k.fallArt === 'reflexion') basis.fallArt = 'reflexion';
+  }
   return basis;
 }
 
 export const paketBildId = (paketId: string, karteId: string) => `${paketId}/bild/${karteId}`;
 
 const INHALTSFELDER = ['lernpfadId', 'stationId', 'typ', 'vorne', 'hinten', 'optionen', 'richtig', 'elemente',
-  'paare', 'quelle', 'hinweis', 'konfliktIds', 'bildId', 'verdeckungen', 'modus'] as const;
+  'paare', 'quelle', 'hinweis', 'konfliktIds', 'bildId', 'verdeckungen', 'modus', 'leitfragen', 'erwartung', 'schwerpunkte', 'fallArt'] as const;
 
 export function gleicherInhalt(a: Partial<Karte>, b: Partial<Karte>): boolean {
   return INHALTSFELDER.every((f) => JSON.stringify(a[f] ?? null) === JSON.stringify(b[f] ?? null));
@@ -210,9 +238,16 @@ export async function uebernehmeKartenpaket(p: Kartenpaket, d: LernDb, jetzt: Da
   const bericht: ImportBericht = { paketTitel: p.paket.titel, neu: 0, aktualisiert: 0, uebersprungen: 0 };
 
   await d.transaction('rw', [d.karten, d.lernpfade, d.konflikte, d.pakete, d.bilder], async () => {
+    // Re-Import: Hat das Paket keine SP-Angaben, bleiben die in der App zugeordneten erhalten (Phase 3, M18)
+    const alt = await d.lernpfade.get(p.lernpfad.id);
     const lernpfad: Lernpfad = {
-      id: p.lernpfad.id, titel: p.lernpfad.titel, schwerpunkte: p.lernpfad.schwerpunkte,
-      stationen: [...p.lernpfad.stationen].sort((a, b) => a.reihenfolge - b.reihenfolge),
+      id: p.lernpfad.id, titel: p.lernpfad.titel,
+      schwerpunkte: p.lernpfad.schwerpunkte.length ? p.lernpfad.schwerpunkte : alt?.schwerpunkte ?? [],
+      stationen: [...p.lernpfad.stationen].sort((a, b) => a.reihenfolge - b.reihenfolge).map((st) => {
+        const sp = st.schwerpunkte ?? alt?.stationen.find((x) => x.id === st.id)?.schwerpunkte;
+        return sp ? { ...st, schwerpunkte: sp } : { id: st.id, titel: st.titel, reihenfolge: st.reihenfolge };
+      }),
+      geaendertAm: zeit,
     };
     await d.lernpfade.put(lernpfad);
 
@@ -226,9 +261,10 @@ export async function uebernehmeKartenpaket(p: Kartenpaket, d: LernDb, jetzt: Da
 
     const paket: Paket = {
       id: p.paket.id, titel: p.paket.titel, erstellt: p.paket.erstellt,
-      dokumentDateiname: p.paket.quelle.dokumentDateiname, seiten: p.paket.quelle.seiten,
+      dokumentDateiname: p.paket.quelle?.dokumentDateiname ?? '', seiten: p.paket.quelle?.seiten ?? 0,
       lernpfadId: p.lernpfad.id, importiertAm: zeit,
     };
+    if (p.paket.autor) paket.autor = p.paket.autor;
     await d.pakete.put(paket);
 
     for (const k of p.karten) {

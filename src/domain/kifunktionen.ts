@@ -99,7 +99,7 @@ export interface KiVorschlagBericht {
  * Station je Abschnitt.
  */
 export async function kiKartenVorschlagen(
-  d: LernDb, dokument: Pick<Dokument, 'id' | 'dateiname' | 'titel'>, bereich: { von: number; bis: number; erzwingen?: boolean },
+  d: LernDb, dokument: Pick<Dokument, 'id' | 'dateiname' | 'titel' | 'schwerpunkte'>, bereich: { von: number; bis: number; erzwingen?: boolean },
   jetzt: Date, fetchFn?: FetchFn, fortschritt?: (fertig: number, gesamt: number) => void,
 ): Promise<KiVorschlagBericht> {
   const texte = (await d.seitentexte.where('dokumentId').equals(dokument.id).toArray()).sort((a, b) => a.seite - b.seite);
@@ -131,7 +131,7 @@ export async function kiKartenVorschlagen(
 
     const zeit = jetzt.toISOString();
     await d.transaction('rw', [d.karten, d.lernpfade, d.seitentexte], async () => {
-      const lernpfad: Lernpfad = (await d.lernpfade.get(lernpfadId)) ?? { id: lernpfadId, titel: dokument.titel, schwerpunkte: [], stationen: [] };
+      const lernpfad: Lernpfad = (await d.lernpfade.get(lernpfadId)) ?? { id: lernpfadId, titel: dokument.titel, schwerpunkte: [...(dokument.schwerpunkte ?? [])], stationen: [] };
       for (const k of karten) {
         const id = kiKarteId(dokument.id, k);
         if (await d.karten.get(id)) { bericht.vorhanden++; continue; }

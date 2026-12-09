@@ -1,0 +1,69 @@
+{
+  "format": "ota-lernapp-kartenpaket",
+  "version": 1,
+  "paket": {
+    "id": "beispiel-faelle",
+    "titel": "Übungsfälle mündliche Prüfung (erfunden)",
+    "erstellt": "2026-12-09",
+    "quelle": { "dokumentDateiname": "faelle-ohne-unterlage.pdf", "seiten": 3 }
+  },
+  "lernpfad": {
+    "id": "beispiel-faelle-pfad",
+    "titel": "Mündliche Prüfung – Übungsfälle",
+    "schwerpunkte": [3, 4, 6],
+    "stationen": [
+      { "id": "team", "titel": "Zusammenarbeit im OP-Team", "reihenfolge": 1, "schwerpunkte": [3] },
+      { "id": "beruf", "titel": "Berufsverständnis", "reihenfolge": 2, "schwerpunkte": [4] },
+      { "id": "gespraech", "titel": "Gespräche mit Patienten", "reihenfolge": 3, "schwerpunkte": [6] }
+    ]
+  },
+  "karten": [
+    {
+      "id": "f01",
+      "station": "team",
+      "typ": "fall",
+      "situation": "Ein erfundener Routineeingriff am Vormittag: Die Anästhesie übergibt den narkotisierten Patienten an das OP-Team. Die Operateurin ist noch im Nachbarsaal. Du bist als OTA für die Instrumentation eingeteilt. Kurz vor dem Schnitt bemerkst du, dass ein angekündigtes Sieb fehlt.",
+      "leitfragen": [
+        "Wie gehst du vor, bevor der Eingriff beginnt?",
+        "Mit wem stimmst du dich ab, und wie dokumentierst du den Vorfall?"
+      ],
+      "erwartung": [
+        ["Team-Time-out abwarten bzw. ansprechen", "Fehlendes Sieb sofort melden", "Springer um Beschaffung bitten", "Ohne vollständiges Instrumentarium nicht beginnen"],
+        ["Absprache mit Operateurin und Anästhesie", "Springerin oder Springer informieren", "Vorfall nach Hausstandard dokumentieren"]
+      ],
+      "quelle": { "seiten": [1] }
+    },
+    {
+      "id": "f02",
+      "station": "beruf",
+      "typ": "fall",
+      "situation": "Erfundene Situation: Eine neue Kollegin im zweiten Ausbildungsjahr berührt beim Abdecken unbemerkt mit dem Ärmel den unsterilen Bereich. Niemand sonst hat es gesehen. Der Zeitdruck ist hoch, weil das Programm verspätet ist.",
+      "leitfragen": [
+        "Wie reagierst du in der Situation?",
+        "Wie sprichst du die Kollegin danach an?",
+        "Welche Haltung als OTA zeigt sich darin?"
+      ],
+      "erwartung": [
+        ["Kontamination sofort benennen", "Kittel bzw. Abdeckung wechseln lassen", "Patientensicherheit vor Zeitdruck"],
+        ["Unter vier Augen und wertschätzend", "Konkret beschreiben, was passiert ist", "Unterstützung anbieten"],
+        ["Verantwortung für die Asepsis", "Fehlerkultur ohne Schuldzuweisung"]
+      ],
+      "quelle": { "seiten": [2] }
+    },
+    {
+      "id": "f03",
+      "station": "gespraech",
+      "typ": "fall",
+      "situation": "Erfundener Fall: Ein älterer Patient liegt in der Einleitung und wirkt sehr unruhig. Er fragt mehrfach, ob er während der Operation aufwachen könnte, und hält deine Hand fest.",
+      "leitfragen": [
+        "Wie gehst du im Gespräch auf den Patienten ein?",
+        "Wen beziehst du ein, und was gibst du weiter?"
+      ],
+      "erwartung": [
+        ["Ruhig und in einfachen Worten sprechen", "Sorgen ernst nehmen und nachfragen", "Eigene Rolle und nächste Schritte erklären", "Keine Versprechen über medizinische Inhalte"],
+        ["Anästhesie über die Angst informieren", "Beobachtung im Team weitergeben"]
+      ],
+      "quelle": { "seiten": [3] }
+    }
+  ]
+}

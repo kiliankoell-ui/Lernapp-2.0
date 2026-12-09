@@ -1,0 +1,65 @@
+import { link } from '../../router';
+
+// Kurzanleitung (Phase 3, M22): je Prüfungsteil, Lernstand sichern, drei Geräte, Lerngruppe.
+export function HilfeSeite() {
+  return (
+    <section className="stapel hilfe" style={{ maxWidth: 720 }}>
+      <h1>Hilfe</h1>
+      <p className="leise">Kurzanleitung: So übst du mit der App für die staatliche Prüfung. Alles bleibt auf deinem Gerät.</p>
+
+      <h2 id="taeglich">Jeden Tag</h2>
+      <p>Auf <a href={link('heute')}>Heute</a> „Lernen“ tippen. Die App zeigt fällige Wiederholungen und ein paar neue Karten.
+        Antwort überlegen, aufdecken, ehrlich bewerten (Nochmal · Schwer · Gut · Leicht). Neue Karten aus Kartenpaketen, Regeln
+        oder der KI kommen erst nach deiner Durchsicht in <a href={link('pruefen')}>Prüfen</a> ins Lernen.</p>
+
+      <h2 id="schriftlich">Schriftliche Prüfung</h2>
+      <p>Lege unter <a href={link('pruefungen')}>Prüfungen</a> einen Termin „staatlich schriftlich“ an – die App legt alle drei
+        Klausuren an und ordnet die Kompetenzschwerpunkte zu (Klausur 1: SP 1, Klausur 2: SP 2, Klausur 3: SP 5 und 8).
+        „Lernplan übernehmen“ verteilt die neuen Karten bis zum Termin. Kurz vorher: <a href={link('probeklausur')}>Probeklausur</a> mit
+        Zeitlimit schreiben; was nicht ganz richtig war, übst du danach unter „Schwächen üben“ auf dem Lernpfad.
+        Unter <a href={link('ausbildung')}>Ausbildung</a> siehst du, wie sicher du in jedem Schwerpunkt bist.</p>
+
+      <h2 id="muendlich">Mündliche Prüfung</h2>
+      <p>Die mündliche Prüfung fragt Fälle aus SP 3, 4 und 6. Fall-Karten bekommst du als Kartenpaket, schreibst sie selbst
+        (Karten → Neue Karte → Typ „Fall“) oder lässt sie dir aus einer Unterlage vorschlagen (KI). Beim täglichen Lernen kommt je
+        Leitfrage eine Abfrage. Für den Ernstfall: <a href={link('simulation')}>Mündliche Prüfung</a> – 2 oder 3 Fälle mit Timer, frei
+        antworten (gern laut, mit Aufnahme), danach in Ruhe abhaken, was du genannt hast. Mit KI stellt ein Prüfer Rückfragen.</p>
+
+      <h2 id="praktisch">Praktische Prüfung</h2>
+      <p>Unter <a href={link('praxis')}>Praktische Prüfung</a> schreibst du Ablaufpläne (prä-, intra-, postoperativ, Hygiene,
+        Risiken). Einen guten Plan als „Muster“ markieren und dann „90 Minuten üben“: aus dem Kopf aufschreiben, die App vergleicht
+        mit dem Muster und zeigt, was fehlt. „Reihenfolge üben“ macht aus jedem Abschnitt eine Karte. Die Fallvorstellung übst du
+        mit „Vortragen“ (20 Minuten, Hinweise bei 5 und 1 Minute), das Reflexionsgespräch als eigene Simulation. Pläne lassen sich drucken.</p>
+      <p className="hinweis" role="note">Nur fiktive Fälle, keine Patientendaten.</p>
+
+      <h2 id="sichern">So sicherst du deinen Lernstand</h2>
+      <ul>
+        <li>Die App speichert alles im Browser des Geräts. Damit iPhone und iPad nichts wegräumen: App zum Home-Bildschirm hinzufügen
+          (Safari: Teilen → „Zum Home-Bildschirm“) und unter <a href={link('einstellungen')}>Einstellungen</a> → Speicher dauerhaften
+          Speicher anfordern.</li>
+        <li>Regelmäßig <strong>Einstellungen → Lernstand übertragen → „Lernstand exportieren“</strong> und die Datei sichern
+          („Als Datei speichern“ in Dateien/OneDrive/iCloud). Auf „Heute“ erinnert die App, wenn die letzte Sicherung älter als 7 Tage
+          ist oder seitdem viel gelernt wurde.</li>
+        <li>Mit „PDFs mit einpacken“ sind auch die Unterlagen dabei (größere ZIP-Datei). Aufnahmen und der KI-Schlüssel kommen nie in
+          die Sicherung.</li>
+        <li>Zurückholen: dieselbe Seite, „Lernstand importieren“. Nichts wird doppelt, auch wenn du zweimal importierst.</li>
+      </ul>
+
+      <h2 id="geraete">So nutzt du die App auf drei Geräten</h2>
+      <ul>
+        <li>Gib jedem Gerät unter Einstellungen → Gerät einen eigenen Namen (z. B. „iPhone“, „iPad“, „Surface“).</li>
+        <li>Nach dem Lernen auf Gerät A: Lernstand exportieren → „Teilen“ (z. B. AirDrop) oder als Datei speichern. Auf Gerät B:
+          Lernstand importieren. Die App führt beide Stände zusammen – Lernereignisse gehen nicht verloren, bei Karten gewinnt die
+          jüngere Änderung.</li>
+        <li>Importierst du versehentlich einen älteren Stand desselben Geräts, warnt die App. Schaden entsteht nicht.</li>
+        <li>PDFs einmal je Gerät in der <a href={link('bibliothek')}>Bibliothek</a> importieren oder einmal mit einpacken. Die KI
+          (Schlüssel, Monatsdeckel) richtest du auf jedem Gerät selbst ein.</li>
+      </ul>
+
+      <h2 id="lerngruppe">Lerngruppe</h2>
+      <p>Eigene Karten teilen: <a href={link('karten')}>Karten</a> auswählen (oder „Ganzen Lernpfad teilen“) → „Als Kartenpaket
+        teilen“. Das Paket enthält nur Karten, nie deinen Lernstand. Die anderen importieren es in der Bibliothek; die Karten warten
+        dann mit deinem Namen in „Prüfen“. Nur eigene Karten teilen – Folieninhalte der Schule nicht weitergeben, wenn das nicht erlaubt ist.</p>
+    </section>
+  );
+}

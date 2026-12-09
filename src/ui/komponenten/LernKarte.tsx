@@ -3,12 +3,17 @@ import type { Karte } from '../../db/typen';
 import { zerlegeCloze } from '../../domain/cloze';
 import { mcRichtig, mische, reihenfolgeRichtig, zuordnungRichtig } from '../../domain/lernen';
 import { BildFlaeche } from './BildFlaeche';
+import { fallBewertungsVorschlag, PATIENTENDATEN_HINWEIS } from '../../domain/fall';
 
 interface Props {
   karte: Karte;
   luecke?: number;
   /** Bild-Verdecken: abgefragtes Rechteck */
   verdeckung?: string;
+  /** Fall: abgefragte Leitfrage (1-basiert) */
+  leitfrage?: number;
+  /** Fall: Bewertungsvorschlag aus den abgehakten Erwartungspunkten */
+  onVorschlag?: (b: 1 | 2 | 3) => void;
   aufgedeckt: boolean;
   /** Interaktive Typen melden nach dem Auflösen, ob die Antwort richtig war. */
   onErgebnis: (richtig: boolean) => void;
@@ -27,6 +32,7 @@ export function LernKarte(p: Props) {
       {p.karte.typ === 'reihenfolge' && <Reihenfolge {...p} />}
       {p.karte.typ === 'zuordnung' && <Zuordnung {...p} />}
       {p.karte.typ === 'bildverdecken' && <BildVerdecken {...p} />}
+      {p.karte.typ === 'fall' && <Fall {...p} />}
       {p.aufgedeckt && p.karte.hinweis && <p className="leise">Hinweis: {p.karte.hinweis}</p>}
     </article>
   );
@@ -192,6 +198,47 @@ function BildVerdecken({ karte, verdeckung, aufgedeckt }: Props) {
         }} />
       {aufgedeckt && gesucht?.text && <div className="antwort" data-testid="antwort">{gesucht.text}</div>}
       {aufgedeckt && !gesucht?.text && <p className="leise" data-testid="antwort">Vergleiche mit der Beschriftung im Bild.</p>}
+    </>
+  );
+}
+
+/** Fall: Situation + eine Leitfrage; nach dem Aufdecken Erwartungspunkte zum Abhaken. */
+function Fall({ karte, leitfrage = 1, aufgedeckt, durchgang, onVorschlag }: Props) {
+  const fragen = karte.leitfragen ?? [];
+  const punkte = karte.erwartung?.[leitfrage - 1] ?? [];
+  const [antwort, setAntwort] = useState('');
+  const [genannt, setGenannt] = useState<number[]>([]);
+  useEffect(() => { setAntwort(''); setGenannt([]); }, [karte.id, leitfrage, durchgang]);
+  useEffect(() => {
+    if (aufgedeckt) onVorschlag?.(fallBewertungsVorschlag(genannt.length, punkte.length));
+  }, [aufgedeckt, genannt.length, punkte.length]);
+  return (
+    <>
+      <div className="vorne mehrzeilig" data-testid="fall-situation">{karte.vorne}</div>
+      <hr className="trenner" />
+      <p className="leise" style={{ margin: 0 }}>Leitfrage {leitfrage} von {fragen.length}</p>
+      <div className="vorne" data-testid="fall-leitfrage"><strong>{fragen[leitfrage - 1]}</strong></div>
+      {!aufgedeckt ? (
+        <label className="beschriftung">Deine Antwort (optional, sprechen, diktieren oder tippen)
+          <textarea rows={3} value={antwort} onChange={(e) => setAntwort(e.target.value)} />
+          <span className="leise">{PATIENTENDATEN_HINWEIS}</span>
+        </label>
+      ) : (
+        <>
+          {antwort.trim() && <p><span className="leise">Deine Antwort: </span><span className="mehrzeilig">{antwort}</span></p>}
+          <fieldset className="stapel" data-testid="antwort" style={{ border: 0, padding: 0, margin: 0 }}>
+            <legend className="leise">Erwartungshorizont – hake ab, was du genannt hast:</legend>
+            {punkte.map((pkt, j) => (
+              <label key={j} className="schalter">
+                <input type="checkbox" checked={genannt.includes(j)}
+                       onChange={() => setGenannt((g) => (g.includes(j) ? g.filter((x) => x !== j) : [...g, j]))} />
+                {pkt}
+              </label>
+            ))}
+            <p className="leise" data-testid="fall-anteil" style={{ margin: 0 }}>{genannt.length} von {punkte.length} genannt</p>
+          </fieldset>
+        </>
+      )}
     </>
   );
 }

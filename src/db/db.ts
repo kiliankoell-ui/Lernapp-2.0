@@ -2,6 +2,7 @@ import Dexie, { type EntityTable } from 'dexie';
 import type {
   Bild, Dokument, Einstellungen, FsrsZustand, GlossarEintrag, Karte, KiEinstellungEintrag, KiVerbrauch, Konflikt,
   Lernereignis, Lernpfad, MetaEintrag, Paket, Probeklausur, Pruefung, Seitentext,
+  RegelFeedback, Simulation, Ablaufplan, Aufnahme,
 } from './typen';
 
 export class LernDb extends Dexie {
@@ -21,6 +22,11 @@ export class LernDb extends Dexie {
   probeklausuren!: EntityTable<Probeklausur, 'id'>;
   kiverbrauch!: EntityTable<KiVerbrauch, 'id'>;
   kieinstellungen!: EntityTable<KiEinstellungEintrag, 'schluessel'>;
+  // Phase 3
+  regelfeedback!: EntityTable<RegelFeedback, 'id'>;
+  simulationen!: EntityTable<Simulation, 'id'>;
+  ablaufplaene!: EntityTable<Ablaufplan, 'id'>;
+  aufnahmen!: EntityTable<Aufnahme, 'id'>;
 
   constructor(name = 'ota-lernapp') {
     super(name);
@@ -43,6 +49,13 @@ export class LernDb extends Dexie {
       probeklausuren: 'id, pruefungId, abgegebenAm',
       kiverbrauch: 'id, zeitpunkt',
       kieinstellungen: 'schluessel',
+    });
+    // Phase 3: alle neuen Tabellen in einer Version (eine Migration). Bestehende Daten bleiben unverändert.
+    this.version(3).stores({
+      regelfeedback: 'id',
+      simulationen: 'id, art, beendetAm, pruefungId',
+      ablaufplaene: 'id',
+      aufnahmen: 'id, simulationId, erstelltAm',
     });
   }
 }

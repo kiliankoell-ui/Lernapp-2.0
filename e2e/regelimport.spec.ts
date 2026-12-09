@@ -22,7 +22,15 @@ test('Regel-Import: Vorschläge aus dem PDF in die Prüf-Warteschlange', async (
   await expect(page.getByText('Kurs ATA/OTA L 25')).toHaveCount(0);
   await expect(page.getByTestId('dubletten')).toContainText('Seite 26 gleicht Seite 24');
   await expect(page.getByTestId('widersprueche')).toContainText('Länge des Ösophagus: „Länge: 25–30 cm“ (S. 24) ↔ „Länge: 30 cm“ (S. 27)');
-  await expect(page.getByTestId('abschnitte').getByRole('listitem')).toHaveCount(3);
+  // S. 1–20 und 21–31 haben verschiedene Fußzeilen → zwei Foliensätze (Phase 3, B3)
+  await expect(page.getByTestId('abschnitte').getByRole('listitem')).toHaveCount(4);
+  await expect(page.getByTestId('foliensatz')).toHaveCount(2);
+
+  // „Warum?“ zeigt Regel und Quellzeile
+  const erster = gruppe('steckbrief').first();
+  await erster.getByText('Warum?').click();
+  await expect(erster.getByTestId('warum')).toContainText('Regel: Steckbrief „Feld: Wert“');
+  await expect(erster.getByTestId('warum')).toContainText('„Länge: 25–30 cm“');
 
   // Umkehrung abschalten → weniger Vorschläge
   await page.getByLabel('Begriffspaare auch umgekehrt abfragen').click();
@@ -31,8 +39,14 @@ test('Regel-Import: Vorschläge aus dem PDF in die Prüf-Warteschlange', async (
   await expect(page.getByRole('heading', { name: 'Vorschläge (21)' })).toBeVisible();
 
   // Grenze verschieben
-  await page.getByTestId('abschnitte').getByRole('listitem').nth(1).getByRole('button', { name: 'Beginn eine Seite später' }).click();
+  await page.getByTestId('abschnitte').getByRole('listitem').nth(2).getByRole('button', { name: 'Beginn eine Seite später' }).click();
   await expect(page.getByTestId('abschnitte')).toContainText('S. 23–27');
+
+  // „Ähnliche verwerfen“ wählt alle Vorschläge derselben Regel aus demselben Abschnitt ab, „Alle“ wieder an
+  await gruppe('pfeil').first().getByRole('button', { name: 'Ähnliche verwerfen' }).click();
+  await expect(page.getByRole('button', { name: 'Ausgewählte übernehmen (15)' })).toBeVisible();
+  for (let i = 0; i < 6; i++) await expect(gruppe('pfeil').nth(i).getByRole('checkbox')).not.toBeChecked();
+  await page.locator('[data-testid="regel-gruppe"][data-regel="pfeil"]').getByRole('button', { name: 'Alle', exact: true }).click();
 
   // Eine Karte abwählen, Rest übernehmen
   await gruppe('frage').nth(1).getByRole('checkbox').uncheck();

@@ -12,7 +12,8 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "icons": "node scripts/erzeuge-icons.mjs",
-    "beispiel-pdf": "node scripts/erzeuge-beispiel-pdf.mjs"
+    "beispiel-pdf": "node scripts/erzeuge-beispiel-pdf.mjs",
+    "regelcheck": "node scripts/regelcheck.mjs"
   },
   "dependencies": {
     "dexie": "^4.4.7",

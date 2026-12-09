@@ -6,6 +6,8 @@ import { lerntagBeginn, lerntagSchluessel } from './zeit';
 import { wirksameEreignisse } from './fsrs';
 
 export const JOKER_PRO_WOCHE = 2;
+/** Sicherungs-Erinnerung auch nach so vielen neuen Lernereignissen seit dem letzten Export (Phase 3, M17) */
+export const EXPORT_ERINNERUNG_EREIGNISSE = 200;
 export const EXPORT_ERINNERUNG_TAGE = 7;
 
 /** Lokales Datum aus einem Schlüssel JJJJ-MM-TT (12 Uhr, damit Sommerzeit egal ist). */
@@ -65,7 +67,8 @@ export interface HeuteZahlen {
   bewertungenHeute: number;
   serie: Serie;
   pruefWartend: number;
-  exportHinweis: 'nie' | 'alt' | null;
+  /** Sicherungs-Erinnerung: nie exportiert, Export älter als 7 Tage oder ≥ 200 neue Lernereignisse seither */
+  exportHinweis: 'nie' | 'alt' | 'viele' | null;
   kartenGesamt: number;
 }
 
@@ -91,13 +94,14 @@ export function berechneHeute(e: HeuteEingabe): HeuteZahlen {
   const w = baueWarteschlange({
     karten: e.karten, lernpfade: e.lernpfade, zustaende: e.zustaende, jetzt: e.jetzt,
     neueHeute: neueAbfragenHeute(e.ereignisse, e.jetzt).size, neueProTag: effektiveNeueProTag(e.einstellungen, e.jetzt),
-    vorrang: vorrangStationen(e.pruefungen ?? [], e.jetzt),
+    vorrang: vorrangStationen(e.pruefungen ?? [], e.jetzt, e.lernpfade),
   });
   const lerntage = new Set(wirksam.map((x) => lerntagSchluessel(new Date(x.zeitpunkt))));
   let exportHinweis: HeuteZahlen['exportHinweis'] = null;
   if (e.ereignisse.length > 0) {
     if (!e.letzterExport) exportHinweis = 'nie';
     else if (e.jetzt.getTime() - new Date(e.letzterExport).getTime() > EXPORT_ERINNERUNG_TAGE * 86_400_000) exportHinweis = 'alt';
+    else if (e.ereignisse.filter((x) => x.zeitpunkt > e.letzterExport!).length >= EXPORT_ERINNERUNG_EREIGNISSE) exportHinweis = 'viele';
   }
   const gelerntMin = Math.round(gelerntMs / 60000);
   return {

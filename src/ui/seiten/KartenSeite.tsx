@@ -8,6 +8,7 @@ import { verwerfen } from '../../domain/pruefen';
 import { link } from '../../router';
 import { TYP_NAME } from '../komponenten/KartenVorschau';
 import { stationsTeile, StationsWahl } from '../komponenten/StationsWahl';
+import { TeilenBereich } from '../komponenten/TeilenBereich';
 
 const SEITE = 50;
 const STATUS_NAME: Record<Status, string> = { vorgeschlagen: 'vorgeschlagen', geprueft: 'angenommen', verworfen: 'verworfen', gemeldet: 'gemeldet' };
@@ -23,6 +24,9 @@ export function KartenSeite() {
   const [auswahl, setAuswahl] = useState<Set<string>>(new Set());
   const [zielStation, setZielStation] = useState('');
   const [meldung, setMeldung] = useState('');
+  // Teilen (M21): ausgewählte Karten oder ein ganzer Lernpfad
+  const [teilen, setTeilen] = useState<{ ids: string[]; titel: string } | null>(null);
+  const [teilPfad, setTeilPfad] = useState('');
 
   // Suchtext je Karte einmal berechnen (flüssig auch bei 5.000 Karten)
   const suchtexte = useMemo(() => new Map((karten ?? []).map((k) => [k.id, karteSuchtext(k)])), [karten]);
@@ -117,7 +121,7 @@ export function KartenSeite() {
         )}
       </div>
 
-      <ul className="liste" data-testid="kartenliste">
+      <ul className="liste gruppiert" data-testid="kartenliste">
         {sichtbar.map((k) => (
           <li key={k.id} data-testid="browser-karte" className="karten-zeile">
             <input type="checkbox" checked={auswahl.has(k.id)} onChange={() => umschalten(k)} aria-label={`Auswählen: ${k.vorne.slice(0, 60)}`} />
@@ -143,9 +147,26 @@ export function KartenSeite() {
             <button className="knopf" onClick={() => void sammel('station')}>Station ändern</button>
             <button className="knopf" onClick={() => void sammel('zurueck')}>Zurück in Warteschlange</button>
             <button className="knopf gefahr" onClick={() => void sammel('verwerfen')}>Verwerfen</button>
+            <button className="knopf" onClick={() => setTeilen({ ids: gewaehlt, titel: 'Meine Karten' })}>Als Kartenpaket teilen</button>
           </div>
         </div>
       )}
+      <details className="flaeche" data-testid="lernpfad-teilen">
+        <summary>Ganzen Lernpfad teilen</summary>
+        <div className="stapel" style={{ marginTop: '0.5rem' }}>
+          <label className="beschriftung">Lernpfad
+            <select value={teilPfad} onChange={(e) => setTeilPfad(e.target.value)}>
+              <option value="">bitte wählen</option>
+              {lernpfade.map((lp) => <option key={lp.id} value={lp.id}>{lp.titel}</option>)}
+            </select>
+          </label>
+          <button className="knopf" disabled={!teilPfad} onClick={() => {
+            const lp = lernpfade.find((x) => x.id === teilPfad);
+            if (lp) setTeilen({ ids: karten.filter((k) => k.lernpfadId === lp.id && k.status !== 'verworfen').map((k) => k.id), titel: lp.titel });
+          }}>Lernpfad als Kartenpaket teilen</button>
+        </div>
+      </details>
+      {teilen && <TeilenBereich karteIds={teilen.ids} titelVorschlag={teilen.titel} onSchliessen={() => setTeilen(null)} />}
       {meldung && <p className="erfolg" role="status">{meldung}</p>}
     </section>
   );

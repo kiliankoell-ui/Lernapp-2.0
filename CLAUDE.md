@@ -1,7 +1,7 @@
-# CLAUDE.md – OTA-Lern-App (Phase 1 + Phase 2)
+# CLAUDE.md – OTA-Lern-App (Phase 1 bis Phase 3)
 
-Verbindliche Quellen: `docs/BAUAUFTRAG_PHASE1.md` und `docs/BAUAUFTRAG_PHASE2.md` (Phase 2 ändert
-Phase 1 nur, wo sie es ausdrücklich sagt). Diese Datei fasst sie für die Arbeit zusammen und hält
+Verbindliche Quellen: `docs/BAUAUFTRAG_PHASE1.md`, `docs/BAUAUFTRAG_PHASE2.md` und `docs/BAUAUFTRAG_PHASE3.md`
+(jede Phase ändert die vorige nur, wo sie es ausdrücklich sagt). Diese Datei fasst sie für die Arbeit zusammen und hält
 Entscheidungen fest, die beim Bauen getroffen wurden. Bei Widerspruch gilt der Bauauftrag.
 **Bei unklaren Anforderungen Kilian fragen statt raten.** (Phase 2 wurde nachts ohne Rückfragemöglichkeit
 gebaut; dort getroffene Entscheidungen sind unten mit „(Phase 2, entschieden)“ markiert. Kilian hat sie
@@ -22,8 +22,8 @@ Ein Code für Surface Pro 7 (Edge), iPad Air und iPhone 14 (Safari). Oberfläche
 - Touch zuerst, Treffflächen ≥ 44 px, Hauptknöpfe in der unteren Bildschirmhälfte (Einhandbedienung).
 - Tastatur: Leertaste = aufdecken, 1–4 = bewerten. Dunkelmodus (auto/an/aus).
 - Layout: eine Spalte bis 899 px; ab 900 px zwei Spalten (Karte links, Quellfolie rechts).
-- Nicht bauen (Phase 3): mündliche Fallsimulation, praktische Prüfung, Lernpfade für alle 8
-  Kompetenzschwerpunkte, Lerngruppe, Server-Sync.
+- Nicht bauen (Phase 4): Brücke zum Medizinstudium (Physikum-Lernpfade, Fachbegriffe systematisch),
+  Bild-Verdecken mit automatischer Beschriftungserkennung, FSRS-Parameter-Optimierung, Server-Sync.
 
 ## Phase-2-Regeln (Bauauftrag Phase 2 §2)
 
@@ -36,6 +36,22 @@ Ein Code für Surface Pro 7 (Edge), iPad Air und iPhone 14 (Safari). Oberfläche
   von Hand selbst erstellt (`hand`) → sofort `geprueft`.
 - Kleine, offline laufende Abhängigkeiten erlaubt (`minisearch`); kein Anthropic-SDK, `fetch` reicht.
 - Dexie-Schema Version 2 mit Migration; Phase-1-Daten bleiben erhalten (`src/db/migration.test.ts`).
+
+## Phase-3-Regeln (Bauauftrag Phase 3 §2)
+
+- **Echte Unterlagen nur in `lokal/`** (in `.gitignore`). Nichts daraus – Folientext, Zitate, Seitenzahlen samt
+  Inhalt – in Commits, Tests, Fixtures, Kommentare oder Commit-Nachrichten. Regressionstests nutzen erfundene Seiten
+  (`testdaten/folien-struktur.json`). `regelcheck`-Berichte liegen nur in `lokal/`; in Meilenstein-Berichte nur Zahlen.
+- **Aufnahmen bleiben auf dem Gerät:** Tabelle `aufnahmen` nie im Lernstand, nie im geteilten Paket, nie an die KI
+  (die KI bekommt nur Text). Automatisch gelöscht nach 30 Tagen.
+- **Keine Patientendaten:** Jedes Freitextfeld in Fallsimulation (M19) und praktischer Prüfung (M20) zeigt
+  „Nur fiktive Fälle, keine Patientendaten.“
+- Keine neuen Laufzeit-Abhängigkeiten ohne guten Grund; Druck über CSS `@media print`, keine PDF-Bibliothek.
+- KI bleibt optional (Standard aus, Monatsdeckel). Jede neue KI-Funktion hat eigene max. Ausgabe und erscheint nur mit
+  KI an + Schlüssel: KI-Prüfer Rückfrage 600, KI-Prüfer Bewertung 800, Fall vorschlagen 2000.
+- Lokal, nie exportiert: `regelfeedback`, `aufnahmen`, `meta.letzterExport` (+ Ereigniszählung seit Export), KI-Daten.
+  Exportiert: `simulationen`, `ablaufplaene`, neue Karten-/Lernpfadfelder.
+- Timer (Probeklausur, Simulationen, Ablaufplan, Fallvorstellung) rechnen ab Startzeit, nie mit gezählten Ticks.
 
 ## Technik
 
@@ -127,7 +143,7 @@ e2e/           Playwright-Tests
 - **Abschnitte** (Phase 2, entschieden): „inhaltsreich“ = mindestens 3 Zeilen nach Bereinigung; „taugt als
   Titel“ = 2–80 Zeichen, enthält Buchstaben, endet nicht auf Satzzeichen. Erste Seite beginnt immer einen
   Abschnitt. Der Nutzer verschiebt Grenzen (früher/später/entfernen/neu); Station „je Abschnitt“ ist Standard.
-- **Regeln** (Phase 2, entschieden): Begriffspaar-Richtung „A → B“ = deutsch → Fachbegriff. Klammer-Regel nur
+- **Regeln** (Phase 2, entschieden; Richtung in Phase 3 durch B4 ersetzt, siehe Phase 3): Klammer-Regel nur
   für Listenpunkte oder Blöcke aus ≥ 2 solchen Zeilen; Klammern mit Ziffern oder „z. B./ca./vgl.“ zählen nicht.
   Steckbrief braucht ≥ 2 Feld-Zeilen; Organ = Folientitel (ohne „Steckbrief“); Genitiv-Artikel per Faustregel
   (weibliche Endungen/Wortliste → „der“, sonst „des“). Aufzählung entfällt, wenn alle Punkte Begriffspaare
@@ -245,6 +261,161 @@ e2e/           Playwright-Tests
 - **Kartenbrowser:** 50 Karten je Seite („Weitere anzeigen“); Station ändern gilt als Bearbeitung
   (`bearbeitet = true`, Paket-Re-Import überschreibt nicht).
 
+### Phase 3
+
+- **Plan** (Bauauftrag Phase 3 §5): M16 → M22 nacheinander, jeweils lint + Unit + E2E (Chromium und WebKit), Commit, Push.
+  `docs/GERAETETEST.md` fehlte zu Beginn von M17 → erst vorbeugende Härtung, Kilian fragen, M18 ff., M17 am Ende fertig.
+- **Schwerpunkte:** `Lernpfad.schwerpunkte` gibt es seit Phase 1 als `string[]` (Pflichtfeld, frei). Statt eines zweiten
+  Feldes wird es zu `(number | string)[]`: Zahlen 1–8 sind Kompetenzschwerpunkte, Texte bleiben alte freie Angaben
+  (`spNummern()` liest auch „3“ / „SP 3“). `Station.schwerpunkte?: number[]` überschreibt den Lernpfad.
+- **Lernstand-Version:** Der Export ist schon `version: 2` (Phase 2), bleibt 2. zod entfernt unbekannte Felder still
+  (kein `.strict()`), ältere Apps ignorieren also neue Felder/Tabellen – **aber** eine Karte vom neuen Typ `fall` lässt
+  den Import in der Phase-2-App scheitern (Typ-Enum). An Kilian gemeldet; ab Phase 3 überspringt der Import Karten
+  unbekannten Typs, statt die Datei abzulehnen.
+  (Kilian, 2026-12-09: hinnehmen, ab jetzt tolerant.)
+- **Kein echtes PDF in der Bau-Sitzung** (Kilian, 2026-12-09: „ohne PDF weiter“): M16 wird nur an erfundenen
+  Struktur-Seiten geprüft; Kilian misst mit `npm run regelcheck -- <pdf>` selbst vorher/nachher.
+- **SP-Titel** (Kilian, 2026-12-09): Kurztitel aus dem Bauauftrag. Nachtrag 2026-12-09: Netz für gesetze-im-internet.de
+  freigegeben und gegengelesen – Langtitel und Stunden = Wortlaut Anlage 3; § 28 Abs. 4 (Klausuren SP 1 / 2 / 5+8, je 120 Min.),
+  § 34 Abs. 3 + § 35 (mündlich SP 3, 4, 6, 30–45 Min.), § 41 (Ablaufplan 90, Fallvorstellung ≤ 20, Reflexion ≤ 20 Min.) bestätigt;
+  § 39 Abs. 3: praktischer Teil umfasst SP 1–8 → „staatlich praktisch“ schlägt jetzt SP 1–8 vor, SP 7 heißt „nur im praktischen Teil“.
+- **Regel-Import 2.0 (M16)** (Phase 3, entschieden; Befunde B1–B13, Tests an `testdaten/folien-struktur.json`):
+  - Fußzeilen (B1): Häufigkeit über den Zeilenkern ohne Zahlen am Anfang/Ende und über gemeinsame Anfänge (≥ 3 Wörter);
+    „häufig“ = ≥ 3 Seiten und > 30 % aller Seiten **oder** (für zusammengefügte Sätze) ≥ 8 Seiten und > 50 % der Spanne
+    zwischen erstem und letztem Vorkommen. Auch „… – Google Suche“ und URL-Zeilen fallen weg.
+  - Seitentexte speichern zusätzlich `layout` (x, Schrifthöhe je Zeile); ältere Seitentexte ohne Lage funktionieren weiter,
+    der Vorschlag-Bildschirm bietet „Text neu auslesen“ an. `stueckeZuZeilen(stuecke, seitenBreite)` → `TextZeile[]`.
+  - Titelfolie (B2): ≤ 3 Zeilen, ≤ 12 Wörter, jede Zeile titeltauglich (kein Punkt/Feld/Pfeil); mit Höhen muss die größte
+    Zeile ≥ 1,2 × Median-Schrifthöhe des Dokuments sein. Ausgeschlossen: Fragen?, Agenda, Inhalt, Lernziele, Überblick,
+    Wiederholung(sfragen), Vielen Dank, Beschriftungsfolien, Browser-Reste/URLs. Gleiche Titel in Folge = ein Abschnitt;
+    Titelfolie direkt nach Titelfolie → späterer Titel gilt. Abschnitt ohne Titelfolie (Satzbeginn) → erste titeltaugliche Zeile.
+  - Foliensätze (B3): Titelfolie mit Kursangabe (Kurs/Modul/Teil II …) oder Wechsel des Fußzeilenkerns in den beiden
+    untersten Zeilen (Grenze rückt über vorangehende Seiten ohne Fußzeile). Stationstitel ohne „Teil II/Fortsetzung“ →
+    gleichnamige Abschnitte verschiedener Sätze landen in derselben Station.
+  - Pfeil (B4/B5): ≤ 4 Wörter je Seite, keine Zahl/„…“/Komma/„und“ → Begriffspaar nur bei genau einem Fachbegriff (Richtung
+    folgt dem Fachbegriff), sonst eine neutrale Karte „A → ?“ (Kennzeichen „Richtung unklar“). Längere Seiten usw. →
+    „Wohin/wozu führt A?“ (Kennzeichen „Beziehung“, kein Glossar); Subjekt mit Zahl („Paar 1“) oder Platzhalter → nichts.
+    Fachbegriff = Endungen -us/-um/-a/-ae/-is/-on/-ia/-x/-as/-ix/-ex/-en (ohne typisch deutsche wie -nis/-ion/-raum/-tum),
+    Abkürzungen A./V./N./M./Lig./Aa./Vv. …, kleine Liste (Gaster, Hepar …), Glossar. Klammer: Fachbegriff außen → getauscht.
+  - Steckbrief (B6/B7): Teil-Überschrift = Zeile ohne Feld vor einem Feld-Block oder „Pars …/Abschnitt/1./Arteriell/Venös“;
+    Schlüssel Organ + Teil + Feld. Karte „Länge der Pars cervicalis des Ösophagus“, bei Adjektiv-Teilen „… des Ösophagus
+    (arteriell)“. Genitiv-s für deutsche männliche Organe („des Magens“). Widerspruch nur, wenn jede Seite für den Schlüssel
+    genau einen Wert hat; Werte ohne „ca.“, Strich-Varianten gleich.
+  - Folgezeilen (B8): ohne Aufzählungszeichen und eingerückt, klein beginnend oder Vorgänger endet offen (Komma, und, die …).
+  - Aufzählung (B9): Überschrift = Zeile davor, sonst erste Zeile der Seite; nichts auf Agenda/Inhalt/Lernziele/Überblick;
+    Punkt > 25 Wörter → Kennzeichen „Langer Punkt – besser als Lückentext“.
+  - Spalten (B10): Lücke > 25 % der Seitenbreite an gleicher Stelle (± 5 %) in ≥ 2 Reihen → Kopf, linke, rechte Spalte, Rest.
+  - Reihenfolge (B11): nummerierte Punkte (ändert die Phase-2-Entscheidung „nummeriert ohne Signalwort → Aufzählung“),
+    Signalwort in Überschrift, Block oder Seite („von … nach …“), Tabellenzeilen „1 Pars …, 2 …“ (≥ 3).
+  - Beschriftungsfolien (B12) → Liste „Bild-Verdecken anlegen“ (`#/bildkarte/neu?dok=&seite=`), keine Karten.
+  - Dubletten (B13): Seiten < 5 Wörter zählen nie; Jaccard ≥ 0,85 oder Containment ≥ 0,9 (≥ 8 Wörter); fehlt der einen
+    Seite eine Zeile mit Zahl der anderen, ist es eine andere Aussage. Original = Seite mit mehr Text.
+  - „Warum?“ zeigt Regel und Quellzeilen; „Ähnliche verwerfen“ wählt offene Vorschläge derselben Regel im selben Abschnitt ab.
+  - Regel-Feedback: Karten tragen `regel {name, muster}` (Muster = normalisierte Blocküberschrift, sonst Folientitel ohne
+    Zahlen). Annehmen/Verwerfen in der Prüf-Warteschlange zählt nur aus „vorgeschlagen“. Muster mit ≥ 5 Fällen und
+    ≥ 80 % verworfen: im Vorschlag-Bildschirm hinten, vorab abgewählt, Marke „oft verworfen“. Tabelle `regelfeedback` lokal.
+  - `npm run regelcheck -- <pdf|json>`: Bericht nach `lokal/`; `--auswerten <bericht>` zählt `[ok]/[ändern]/[weg]` und
+    `[echt]/[falsch]` bei Widersprüchen. Stichprobe 40 mit festem Seed.
+- **Härtung M17 (vorbeugend)** (Phase 3, entschieden; `docs/GERAETETEST.md` fehlt noch → Befunde folgen am Ende):
+  - Installations-Hinweis auf „Heute“, wenn nicht `display-mode: standalone` / `navigator.standalone`; Safari-Text
+    „Teilen → Zum Home-Bildschirm“, sonst „App installieren“. **Unter** den Lernen-Knöpfen (Einhandbedienung iPhone),
+    ausblendbar (`meta.homeHinweis = 'aus'`). Die persisted()-Erklärung stand schon in den Einstellungen.
+  - Sicherungs-Erinnerung „Lernstand sichern“: nie exportiert, > 7 Tage oder ≥ 200 Lernereignisse mit `zeitpunkt` nach
+    `meta.letzterExport` (auch importierte – sie fehlen ja ebenfalls in der Sicherung). Nur bei vorhandenen Ereignissen.
+  - `accept` zentral in `src/ui/dateitypen.ts` (Endungen + MIME, u. a. `application/x-zip-compressed` für Windows).
+  - Exportname `lernstand-<geraet>-<JJJJ-MM-TT-HHmm>.json|zip` (Ortszeit).
+  - Import-Zusammenfassung als Tabelle je Art (Karten, Lernereignisse, Lernpfade, Kartenpakete, PDFs, Bilder, Glossar,
+    Widersprüche, Prüfungstermine, Probeklausuren): neu / aktualisiert / unverändert. Warnung (blockiert nicht), wenn
+    `exportiertAm` älter ist als der jüngste bisher importierte Lernstand desselben Gerätenamens (`meta.letzteImporte`, lokal).
+  - Stift/Handballen (`src/ui/zeiger.ts`): Finger, Stift, Maus zeichnen gleich; Berührungen während eines Stiftzugs und bis
+    1 s nach dem letzten Stift-Ereignis (auch Schweben) werden ignoriert; setzt der Stift auf, während ein Finger zeichnet
+    (Handballen zuerst), übernimmt der Stift (ein vom Ballen verschobenes Rechteck springt zurück). Zweiter Finger zeichnet nicht.
+  - Timer: `useJetzt()` (`src/ui/zeit.ts`) tickt jede Sekunde und sofort bei `visibilitychange`/`pageshow`/`focus`;
+    Rechnung in `src/domain/timer.ts` ab Start-/Endzeit. Wake Lock per `useBildschirmAn()` in der Probeklausur (später
+    Simulationen), neu angefordert beim Zurückkehren; ohne API passiert nichts.
+- **Kompetenzschwerpunkte M18** (Phase 3, entschieden):
+  - `src/domain/schwerpunkte.ts`: 8 SP (Kurztitel, Stunden, Prüfungsteil, Klausur aus der Bauauftrag-Tabelle; Langtitel =
+    Kurztitel bis zum Gegenlesen). §§ 28/29, 34/35, 39, 41 APrV später gegengelesen (siehe SP-Titel).
+  - Wirksame SP einer Station = `Station.schwerpunkte` (auch `[]`) sonst SP-Zahlen des Lernpfads. Zuordnung setzt
+    `Lernpfad.geaendertAm`; Lernstand-Import: jüngeres `geaendertAm` übernimmt Titel, SP und Stations-SP, Stationen werden
+    weiter vereinigt. Paket-Re-Import ohne SP-Zahlen behält die in der App gesetzten (Lernpfad und Stationen).
+  - „Ausbildung“ unter „Mehr“ (`#/ausbildung`, Detail `#/ausbildung/<nr>`): Gruppen schriftlich / mündlich / „Praxis und
+    Unterricht (ohne eigenen Prüfungsteil)“ (SP 7). Karten = nicht verworfene Karten der Stationen mit dem SP, sicher wie im
+    Lernpfad. „PDF zuordnen“ → `#/bibliothek?sp=<nr>`. Im Detail Lernpfade und einzelne Stationen an-/abwählen (Station
+    weicht ab → eigene Zuordnung; gleich dem Lernpfad → Angabe entfällt).
+  - PDF-Import (Bibliothek): nach dem Import optional „Zu welchem SP gehört …?“ → `Dokument.schwerpunkte`, der Lernpfad
+    `regel/<dokumentId>` übernimmt sie (auch nachträglich). Regel-Import: SP-Wahl unter „Ziel“, Vorgabe = SP des Lernpfads
+    bzw. des PDFs; nur bei neuem Lernpfad oder Änderung gespeichert. KI-Vorschläge legen den Lernpfad mit den PDF-SP an.
+  - Prüfungen: `Pruefung.schwerpunkte` + `klausur`. Stoff = `stationIds` ∪ alle Stationen der SP (dynamisch, `mitSpStoff`,
+    auch für Vorrang neuer Karten und Probeklausur). Art „staatlich …“ setzt die SP des Teils (schriftlich je Klausur 1: SP 1,
+    2: SP 2, 3: SP 5+8; mündlich SP 3, 4, 6; praktisch SP 1–8 nach § 39 Abs. 3), änderbar. Neue schriftliche: Termine der anderen beiden
+    Klausuren gleich mit anlegen (Titel „… – Klausur n“). `Dokument.schwerpunkte` reist nur mit, wenn das PDF im ZIP ist.
+  - Bild-Verdecken: Endmaß eines Rechtecks aus dem `pointerup` (WebKit rendert den letzten Move sonst evtl. nicht mehr).
+- **Mündliche Fallsimulation M19** (Phase 3, entschieden):
+  - Kartentyp `fall`: `vorne` = Situation (im Paket `situation`), `leitfragen` (2–6), `erwartung[]` je Leitfrage, optional
+    `schwerpunkte` (sonst die der Station). Abfragen `karteId#f1 …`. Fall-Karten kommen nicht in die Probeklausur.
+  - Lernen: Situation + eine Leitfrage, Antwortfeld optional; nach „Aufdecken“ Erwartungspunkte als Checkliste,
+    Vorschlag ≥ 80 % Gut / 50–79 % Schwer / < 50 % Nochmal (`fallBewertungsVorschlag`), änderbar.
+  - Simulation `#/simulation` (unter „Mehr“ als „Mündliche Prüfung“; aus dem Prüfungskalender bei „staatlich mündlich“ mit
+    `?pruefung=`, Vorwahl = mündliche SP der Prüfung, sonst 3/4/6): 2–3 angenommene Fälle der gewählten SP, 30–45 Min.
+    **Während der Zeit nur antworten** (und KI-Rückfrage); das Abhaken der genannten Punkte folgt danach ohne Zeitdruck
+    (sonst kostet das Abhaken Prüfungszeit). Zeit je Frage = Anzeige bis „Antwort fertig“/„Nächste Frage“ (inkl. Rückfrage).
+    Zeit um → automatisch zum Abhaken. Abbrechen verwirft Antworten und Aufnahmen der Simulation. Auswertung `#/simulation/<id>`.
+  - Aufnahme je Leitfrage per Knopf (MediaRecorder, nur wenn vorhanden), stoppt beim Weitergehen; `aufnahmen` mit `simulationId`.
+    Abspielen/Löschen (einzeln, alle) in der Auswertung; Aufräumen > 30 Tage beim App-Start. E2E legt die Aufnahme direkt in
+    die IndexedDB (kein Mikrofon im Testbrowser) und prüft den Export.
+  - KI-Prüfer: Rückfrage nach „Antwort fertig“, Bewertungsvorschlag im Hintergrund nach der Rückfrage, beim Abhaken vorausgewählt
+    (bis man selbst ändert). „Fall vorschlagen (KI)“ im Vorschlag-Bildschirm: höchstens 5 Seiten ab „Von“, Erwartungspunkte
+    zählen nur, wenn ≥ die Hälfte ihrer Wörter (≥ 4 Buchstaben) im gesendeten Text steht; ID `ki/<dok>/fall/<hash>`, Station „Fälle“.
+  - Bewertungsknöpfe beim Lernen ohne eigenes `aria-label` (axe: Name muss den sichtbaren Text enthalten).
+- **Praktische Prüfung M20** (Phase 3, entschieden):
+  - „Praktische Prüfung“ unter „Mehr“ (`#/praxis`, `?pruefung=`, `&teil=fallvorstellung` springt zum Abschnitt). Editor
+    `#/ablaufplan/neu?art=ablaufplan|fallvorstellung` bzw. `#/ablaufplan/<id>`, Übung `…/<id>/ueben`, Vortrag `…/<id>/vortragen`.
+  - Ablaufplan und Fallvorstellung sind beide `Ablaufplan` (Feld `art`); Abschnitte aus `src/domain/ablaufplan.ts` (Eingriff als
+    eigenes Feld). Zeilen: am Griff ziehen (Pointer-Events, Finger/Stift/Maus) oder ↑/↓; Zeile mit Karte verknüpfen (Suche ab 2 Zeichen,
+    „Karte öffnen“). Speichern ausdrücklich (Knopf), leere Zeilen fallen weg. Löschen = Markierung `geloescht`. Im Lernstand
+    (`ablaufplaene`, jüngeres `geaendertAm` gewinnt).
+  - Übung „90 Minuten“ nur mit einem Muster-Ablaufplan (Häkchen „Muster“): je Abschnitt ein Textfeld (eine Zeile je Schritt, Diktat
+    geht), Timer ab Start, Zeit um = automatisch abgeben. Vergleich je Abschnitt über normalisierten Text (Groß-/Klein, Satzzeichen,
+    Umlaut-Schreibweise; Mehrfachzeilen zählen einzeln) → fehlend / nicht im Muster; Anteil = Treffer / Musterzeilen. Gespeichert als
+    `Simulation` (Art `ablaufplan`, `vergleich`); „Ablaufplan geübt: n-mal“ = Anzahl dieser Simulationen (Praxis-Seite und Termin).
+  - „Reihenfolge üben“: je Abschnitt mit ≥ 2 Zeilen eine reihenfolge-Karte, ID `ablauf/<planId>/<abschnitt>`, Lernpfad „Praktische
+    Prüfung“, Station = Plantitel, `herkunft: 'hand'` + `status: 'vorgeschlagen'` (kein neuer Herkunftswert – ältere Apps würden den
+    Lernstand sonst ablehnen). Erneut erzeugen: unverändert/bearbeitet → übersprungen, geändert → aktualisiert und wieder vorgeschlagen.
+  - Druck: `window.print()`, eigene Druckansicht (`.nur-druck`), A4 mit 15 mm Rand; Navigation, Kopf und Formular ausgeblendet.
+  - Fallvorstellung „Vortragen“: Stichpunkte groß, Restzeit von 20 Min. ab Start, Hinweise „Noch 5 Minuten.“ (15), „Noch 1 Minute.“ (19),
+    „Die Zeit ist um“ (20, kein Zwangsende). Optional eine Aufnahme (wie M19, lokal). Beenden speichert eine Simulation (Art
+    `fallvorstellung`, Auswertung zeigt Dauer und Aufnahmen).
+  - Reflexion: Fall-Karten mit `fallArt: 'reflexion'` (Paket, Editor „Verwendung“, Lernstand); die mündliche Simulation nimmt nur
+    `muendlich` (Standard), `#/simulation?art=reflexion` nur Reflexionsfragen, ohne SP-Filter, fest 20 Minuten.
+    Testdaten `testdaten/reflexion.kartenpaket.json` (erfunden).
+  - Prüfungskalender „staatlich praktisch“: Links Ablaufplan · Fallvorstellung · Reflexion und „Ablaufplan geübt: n-mal“.
+- **Lerngruppe M21** (Phase 3, entschieden):
+  - Kartenbrowser: Sammelaktion „Als Kartenpaket teilen“ und „Ganzen Lernpfad teilen“ (alle nicht verworfenen Karten).
+    Paket = Kartenpaket v1 mit `paket.autor` (Standard Gerätename, änderbar), nur Karteninhalte: kein Lernstand, kein
+    `status`/`schwaeche`/`bearbeitet`/`herkunft`, keine Aufnahmen, keine PDFs, keine Widersprüche. Hinweis „Nur eigene Karten teilen …“.
+  - Bilder als data:-URL im JSON; mit Bildern wird die JSON-Datei gezippt (`<titel>.kartenpaket.zip`, sonst `.json`). Die Bibliothek
+    nimmt Kartenpakete als `.json` oder `.zip` (erste `*.json` im ZIP).
+  - Stabil: `paket.id = geteilt-<hash(Geräte-Kennung | Titel)>` (zufällige Kennung nur lokal in `meta.geraeteKennung`) → gleicher
+    Titel vom selben Gerät aktualisiert beim Empfänger dasselbe Paket; Karten-IDs = IDs beim Absender (Empfänger: `<paket>/<id>`).
+    Lernpfad-ID = Paket-ID; Stationen = (Lernpfad, Station) der Karten, bei mehreren Lernpfaden „Lernpfad › Station“, mit wirksamen SP.
+  - Schema gelockert (Phase 3): Karten dürfen ohne Seiten/Unterlage sein (`seiten: []`, `dokumentDateiname: ''`), `paket.quelle` ist
+    optional; Seiten ohne Dateiname sind ein Fehler. Karten, die das Schema nicht erfüllen (Frage ohne Antwort …), fallen beim Teilen
+    heraus und werden als „ausgelassen“ gezählt.
+  - Warteschlange und Bibliothek zeigen „von <autor>“; fehlendes PDF: „Folie n aus <Dateiname> (nicht vorhanden)“ (+ PDF zuordnen).
+- **Feinschliff M22** (Phase 3, entschieden): Hilfe `#/hilfe` (Einstellungen oben und unter „Mehr“): Jeden Tag, je Prüfungsteil,
+  „So sicherst du deinen Lernstand“, „So nutzt du die App auf drei Geräten“, Lerngruppe. Leistung: `erzeugeFaelle(300)`,
+  `erzeugeAblaufplaene(50)` (Unit: Fallauswahl, Vergleich, Lernstand-Abgleich; E2E: Praxis, Simulation, Plan-Editor < 3 s).
+  `zustaende.spec.ts` prüft laufende Abläufe (Simulation, Abhaken, Auswertung, 90 Min., Vergleich, Vortragen, Teilen) am iPhone 14
+  hell/dunkel mit axe, Überlauf und 44 px; `zuKlein()` liegt in `e2e/helfer.ts`. Abschlussbericht `docs/BERICHT_PHASE3.md`
+  (regelcheck-Zahlen vorher/nachher am erfundenen Struktur-Dokument; echtes PDF misst Kilian).
+- **Modernes Erscheinungsbild** (2026-12-09, Kilians Wunsch): nur CSS (`stil.css`) – weiche Schatten (`--schatten`,
+  `--schatten-hoch`), Radius 16/12 px, Navigation mit Glaseffekt und Pille hinter dem aktiven Symbol, Segmente als Pillen,
+  getönte Bewertungsknöpfe, „Mehr“ und Listen (Lernpfad, Bibliothek, Karten, Glossar, Prüfungen) als gruppierte Karte (`.liste.gruppiert`), Fokusring an Eingaben. Dunkler Hintergrund `#0e1114`. Kontraste
+  bleiben axe-geprüft (hell/dunkel), Treffflächen unverändert ≥ 44 px.
+- **Dexie v3** (Phase 3, entschieden): alle neuen Tabellen (`regelfeedback`, `simulationen`, `ablaufplaene`, `aufnahmen`) in einer
+  Version, wie in Phase 2.
+
 ## Meilensteine (Bauauftrag §9)
 
 | Nr. | Inhalt | Fertig, wenn | Stand |
@@ -264,6 +435,13 @@ e2e/           Playwright-Tests
 | M13 | Statistik | Diagramme mit Testdatensatz korrekt | erledigt |
 | M14 | KI-Funktionen mit Budget | gemockte Aufrufe, Budgetsperre 5 €, ohne KI keine Netzaufrufe | erledigt |
 | M15 | Feinschliff | Erste Schritte, Sitzungsabschluss, Schriftgröße, Leistungstest | erledigt |
+| M16 | Regel-Import 2.0 (B1–B13), `npm run regelcheck`, „Warum?“, „Ähnliche verwerfen“, Regel-Feedback | Struktur-Regressionstests grün; `regelcheck` am echten PDF: kein Titel mit Fußzeile, 0 falsche Widersprüche in der Stichprobe; Zahlen vorher/nachher | erledigt (echtes PDF: Kilian misst) |
+| M17 | Härtung (Home-Bildschirm-Hinweis, Sicherungs-Erinnerung, `accept`, Exportname mit Zeit, Import-Zusammenfassung, Stift, Wake Lock, Timer ab Startzeit) + Befunde aus `docs/GERAETETEST.md` | Befunde erledigt/begründet offen; Erinnerung, Zusammenfassung, Stift-Test, robuste Timer getestet | Härtung erledigt; Checkliste `docs/GERAETETEST.md` angelegt, Befunde von Kilian offen |
+| M18 | Kompetenzschwerpunkte (Felder, Ausbildung-Bildschirm, Prüfungskalender, SP beim PDF-/Regel-Import) | 8 SP sichtbar; Paket mit `schwerpunkte` importiert; Prüfungstermin übernimmt SP-Stoff | erledigt |
+| M19 | Mündliche Fallsimulation (Kartentyp `fall`, Simulation, Aufnahmen lokal, KI-Prüfer) | Fall mit 3 Leitfragen = 3 Abfragen; Simulation mit Timer; Auswertung; Aufnahme nicht im Export; KI gemockt | erledigt |
+| M20 | Praktische Prüfung (Ablaufplan-Editor, 90-Min-Übung + Vergleich, Druck, Fallvorstellung, Reflexion) | anlegen, üben, vergleichen, drucken; Fallvorstellung mit Timer; Reflexion als Simulation | erledigt |
+| M21 | Lerngruppe (Karten als Paket teilen, Autor, fehlende PDFs) | Paket A → B in Warteschlange mit Autor; kein Lernstand enthalten | erledigt |
+| M22 | Feinschliff (Hilfe, README, Leistung, Geräte-/axe-Tests, `docs/BERICHT_PHASE3.md`) | alles grün, Abschlussbericht | erledigt |
 
 Nach jedem Meilenstein: `npm run lint && npm run test && npm run test:e2e` grün, kurzer Bericht, Commit.
 
@@ -280,6 +458,8 @@ Nach jedem Meilenstein: `npm run lint && npm run test && npm run test:e2e` grün
 9. Einhandbedienung iPhone 14 → E2E prüft Lage der Hauptknöpfe
 
 Phase 2 (§6): 2. Migration → `src/db/migration.test.ts` · 3. Regel-Vorschläge mit Seitenangaben →
+
+Phase 3: M16 → `regelimport.test.ts` (Struktur-Testdokument), E2E `regelimport.spec.ts` · M17 → `zeiger.test.ts`, `zeit.test.tsx`, `lernstand.test.ts`, `heute.test.ts`, E2E `haertung.spec.ts`, `bildverdecken.spec.ts` · M18 → `schwerpunkte.test.ts`, E2E `ausbildung.spec.ts` · M19 → `fall.test.ts`, `ki.test.ts`, `komponenten.test.tsx`, E2E `fall.spec.ts`, `ki.spec.ts` · M20 → `ablaufplan.test.ts`, E2E `praxis.spec.ts` · M21 → `teilen.test.ts`, E2E `lerngruppe.spec.ts` · M22 → `leistung.test.ts`, E2E `feinschliff.spec.ts`, `zustaende.spec.ts`, `geraete.spec.ts`, `barrierefreiheit.spec.ts`, `aufnahme.spec.ts` (echtes MediaRecorder mit simuliertem Mikrofon, nur Chromium)
 `regelimport.test.ts`, E2E `regelimport.spec.ts` · M8 → `karten.test.ts`, `rueckgaengig.test.ts`, E2E `editor.spec.ts` · M9 → `bilder.test.ts`, E2E `bildverdecken.spec.ts` · M10 → `suche.test.ts`, E2E `suche.spec.ts` · M11 → `pruefungen.test.ts`, E2E `pruefungen.spec.ts` · M12 → `probeklausur.test.ts`, E2E `probeklausur.spec.ts` · M13 → `statistik.test.ts`, E2E `statistik.spec.ts` · M14 → `ki.test.ts` (Kosten, Budgetgrenze, Monatswechsel, Schema, Schlüssel nicht im Export), E2E `ki.spec.ts` · M15 → `sitzung.test.ts`, `leistung.test.ts`, E2E `feinschliff.spec.ts`
 
 ## Konventionen

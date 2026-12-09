@@ -1,5 +1,4 @@
-import type { Page } from '@playwright/test';
-import { test, expect, importiereBeispiel, nimmAlleAn } from './helfer';
+import { test, expect, importiereBeispiel, nimmAlleAn, zuKlein } from './helfer';
 
 // Alle Bildschirme in den Größen der Zielgeräte: nichts ragt seitlich heraus, jede Trefffläche ≥ 44 px.
 const GERAETE = [
@@ -10,26 +9,8 @@ const GERAETE = [
 ];
 
 const SEITEN = ['heute', 'lernpfad', 'pruefen', 'bibliothek', 'mehr', 'einstellungen', 'karten', 'glossar', 'pruefungen',
-  'pruefung/neu', 'probeklausur', 'statistik', 'suche?q=magen', 'tutor', 'karte/neu', 'bildkarte/neu', 'lernen'];
-
-/** Sichtbare Bedienelemente, die kleiner als 44 × 44 px sind (Links im Fließtext ausgenommen). */
-async function zuKlein(page: Page): Promise<string[]> {
-  return page.evaluate(() => {
-    const auswahl = 'button, [role="button"], [role="tab"], [role="radio"], a.knopf, nav a, select, input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]), textarea, summary';
-    const fehler: string[] = [];
-    for (const el of Array.from(document.querySelectorAll<HTMLElement>(auswahl))) {
-      const r = el.getBoundingClientRect();
-      const stil = getComputedStyle(el);
-      if (r.width === 0 || r.height === 0 || stil.visibility === 'hidden' || Number(stil.opacity) === 0) continue;
-      if (el.closest('[aria-hidden="true"]')) continue;
-      if (r.height < 43.5 || r.width < 43.5) {
-        const name = (el.getAttribute('aria-label') ?? el.textContent ?? el.getAttribute('name') ?? el.tagName).trim().slice(0, 40);
-        fehler.push(`${el.tagName.toLowerCase()} „${name}“ ${Math.round(r.width)}×${Math.round(r.height)}`);
-      }
-    }
-    return fehler;
-  });
-}
+  'pruefung/neu', 'probeklausur', 'statistik', 'suche?q=magen', 'tutor', 'karte/neu', 'bildkarte/neu', 'lernen',
+  'ausbildung', 'ausbildung/1', 'simulation', 'karte/neu?typ=fall', 'praxis', 'ablaufplan/neu?art=ablaufplan', 'ablaufplan/neu?art=fallvorstellung', 'simulation?art=reflexion', 'hilfe'];
 
 for (const g of GERAETE) {
   test.describe(g.name, () => {

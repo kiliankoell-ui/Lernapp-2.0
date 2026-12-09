@@ -7,8 +7,8 @@ describe('Dexie-Schema', () => {
 
   it('legt alle Tabellen an', () => {
     expect(d.tables.map((t) => t.name).sort()).toEqual(
-      ['bilder', 'dokumente', 'fsrs', 'glossar', 'karten', 'kieinstellungen', 'kiverbrauch', 'konflikte', 'lernereignisse',
-        'lernpfade', 'meta', 'pakete', 'probeklausuren', 'pruefungen', 'seitentexte'],
+      ['ablaufplaene', 'aufnahmen', 'bilder', 'dokumente', 'fsrs', 'glossar', 'karten', 'kieinstellungen', 'kiverbrauch', 'konflikte',
+        'lernereignisse', 'lernpfade', 'meta', 'pakete', 'probeklausuren', 'pruefungen', 'regelfeedback', 'seitentexte', 'simulationen'],
     );
   });
 

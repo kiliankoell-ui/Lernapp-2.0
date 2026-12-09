@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useRef, useState } from 'react';
 import { db } from '../../db/db';
 import { importierePdfMitText } from '../dienste/pdfImport';
+import { ACCEPT_PDF } from '../dateitypen';
 
 // Verknüpft ein PDF mit dem Dateinamen, den Karten erwarten (quelle.dokumentDateiname).
 export function PdfZuordnen({ dateiname }: { dateiname: string }) {
@@ -27,7 +28,7 @@ export function PdfZuordnen({ dateiname }: { dateiname: string }) {
   return (
     <div className="stapel">
       <button className="knopf" onClick={() => eingabe.current?.click()}>PDF zuordnen</button>
-      <input ref={eingabe} type="file" accept="application/pdf,.pdf" hidden aria-label={`PDF für ${dateiname} wählen`}
+      <input ref={eingabe} type="file" accept={ACCEPT_PDF} hidden aria-label={`PDF für ${dateiname} wählen`}
              onChange={(e) => { void waehleDatei(e.target.files?.[0]); e.target.value = ''; }} />
       {andere.filter((d) => d.dateiname !== dateiname).length > 0 && (
         <label className="beschriftung">

@@ -1,9 +1,10 @@
 import {
-  abschnitteAus, bereinigeSeiten, erkenneAbschnittStarts, findeDubletten, genitivArtikel, istSeitenzahl, jaccard,
-  regelAufzaehlung, regelFragen, regelKlammer, regelPfeil, regelReihenfolge, regelSteckbrief, schlageKartenVor, woerter,
+  abschnitteAus, bereinigeSeiten, erkenneAbschnitte, erkenneAbschnittStarts, findeDubletten, findeFusszeilen, fuegeFolgezeilenZusammen,
+  genitivArtikel, istFachbegriff, istSeitenzahl, jaccard, organAusTitel, regelAufzaehlung, regelFragen, regelKlammer, regelPfeil,
+  regelReihenfolge, regelSteckbrief, schlageKartenVor, stationsTitel, titelfolienTitel, woerter, zeilenKern,
 } from './regelimport';
 import { stueckeZuZeilen } from './textzeilen';
-import { testFolien } from '../test/hilfen';
+import { strukturFolien, testFolien } from '../test/hilfen';
 
 
 describe('Textzeilen aus pdf.js-Stücken', () => {
@@ -14,7 +15,7 @@ describe('Textzeilen aus pdf.js-Stücken', () => {
       { str: 'Titel', x: 60, y: 500, hoehe: 28, breite: 80 },
       { str: '25 cm', x: 115, y: 441, hoehe: 16, breite: 40 },
       { str: '18', x: 560, y: 120, hoehe: 120, breite: 130 },
-    ])).toEqual(['Titel', 'Länge: 25 cm', '18']);
+    ]).map((z) => z.text)).toEqual(['Titel', 'Länge: 25 cm', '18']);
   });
 });
 
@@ -46,7 +47,8 @@ describe('Abschnitte', () => {
     const b = bereinigeSeiten(testFolien());
     expect(erkenneAbschnittStarts(b)).toEqual([1, 22, 28]);
     const a = abschnitteAus(b, [1, 22, 28]);
-    expect(a.map((x) => [x.start, x.ende, x.titel])).toEqual([[1, 21, 'Beispiel-Unterlage - Folie 1'], [22, 27, 'Speiseröhre'], [28, 31, 'Dickdarm']]);
+    // „Beispiel-Unterlage - Folie n“ steht mit wechselnder Nummer auf 20 von 31 Seiten → Fußzeile (B1)
+    expect(a.map((x) => [x.start, x.ende, x.titel])).toEqual([[1, 21, 'Ab Seite 1'], [22, 27, 'Speiseröhre'], [28, 31, 'Dickdarm']]);
   });
 
   it('übernimmt verschobene Grenzen', () => {
@@ -58,13 +60,14 @@ describe('Abschnitte', () => {
 describe('Dubletten', () => {
   it('gleicher Text oder Jaccard ≥ 0,85', () => {
     const d = findeDubletten([
-      { seite: 1, zeilen: ['Magen', 'Länge: 25 cm'] },
-      { seite: 2, zeilen: ['magen', 'länge 25 cm!'] },
+      { seite: 1, zeilen: ['Magen', 'Länge: 25 cm', 'Lage: links oben'] },
+      { seite: 2, zeilen: ['magen', 'länge 25 cm!', 'lage links oben'] },
       { seite: 3, zeilen: ['eins zwei drei vier fünf sechs sieben acht neun zehn elf zwölf'] },
       { seite: 4, zeilen: ['eins zwei drei vier fünf sechs sieben acht neun zehn elf zwölf dreizehn'] },
       { seite: 5, zeilen: ['eins zwei drei vier fünf'] },
     ]);
-    expect([...d]).toEqual([[2, 1], [4, 3]]);
+    // B13: die Seite mit mehr Text ist das Original (Containment), damit nichts verloren geht
+    expect([...d]).toEqual([[2, 1], [3, 4]]);
     expect(jaccard(woerter('a b c'), woerter('a b d'))).toBeCloseTo(0.5);
   });
 
@@ -101,21 +104,25 @@ describe('Regeln', () => {
 
   it('Aufzählung: Überschrift + 2 bis 8 Punkte', () => {
     const k = regelAufzaehlung(['Hauptaufgaben des Dickdarms', '• Wasser resorbieren', '• Stuhl eindicken']);
-    expect(k).toEqual([{ regel: 'aufzaehlung', typ: 'basic', vorne: 'Nenne: Hauptaufgaben des Dickdarms', hinten: 'Wasser resorbieren\nStuhl eindicken' }]);
+    expect(k).toEqual([{ regel: 'aufzaehlung', typ: 'basic', vorne: 'Nenne: Hauptaufgaben des Dickdarms', hinten: 'Wasser resorbieren\nStuhl eindicken',
+      muster: 'hauptaufgaben des dickdarms', quellzeilen: ['Hauptaufgaben des Dickdarms', '• Wasser resorbieren', '• Stuhl eindicken'] }]);
     expect(regelAufzaehlung(['Titel', '• nur einer'])).toHaveLength(0);
     expect(regelAufzaehlung(['Titel', ...Array.from({ length: 9 }, (_, i) => `• P${i}`)])).toHaveLength(0);
   });
 
-  it('Reihenfolge nur bei passender Überschrift', () => {
+  it('Reihenfolge bei passender Überschrift oder nummerierten Punkten (B11)', () => {
     expect(regelReihenfolge(['Engstellen der Speiseröhre (von oben nach unten)', '1. Ringknorpelenge', '2. Aortenenge', '3. Zwerchfellenge'])[0])
       .toMatchObject({ typ: 'reihenfolge', elemente: ['Ringknorpelenge', 'Aortenenge', 'Zwerchfellenge'] });
-    expect(regelReihenfolge(['Lieblingsessen', '1. Pizza', '2. Nudeln'])).toHaveLength(0);
-    expect(regelAufzaehlung(['Lieblingsessen', '1. Pizza', '2. Nudeln'])).toHaveLength(1);
+    expect(regelReihenfolge(['Lieblingsessen', '• Pizza', '• Nudeln'])).toHaveLength(0);
+    expect(regelAufzaehlung(['Lieblingsessen', '• Pizza', '• Nudeln'])).toHaveLength(1);
+    // Phase 3 (B11): nummerierte Punkte sind ein Reihenfolge-Signal
+    expect(regelReihenfolge(['Lieblingsessen', '1. Pizza', '2. Nudeln'])).toHaveLength(1);
+    expect(regelAufzaehlung(['Lieblingsessen', '1. Pizza', '2. Nudeln'])).toHaveLength(0);
   });
 
   it('Fragen auf Wiederholungsfolien', () => {
     expect(regelFragen(['Wiederholungsfragen', 'Was ist der Ösophagus?', 'Kein Satz'])).toEqual([
-      { regel: 'frage', typ: 'basic', vorne: 'Was ist der Ösophagus?', hinten: '', hinweis: 'Antwort ergänzen' },
+      { regel: 'frage', typ: 'basic', vorne: 'Was ist der Ösophagus?', hinten: '', hinweis: 'Antwort ergänzen', quellzeilen: ['Was ist der Ösophagus?'] },
     ]);
     expect(regelFragen(['Magen', 'Was ist der Magen?'])).toHaveLength(0);
   });
@@ -175,5 +182,157 @@ describe('Vorschläge aus dem Test-PDF', () => {
     const nochmal = schlageKartenVor(testFolien(), { umgekehrt: true });
     expect(nochmal.vorschlaege.map((v) => v.schluessel)).toEqual(e.vorschlaege.map((v) => v.schluessel));
     expect(new Set(e.vorschlaege.map((v) => v.schluessel)).size).toBe(21);
+  });
+});
+
+// ---------- Phase 3: Regel-Import 2.0 (Befunde B1–B13 an erfundenen Struktur-Seiten) ----------
+
+describe('Regel-Import 2.0 am Struktur-Testdokument', () => {
+  const roh = strukturFolien();
+  const e = schlageKartenVor(roh, { umgekehrt: true });
+  const regel = (r: string) => e.vorschlaege.filter((v) => v.regel === r);
+  const vorne = (r: string) => regel(r).map((v) => v.vorne);
+
+  it('B1: Fußzeilen mit wechselnder Seitenzahl und als gemeinsamer Anfang verschwinden', () => {
+    expect(zeilenKern('Kurs OTA 24 Modul GI L 7/22 12')).toBe('kurs ota 24 modul gi l');
+    expect(zeilenKern('Kurs OTA 24 Modul GI L 7 13')).toBe('kurs ota 24 modul gi l');
+    const f = findeFusszeilen(roh);
+    expect([...f.kerne].sort()).toEqual(['kurs ota 24 modul gi l', 'kurs ota 24 modul gi teil ii']);
+    const alle = e.seiten.flatMap((s) => s.zeilen).join('\n');
+    expect(alle).not.toMatch(/Kurs OTA/);
+    expect(e.abschnitte.some((a) => /kurs|modul/i.test(a.titel))).toBe(false);
+    expect(e.vorschlaege.some((v) => /Kurs OTA/.test(`${v.vorne} ${v.hinten ?? ''}`))).toBe(false);
+  });
+
+  it('B2/B3: genau die vorgesehenen Abschnitte und zwei Foliensätze', () => {
+    expect(e.foliensaetze.map((f) => [f.start, f.ende, f.titel])).toEqual([[1, 22, 'Verdauungstrakt – Teil I'], [23, 34, 'Verdauungstrakt – Teil II']]);
+    expect(e.abschnitte.map((a) => [a.start, a.ende, a.titel, a.foliensatz])).toEqual([
+      [1, 2, 'Verdauungstrakt – Teil I', 0], [3, 8, 'Mundhöhle', 0], [9, 22, 'Speiseröhre', 0],
+      [23, 25, 'Speiseröhre', 1], [26, 34, 'Magen', 1],
+    ]);
+    expect(stationsTitel('Verdauungstrakt – Teil II')).toBe('Verdauungstrakt');
+    expect(stationsTitel('Magen (Fortsetzung)')).toBe('Magen');
+  });
+
+  it('B2: keine Titel aus „Fragen?“, Agenda, Danke, Browser-Resten; großer Schriftgrad zählt', () => {
+    for (const t of [['Fragen?'], ['Agenda'], ['Vielen Dank'], ['Ösophagus – Google Suche'], ['Lernziele']]) {
+      expect(titelfolienTitel({ seite: 1, zeilen: t })).toBeNull();
+    }
+    expect(titelfolienTitel({ seite: 1, zeilen: ['Magen'] })).toBe('Magen');
+    const klein = { seite: 2, zeilen: ['Magen'], layout: [{ x: 50, h: 18 }] };
+    const gross = { seite: 3, zeilen: ['Darm'], layout: [{ x: 50, h: 40 }] };
+    expect(titelfolienTitel(klein, 18)).toBeNull();
+    expect(titelfolienTitel(gross, 18)).toBe('Darm');
+    const inhalt = (n: number) => ({ seite: n, zeilen: ['Text a', 'Text b', 'Text c'], layout: [{ x: 50, h: 18 }, { x: 50, h: 18 }, { x: 50, h: 18 }] });
+    expect(erkenneAbschnitte([inhalt(1), klein, inhalt(4), gross, inhalt(5)]).map((a) => a.start)).toEqual([1, 3]);
+  });
+
+  it('B4: Richtung über Fachbegriff-Erkennung, unklar → eine neutrale Karte', () => {
+    expect(vorne('pfeil')).toEqual(expect.arrayContaining(['Fachbegriff für Rachen?', 'Was bedeutet Pharynx?', 'Fachbegriff für Kehlkopf?',
+      'Fachbegriff für Magen?', 'Fachbegriff für Zäpfchen?', 'Schluckakt → ?']));
+    expect(vorne('pfeil')).not.toContain('Fachbegriff für Pharynx?');
+    expect(regel('pfeil').find((v) => v.vorne === 'Fachbegriff für Rachen?')!.hinten).toBe('Pharynx');
+    expect(regel('pfeil').filter((v) => v.vorne.startsWith('Schluckakt'))).toHaveLength(1);
+    for (const t of ['Pharynx', 'Ösophagus', 'Truncus coeliacus', 'A. gastrica sinistra', 'Lig. teres', 'Uvula', 'Gaster', 'Cavum oris']) expect(istFachbegriff(t)).toBe(true);
+    for (const t of ['Rachen', 'Kehlkopf', 'Magen', 'Ergebnis', 'Region', 'Zwischenraum', 'Thema']) expect(istFachbegriff(t)).toBe(false);
+    expect(istFachbegriff('Schluckakt', { fach: new Set(), deutsch: new Set() })).toBe(false);
+    expect(istFachbegriff('Deglutitio', { fach: new Set(['deglutitio']), deutsch: new Set() })).toBe(true);
+  });
+
+  it('B5: Beziehungen statt Begriffspaare, ohne Glossar', () => {
+    const bez = regel('pfeil').filter((v) => v.kennzeichen === 'Beziehung');
+    expect(bez.map((v) => [v.vorne, v.hinten])).toEqual([
+      ['Wohin/wozu führt Aorta?', 'Rami …'], ['Wohin/wozu führt Truncus coeliacus?', 'Leber, Magen und Milz']]);
+    expect(bez.every((v) => !v.begriff)).toBe(true);
+    expect(e.vorschlaege.some((v) => v.vorne.includes('Paar 1'))).toBe(false);
+    expect(e.glossar.map((g) => [g.deutsch, g.fachbegriff])).toEqual([
+      ['Wange', 'Bucca'], ['Gaumen', 'Palatum'], ['Zunge', 'Lingua'], ['Rachen', 'Pharynx'], ['Kehlkopf', 'Larynx'], ['Magen', 'Gaster'], ['Zäpfchen', 'Uvula']]);
+  });
+
+  it('B6: unterteilte Steckbriefe – Teil gehört zum Schlüssel, kein falscher Widerspruch', () => {
+    expect(vorne('steckbrief')).toEqual(expect.arrayContaining([
+      'Länge der Pars cervicalis des Ösophagus: {{c1::5 cm}}', 'Länge der Pars thoracalis des Ösophagus: {{c1::16 cm}}',
+      'Pars thoracalis des Ösophagus (arteriell): {{c1::Aa. oesophageales}}', 'Pars thoracalis des Ösophagus (venös): {{c1::Vv. oesophageales}}',
+      'Lage des Magens: {{c1::linker Oberbauch}}']));
+    expect(vorne('steckbrief').some((v) => /Abschnitte|Steckbrief|Gefäße/.test(v))).toBe(false);
+    // genau ein (echter) Widerspruch: gleicher Teil, gleiches Feld, anderer Wert auf anderer Seite
+    expect(e.konflikte.map((k) => [k.thema, k.aussagen.map((a) => a.seite).sort((x, y) => x - y)])).toEqual([['Länge des Ösophagus', [10, 14]]]);
+  });
+
+  it('B6: gleicher Schlüssel mit mehreren Werten auf einer Seite ist kein Widerspruch', () => {
+    const r = schlageKartenVor([
+      { seite: 1, zeilen: ['Magen', 'Länge: 25 cm', 'Breite: 10 cm', 'Länge: 5 cm'] },
+      { seite: 2, zeilen: ['Magen', 'Länge: 30 cm', 'Breite: 10 cm'] },
+    ], { umgekehrt: false });
+    expect(r.konflikte).toEqual([]);
+  });
+
+  it('B7: Organname ohne Zusätze, Artikel aus Liste', () => {
+    expect(organAusTitel('Ösophagus - Steckbrief')).toBe('Ösophagus');
+    expect(organAusTitel('Pharynx (Rachen)')).toBe('Pharynx');
+    expect(organAusTitel('Magen: Überblick')).toBe('Magen');
+    expect(organAusTitel('Steckbrief Leber')).toBe('Leber');
+    expect(organAusTitel('Ösophagus – Abschnitte')).toBe('Ösophagus');
+    expect(genitivArtikel('Speiseröhre')).toBe('der');
+    expect(genitivArtikel('Pankreas')).toBe('des');
+    expect(genitivArtikel('Appendix')).toBe('der');
+    expect(genitivArtikel('Pars cervicalis')).toBe('der');
+  });
+
+  it('B8: umbrochene Folgezeilen werden angehängt (klein beginnend oder eingerückt)', () => {
+    expect(regel('aufzaehlung').find((v) => v.vorne === 'Nenne: Venöser Abfluss')!.hinten!.split('\n')[0])
+      .toBe('Der untere Teil fließt in die V. gastrica sinistra ab und weiter zur Pfortader');
+    expect(vorne('steckbrief')).toContain('Lage des Ösophagus: {{c1::hinter der Luftröhre und vor der Wirbelsäule}}');
+    const s = fuegeFolgezeilenZusammen({ seite: 1, zeilen: ['Titel', '• Erster Punkt geht', 'Weiter hier', '• Zweiter', 'Neue Zeile'],
+      layout: [{ x: 40, h: 20 }, { x: 50, h: 16 }, { x: 62, h: 16 }, { x: 50, h: 16 }, { x: 50, h: 16 }] });
+    expect(s.zeilen).toEqual(['Titel', '• Erster Punkt geht Weiter hier', '• Zweiter', 'Neue Zeile']);
+    expect(s.layout).toHaveLength(4);
+  });
+
+  it('B9: Überschrift ist kein umbrochener Satzrest; keine Karten aus Agenda, Überblick, Lernzielen', () => {
+    expect(vorne('aufzaehlung')).toContain('Nenne: Aufbau der Mundhöhle');
+    expect(vorne('aufzaehlung').some((v) => /Buccae|Agenda|Überblick|Lernziele/.test(v))).toBe(false);
+    const lang = regel('aufzaehlung').find((v) => v.vorne === 'Nenne: Magensaft')!;
+    expect(lang.kennzeichen).toMatch(/Lückentext/);
+  });
+
+  it('B10: zweispaltige Folien werden Spalte für Spalte gelesen', async () => {
+    const { stueckeZuZeilen } = await import('./textzeilen');
+    const st = (str: string, x: number, y: number) => ({ str, x, y, hoehe: 14, breite: str.length * 7 });
+    const z = stueckeZuZeilen([
+      st('Abschnitte', 60, 520),
+      st('• Kolon', 60, 480), st('• Jejunum', 420, 480),
+      st('• Caecum', 60, 450), st('• Ileum', 420, 450),
+      st('• Sigmoid', 60, 420), st('• Duodenum', 420, 420),
+    ], 720).map((x) => x.text);
+    expect(z).toEqual(['Abschnitte', '• Kolon', '• Caecum', '• Sigmoid', '• Jejunum', '• Ileum', '• Duodenum']);
+    // ohne wiederholte Lücke bleibt die Zeile ganz
+    expect(stueckeZuZeilen([st('Links', 60, 300), st('ganz rechts', 600, 300)], 720).map((x) => x.text)).toEqual(['Links ganz rechts']);
+  });
+
+  it('B11: mehr Reihenfolgen und Fragen', () => {
+    expect(regel('reihenfolge').map((v) => v.elemente)).toEqual(expect.arrayContaining([
+      ['Ringknorpelenge', 'Aortenenge', 'Zwerchfellenge'],
+      ['Pars superior', 'Pars descendens', 'Pars horizontalis', 'Pars ascendens'],
+      ['Mukosa', 'Submukosa', 'Muskularis', 'Serosa']]));
+    expect(vorne('frage').sort()).toEqual(['Welche Schicht fehlt der Speiseröhre?', 'Wie lang ist die Speiseröhre?']);
+  });
+
+  it('B12: Beschriftungsfolien werden Bild-Verdecken-Kandidaten', () => {
+    expect(e.bildKandidaten).toEqual([{ seite: 15, text: 'Bitte beschriften Sie die Abbildung' }]);
+    expect(e.vorschlaege.some((v) => v.seiten.includes(15))).toBe(false);
+  });
+
+  it('B13: fast gleiche Folie aus anderem Foliensatz ist Dublette, die Quelle nennt beide Seiten', () => {
+    expect(e.dubletten).toEqual([{ seite: 10, original: 25 }]);
+    expect(regel('steckbrief').find((v) => v.vorne.startsWith('Wand des Ösophagus'))!.seiten).toEqual([10, 25]);
+  });
+
+  it('„Warum?“: jede Karte nennt Regel und Quellzeilen, Muster für das Feedback', () => {
+    for (const v of e.vorschlaege) {
+      expect(v.quellzeilen.length).toBeGreaterThan(0);
+      expect(typeof v.muster).toBe('string');
+    }
+    expect(regel('aufzaehlung').find((v) => v.vorne === 'Nenne: Aufgaben des Magens')!.muster).toBe('aufgaben des magens');
   });
 });

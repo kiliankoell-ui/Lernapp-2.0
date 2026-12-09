@@ -11,6 +11,8 @@ import {
   zerlegeBelege,
 } from './kifunktionen';
 import { speichereSeitentexte } from './seitentexte';
+import { ausDemText, kiFaelleVorschlagen, kiPrueferBewertung, kiRueckfrage, pruefeKiFaelle, PRUEFER_SYSTEM } from './kipruefer';
+import type { Karte } from '../db/typen';
 
 const JETZT = new Date(2026, 11, 9, 10, 0);
 const GEHEIM = 'sk-ant-test-GEHEIMER-SCHLUESSEL-123';
@@ -286,5 +288,67 @@ describe('KI-Funktionen (M14)', () => {
     const kaputt = await bewerteAntwort(d, karte, 'x', JETZT, mockApi('weiß nicht').fn);
     expect(kaputt.ok).toBe(false);
     vi.restoreAllMocks();
+  });
+});
+
+describe('KI-Prüfer und Fall vorschlagen (M19)', () => {
+  const fall: Karte = {
+    id: 'f', lernpfadId: 'l', stationId: 's', typ: 'fall', vorne: 'Erfundener Fall', leitfragen: ['Wie gehst du vor?', 'Wen informierst du?'],
+    erwartung: [['Team-Time-out', 'Fehlendes Sieb melden'], ['Springer informieren']], quelle: { dokumentDateiname: '', seiten: [] },
+    herkunft: 'hand', status: 'geprueft', geaendertAm: JETZT.toISOString(),
+  };
+
+  it('Rückfrage und Bewertung mit eigener max. Ausgabe (600/800); nur Text, gleiche Modellwahl wie „Antwort bewerten“', async () => {
+    const d = await kiDb();
+    const api = mockApi((b) => (b.max_tokens === 600 ? 'Was machst du, wenn das Sieb nicht zu beschaffen ist?' : '{"genannt":[1,7,1]}'));
+    const f = await kiRueckfrage(d, fall, 0, 'Ich melde es.', JETZT, api.fn);
+    expect(f).toEqual({ ok: true, frage: 'Was machst du, wenn das Sieb nicht zu beschaffen ist?' });
+    const b = await kiPrueferBewertung(d, fall, 0, 'Ich melde es.', 'Rückfrage', 'Springer fragen', JETZT, api.fn);
+    expect(b).toEqual({ ok: true, genannt: [1] }); // Nummern außerhalb des Erwartungshorizonts fallen weg
+    expect(api.aufrufe.map((a) => a.body.max_tokens)).toEqual([MAX_AUSGABE.pruefer_frage, MAX_AUSGABE.pruefer_bewertung]);
+    expect(MAX_AUSGABE).toMatchObject({ pruefer_frage: 600, pruefer_bewertung: 800, fall_vorschlagen: 2000 });
+    expect(api.aufrufe.every((a) => a.body.system === PRUEFER_SYSTEM && a.body.model === STANDARD_KI.modell)).toBe(true);
+    expect(String(api.aufrufe[0]!.body.messages && JSON.stringify(api.aufrufe[0]!.body.messages))).toContain('Fehlendes Sieb melden');
+  });
+
+  it('Monatsdeckel hält auch mit den neuen Funktionen', async () => {
+    const d = await kiDb({ modell: 'claude-opus-5-5', deckelEuro: 0.05 });
+    const api = mockApi('{"genannt":[0]}', { input_tokens: 2000, output_tokens: MAX_AUSGABE.pruefer_bewertung });
+    let ok = 0;
+    for (let i = 0; i < 50; i++) {
+      const r = i % 2 ? await kiRueckfrage(d, fall, 0, 'x'.repeat(2000), JETZT, api.fn) : await kiPrueferBewertung(d, fall, 0, 'x'.repeat(2000), 'r', 'a', JETZT, api.fn);
+      if (!r.ok) break;
+      ok++;
+    }
+    expect(ok).toBeGreaterThan(0);
+    expect(await ladeVerbrauch(d, JETZT)).toBeLessThanOrEqual(0.05);
+  });
+
+  it('Fall vorschlagen: Erwartungspunkte müssen aus dem Text stammen, Fälle landen in der Prüf-Warteschlange', async () => {
+    const text = '=== Seite 2 ===\nVor dem Schnitt erfolgt das Team-Time-out.\nFehlende Instrumente werden sofort dem Springer gemeldet.\nDokumentation nach Hausstandard.';
+    const quelle = new Set(text.toLowerCase().split(/[^a-z0-9äöüß]+/).filter((w) => w.length >= 4));
+    expect(ausDemText('Fehlende Instrumente melden', quelle)).toBe(true);
+    expect(ausDemText('Antibiotikaprophylaxe dreißig Minuten vorher', quelle)).toBe(false);
+    const antwort = { faelle: [
+      { situation: 'Erfundener Fall A', leitfragen: ['Was tust du?', 'Wen informierst du?'], erwartung: [['Team-Time-out', 'Antibiotikaprophylaxe dreißig Minuten'], ['Springer sofort melden']], seiten: [2] },
+      { situation: 'Erfundener Fall B', leitfragen: ['Frage 1', 'Frage 2'], erwartung: [['frei erfundener Inhalt völlig'], ['Dokumentation Hausstandard']], seiten: [2] },
+      { situation: 'Fall C', leitfragen: ['a', 'b'], erwartung: [['Team-Time-out'], ['Springer']], seiten: [9] },
+    ] };
+    const r = pruefeKiFaelle(antwort, text, [2]);
+    expect(r.faelle).toHaveLength(1);
+    expect(r.faelle[0]!.erwartung).toEqual([['Team-Time-out'], ['Springer sofort melden']]);
+    expect(r.verworfen).toBe(2);
+
+    const d = await kiDb();
+    await d.dokumente.add({ id: 'dok', titel: 'OP-Ablauf', dateiname: 'op.pdf', seiten: 3, sha256: 'a'.repeat(64), daten: new ArrayBuffer(1), importiertAm: JETZT.toISOString(), herkunft: 'schule' });
+    await speichereSeitentexte(d, 'dok', [['Titel'], text.split('\n').slice(1), ['Andere Seite']]);
+    const api = mockApi(JSON.stringify(antwort));
+    const b = await kiFaelleVorschlagen(d, { id: 'dok', titel: 'OP-Ablauf', dateiname: 'op.pdf' }, { von: 1, bis: 3 }, JETZT, api.fn);
+    expect(b).toMatchObject({ neu: 1, verworfen: 2 });
+    expect(api.aufrufe[0]!.body.max_tokens).toBe(2000);
+    const k = (await d.karten.filter((x) => x.typ === 'fall').toArray())[0]!;
+    expect(k).toMatchObject({ herkunft: 'ki', status: 'vorgeschlagen', quelle: { dokumentDateiname: 'op.pdf', seiten: [2] } });
+    // erneut: nichts doppelt
+    expect(await kiFaelleVorschlagen(d, { id: 'dok', titel: 'OP-Ablauf', dateiname: 'op.pdf' }, { von: 1, bis: 3 }, JETZT, api.fn)).toMatchObject({ neu: 0, vorhanden: 1 });
   });
 });

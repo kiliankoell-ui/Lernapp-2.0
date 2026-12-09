@@ -1,7 +1,8 @@
 import type { LernDb } from '../db/db';
 import type { Dokument, GlossarEintrag, Karte, Konflikt, Lernpfad, Station } from '../db/typen';
 import type { Abschnitt, GlossarVorschlag, KonfliktVorschlag, Vorschlag } from './regelimport';
-import { glossarSchluessel } from './regelimport';
+import { glossarSchluessel, stationsTitel } from './regelimport';
+import { mitSchwerpunkten } from './schwerpunkte';
 
 export type StationsZiel =
   | { art: 'abschnitt' }
@@ -13,6 +14,8 @@ export interface UebernahmeZiel {
   /** Titel, falls der Lernpfad neu angelegt wird */
   lernpfadTitel: string;
   station: StationsZiel;
+  /** Phase 3: Kompetenzschwerpunkte für den Lernpfad (undefined = unverändert lassen) */
+  schwerpunkte?: number[];
 }
 
 export interface UebernahmeBericht {
@@ -59,15 +62,20 @@ export async function uebernehmeVorschlaege(
   await d.transaction('rw', [d.karten, d.lernpfade, d.konflikte, d.glossar], async () => {
     const lernpfad: Lernpfad = (await d.lernpfade.get(ziel.lernpfadId))
       ?? { id: ziel.lernpfadId, titel: ziel.lernpfadTitel, schwerpunkte: [], stationen: [] };
+    if (ziel.schwerpunkte) {
+      lernpfad.schwerpunkte = mitSchwerpunkten(lernpfad.schwerpunkte, ziel.schwerpunkte);
+      lernpfad.geaendertAm = zeit;
+    }
     const stationsId = (v: Vorschlag): string => {
       if (ziel.station.art === 'vorhanden') return ziel.station.stationId;
       if (ziel.station.art === 'neu') return stationFuer(lernpfad, ziel.station.titel).id;
-      return stationFuer(lernpfad, v.abschnitt ?? 'Allgemein').id;
+      // gleichnamige Abschnitte verschiedener Foliensätze („Magen“, „Magen – Teil II“) → dieselbe Station (B3)
+      return stationFuer(lernpfad, stationsTitel(v.abschnitt ?? 'Allgemein')).id;
     };
     // Stationen in Abschnitts-Reihenfolge anlegen
     if (ziel.station.art === 'abschnitt') {
       const genutzt = new Set(auswahl.map((v) => v.abschnitt ?? 'Allgemein'));
-      for (const a of kontext.abschnitte) if (genutzt.has(a.titel)) stationFuer(lernpfad, a.titel);
+      for (const a of kontext.abschnitte) if (genutzt.has(a.titel)) stationFuer(lernpfad, stationsTitel(a.titel));
     }
 
     const genutzteKonflikte = new Set<string>();
@@ -80,7 +88,7 @@ export async function uebernehmeVorschlaege(
       const karte: Karte = {
         id, lernpfadId: lernpfad.id, stationId: stationsId(v), typ: v.typ, vorne: v.vorne,
         quelle: { dokumentDateiname: dokument.dateiname, seiten: v.seiten },
-        herkunft: 'regel', status: 'vorgeschlagen', geaendertAm: zeit,
+        herkunft: 'regel', status: 'vorgeschlagen', geaendertAm: zeit, regel: { name: v.regel, muster: v.muster },
       };
       if (v.hinten) karte.hinten = v.hinten;
       if (v.elemente) karte.elemente = v.elemente;

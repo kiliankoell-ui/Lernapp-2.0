@@ -61,3 +61,22 @@ export interface BeispielKarte {
   id: string; typ: string; vorne: string; hinten?: string; quelle: { seiten: number[] };
   optionen?: string[]; richtig?: number[]; elemente?: string[]; paare?: { element: string; gruppe: string }[];
 }
+
+/** Sichtbare Bedienelemente, die kleiner als 44 × 44 px sind (Links im Fließtext ausgenommen). */
+export async function zuKlein(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
+    const auswahl = 'button, [role="button"], [role="tab"], [role="radio"], a.knopf, nav a, select, input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]), textarea, summary';
+    const fehler: string[] = [];
+    for (const el of Array.from(document.querySelectorAll<HTMLElement>(auswahl))) {
+      const r = el.getBoundingClientRect();
+      const stil = getComputedStyle(el);
+      if (r.width === 0 || r.height === 0 || stil.visibility === 'hidden' || Number(stil.opacity) === 0) continue;
+      if (el.closest('[aria-hidden="true"]')) continue;
+      if (r.height < 43.5 || r.width < 43.5) {
+        const name = (el.getAttribute('aria-label') ?? el.textContent ?? el.getAttribute('name') ?? el.tagName).trim().slice(0, 40);
+        fehler.push(`${el.tagName.toLowerCase()} „${name}“ ${Math.round(r.width)}×${Math.round(r.height)}`);
+      }
+    }
+    return fehler;
+  });
+}
