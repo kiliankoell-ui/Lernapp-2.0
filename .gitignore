@@ -171,3 +171,6 @@ lernstand-*.zip
 test-results/
 playwright-report/
 public/pdfjs/
+
+# Echte Unterlagen für Regel-Checks (Bauauftrag Phase 3 §2) – nie committen
+lokal/
