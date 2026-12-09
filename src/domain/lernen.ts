@@ -47,7 +47,9 @@ export function baueWarteschlange(e: WarteschlangenEingabe): Warteschlange {
   const rang = stationsRang(e.lernpfade);
   const aktiv = e.karten
     .filter((k) => k.status === 'geprueft')
-    .sort((a, b) => (rang.get(`${a.lernpfadId}/${a.stationId}`) ?? 1e9) - (rang.get(`${b.lernpfadId}/${b.stationId}`) ?? 1e9)
+    // Neue Fall-Karten (Prüfungsübung mit langen Situationen) nach den übrigen neuen Karten, sonst nach Station
+    .sort((a, b) => Number(a.typ === 'fall') - Number(b.typ === 'fall')
+      || (rang.get(`${a.lernpfadId}/${a.stationId}`) ?? 1e9) - (rang.get(`${b.lernpfadId}/${b.stationId}`) ?? 1e9)
       || a.id.localeCompare(b.id));
   const t = e.jetzt.getTime();
   const tagesEnde = naechsterLerntagBeginn(e.jetzt).getTime();

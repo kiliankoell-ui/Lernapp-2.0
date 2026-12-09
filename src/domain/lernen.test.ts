@@ -41,6 +41,13 @@ describe('Warteschlange', () => {
     expect(naechsteAbfrage({ ...eingabe, zuletzt: 'f' })?.abfrageId).toBe('c#c1');
   });
 
+  it('neue Fall-Karten kommen nach den übrigen neuen Karten, auch aus früheren Stationen', () => {
+    const fall = karte('a-fall', { typ: 'fall', leitfragen: ['F1?', 'F2?'], erwartung: [['x'], ['y']] });
+    const w = baueWarteschlange({ karten: [fall, karte('z', { stationId: 's2' })], lernpfade: [lp], zustaende: new Map(),
+      neueHeute: 0, neueProTag: 15, jetzt: JETZT });
+    expect(w.neu.map((a) => a.abfrageId)).toEqual(['z', 'a-fall#f1', 'a-fall#f2']);
+  });
+
   it('Lernschritte innerhalb von 20 Minuten werden vorgezogen, wenn sonst nichts da ist', () => {
     const lernend = bewerte(undefined, 1, new Date(JETZT.getTime() - 30_000)); // Nochmal → in ca. 1 Min. fällig
     const w = baueWarteschlange({ karten: [karte('a')], lernpfade: [lp], zustaende: new Map([['a', lernend]]),
