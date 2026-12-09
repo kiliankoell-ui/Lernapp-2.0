@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { db } from '../../db/db';
 import { herunterladen } from '../dienste/herunterladen';
 import { exportiereLernstand, importiereLernstand, type ExportDatei, type LernstandImport } from '../../domain/lernstand';
+import { ACCEPT_LERNSTAND } from '../dateitypen';
 
 
 function teilbar(d: ExportDatei): File | null {
@@ -76,16 +77,22 @@ export function LernstandBereich() {
       )}
 
       <button className="knopf" disabled={arbeitet} onClick={() => eingabe.current?.click()}>Lernstand importieren</button>
-      <input ref={eingabe} type="file" accept=".json,.zip,application/json,application/zip" hidden aria-label="Lernstand-Datei wählen"
+      <input ref={eingabe} type="file" accept={ACCEPT_LERNSTAND} hidden aria-label="Lernstand-Datei wählen"
              onChange={(e) => { void importieren(e.target.files?.[0]); e.target.value = ''; }} />
       {ergebnis && (ergebnis.ok ? (
         <div className="flaeche" role="status" data-testid="import-ergebnis">
           <strong className="erfolg">Lernstand{ergebnis.geraet ? ` von „${ergebnis.geraet}“` : ''} übernommen.</strong>
-          <ul>
-            <li>{ergebnis.ereignisseNeu} neue Lernereignisse ({ergebnis.ereignisseVorhanden} schon vorhanden)</li>
-            <li>{ergebnis.kartenNeu} neue Karten, {ergebnis.kartenAktualisiert} aktualisiert</li>
-            {ergebnis.dokumenteNeu > 0 && <li>{ergebnis.dokumenteNeu} PDFs übernommen</li>}
-          </ul>
+          {ergebnis.warnung && <p className="hinweis" data-testid="import-warnung">{ergebnis.warnung}</p>}
+          {ergebnis.arten.length === 0 ? <p className="leise">Die Datei war leer.</p> : (
+            <table className="tabelle" data-testid="import-zusammenfassung">
+              <thead><tr><th scope="col">Art</th><th scope="col">neu</th><th scope="col">aktualisiert</th><th scope="col">unverändert</th></tr></thead>
+              <tbody>
+                {ergebnis.arten.map((a) => (
+                  <tr key={a.art}><th scope="row">{a.art}</th><td>{a.neu}</td><td>{a.aktualisiert}</td><td>{a.unveraendert}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          )}
         </div>
       ) : (
         <div className="hinweis" role="alert">

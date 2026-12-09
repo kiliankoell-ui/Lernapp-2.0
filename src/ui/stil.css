@@ -331,3 +331,8 @@ button:focus-visible, summary:focus-visible, [tabindex]:focus-visible, .segment-
 .foliensatz-kopf { font-weight: 600; color: var(--akzent); border-top: 2px solid var(--rand); padding-top: 0.5rem; }
 .warum summary { color: var(--leise); }
 .warum[open] { flex-basis: 100%; }
+
+/* Import-Zusammenfassung (Phase 3, M17) */
+.tabelle { border-collapse: collapse; width: 100%; font-size: 0.95rem; margin-top: 0.5rem; }
+.tabelle th, .tabelle td { padding: 0.3rem 0.5rem; border-bottom: 1px solid var(--rand); text-align: right; }
+.tabelle th:first-child { text-align: left; }

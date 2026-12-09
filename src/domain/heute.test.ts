@@ -85,5 +85,12 @@ describe('Heute-Zahlen (Testdatensatz)', () => {
       einstellungen: { tageszielMin: 10, neueProTag: 15 }, letzterExport: tag(1, 9).toISOString() }).exportHinweis).toBe('alt');
     expect(berechneHeute({ karten, lernpfade: [lp], zustaende, ereignisse, jetzt,
       einstellungen: { tageszielMin: 10, neueProTag: 15 } }).exportHinweis).toBe('nie');
+    // 200 Lernereignisse seit dem Export (vor 1 Stunde) → erinnern, auch wenn noch keine 7 Tage um sind
+    const viele = Array.from({ length: 200 }, (_, i) => ({ abfrageId: `x${i}`, zeitpunkt: new Date(jetzt.getTime() - 1000 * (i + 1)).toISOString(), dauerMs: 1000 }));
+    const seit = new Date(jetzt.getTime() - 3600_000).toISOString();
+    expect(berechneHeute({ karten, lernpfade: [lp], zustaende, ereignisse: [...ereignisse, ...viele], jetzt,
+      einstellungen: { tageszielMin: 10, neueProTag: 15 }, letzterExport: seit }).exportHinweis).toBe('viele');
+    expect(berechneHeute({ karten, lernpfade: [lp], zustaende, ereignisse: [...ereignisse, ...viele.slice(1)], jetzt,
+      einstellungen: { tageszielMin: 10, neueProTag: 15 }, letzterExport: seit }).exportHinweis).toBe(null);
   });
 });

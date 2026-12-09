@@ -1,5 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
+import { ZeigerFilter } from '../zeiger';
 import { db } from '../../db/db';
 import type { Karte, Verdeckung } from '../../db/typen';
 import { grossGenug, naechsteVerdeckungsId, rechteckAus, speichereBild, verschiebe, zielMasse } from '../../domain/bilder';
@@ -63,11 +64,17 @@ function AusschnittWahl({ dokumentId, seite, onBild }: { dokumentId: string; sei
   const leinwand = useRef<HTMLCanvasElement | null>(null);
   const [start, setStart] = useState<{ x: number; y: number } | null>(null);
   const [rahmen, setRahmen] = useState<Rechteck | null>(null);
+  const filter = useRef(new ZeigerFilter());
   if (!dokument) return null;
 
-  const unten = (e: RPointerEvent<HTMLDivElement>) => { fange(e); const p = relativ(e, e.currentTarget); setStart(p); setRahmen(rechteckAus(p.x, p.y, p.x, p.y)); };
-  const bewegt = (e: RPointerEvent<HTMLDivElement>) => { if (start) { const p = relativ(e, e.currentTarget); setRahmen(rechteckAus(start.x, start.y, p.x, p.y)); } };
-  const oben = () => setStart(null);
+  const unten = (e: RPointerEvent<HTMLDivElement>) => {
+    if (filter.current.unten(e) === 'ignoriert') return;
+    fange(e); const p = relativ(e, e.currentTarget); setStart(p); setRahmen(rechteckAus(p.x, p.y, p.x, p.y));
+  };
+  const bewegt = (e: RPointerEvent<HTMLDivElement>) => {
+    if (filter.current.bewegt(e) && start) { const p = relativ(e, e.currentTarget); setRahmen(rechteckAus(start.x, start.y, p.x, p.y)); }
+  };
+  const oben = (e: RPointerEvent<HTMLDivElement>) => { if (filter.current.oben(e)) setStart(null); };
 
   async function uebernehmen() {
     const c = leinwand.current;
@@ -99,10 +106,17 @@ function RechteckEditor({ url, bildId, liste, onListe, gewaehlt, onWahl }: {
   const zug = useRef<{ art: 'neu'; x: number; y: number } | { art: 'schieben'; id: string; x: number; y: number; start: Verdeckung } | null>(null);
   const [entwurf, setEntwurf] = useState<Rechteck | null>(null);
   const flaeche = useRef<HTMLDivElement>(null);
+  const filter = useRef(new ZeigerFilter());
 
   function unten(e: RPointerEvent<HTMLDivElement>) {
     if (!flaeche.current) return;
     e.preventDefault();
+    const annahme = filter.current.unten(e);
+    if (annahme === 'ignoriert') return;
+    // Handballen kam vor dem Stift und hat schon ein Rechteck verschoben → zurücksetzen
+    const vorher = zug.current;
+    if (annahme === 'ersetzt' && vorher?.art === 'schieben') liste = liste.map((v) => (v.id === vorher.id ? vorher.start : v));
+    if (annahme === 'ersetzt') onListe(liste);
     fange(e);
     const p = relativ(e, flaeche.current);
     const id = (e.target as Element).closest<HTMLElement>('.verdeckung-rahmen')?.dataset.id;
@@ -113,12 +127,13 @@ function RechteckEditor({ url, bildId, liste, onListe, gewaehlt, onWahl }: {
   }
   function bewegt(e: RPointerEvent<HTMLDivElement>) {
     const z = zug.current;
-    if (!z || !flaeche.current) return;
+    if (!filter.current.bewegt(e) || !z || !flaeche.current) return;
     const p = relativ(e, flaeche.current);
     if (z.art === 'neu') setEntwurf(rechteckAus(z.x, z.y, p.x, p.y));
     else onListe(liste.map((v) => (v.id === z.id ? verschiebe(z.start, p.x - z.x, p.y - z.y) : v)));
   }
-  function oben() {
+  function oben(e: RPointerEvent<HTMLDivElement>) {
+    if (!filter.current.oben(e)) return;
     const z = zug.current;
     zug.current = null;
     if (z?.art === 'neu' && entwurf) {

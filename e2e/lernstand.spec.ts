@@ -1,5 +1,9 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { test, expect, importiereBeispiel, nimmAlleAn } from './helfer';
+
+/** Zellen „neu, aktualisiert, unverändert“ einer Art in der Import-Zusammenfassung */
+const zeile = (ergebnis: Locator, art: string) =>
+  ergebnis.getByRole('row').filter({ has: ergebnis.page().getByRole('rowheader', { name: art, exact: true }) }).getByRole('cell');
 
 async function geraeteName(page: Page, name: string) {
   await page.goto('./#/einstellungen');
@@ -50,7 +54,7 @@ test('Abgleich A → B → A ohne Verlust und ohne Doppelungen; zweiter Import �
   await geraeteName(a, 'Surface');
   await lerne(a, 3);
   const dateiA = await exportiere(a, info.outputPath('a.json'));
-  expect(dateiA).toMatch(/^lernstand-surface-\d{4}-\d{2}-\d{2}\.json$/);
+  expect(dateiA).toMatch(/^lernstand-surface-\d{4}-\d{2}-\d{2}-\d{4}\.json$/);
   await a.goto('./#/heute');
   await expect(a.getByTestId('hinweis-export')).toHaveCount(0); // gerade exportiert
 
@@ -58,20 +62,21 @@ test('Abgleich A → B → A ohne Verlust und ohne Doppelungen; zweiter Import �
   await geraeteName(b, 'iPad');
   let ergebnis = await importiere(b, info.outputPath('a.json'));
   await expect(ergebnis).toContainText('Lernstand von „Surface“ übernommen.');
-  await expect(ergebnis).toContainText('3 neue Lernereignisse (0 schon vorhanden)');
-  await expect(ergebnis).toContainText('12 neue Karten');
+  await expect(zeile(ergebnis, 'Lernereignisse')).toHaveText(['3', '0', '0']);   // neu, aktualisiert, unverändert
+  await expect(zeile(ergebnis, 'Karten')).toHaveText(['12', '0', '0']);
   await lerne(b, 2);
   await exportiere(b, info.outputPath('b.json'));
 
   // Zurück auf A
   ergebnis = await importiere(a, info.outputPath('b.json'));
-  await expect(ergebnis).toContainText('2 neue Lernereignisse (3 schon vorhanden)');
+  await expect(zeile(ergebnis, 'Lernereignisse')).toHaveText(['2', '0', '3']);
+  await expect(ergebnis.getByTestId('import-warnung')).toHaveCount(0);
   await expect(a.getByTestId('bestand')).toContainText('12 Karten · 5 Lernereignisse');
 
   // Zweiter Import ändert nichts
   ergebnis = await importiere(a, info.outputPath('b.json'));
-  await expect(ergebnis).toContainText('0 neue Lernereignisse (5 schon vorhanden)');
-  await expect(ergebnis).toContainText('0 neue Karten, 0 aktualisiert');
+  await expect(zeile(ergebnis, 'Lernereignisse')).toHaveText(['0', '0', '5']);
+  await expect(zeile(ergebnis, 'Karten')).toHaveText(['0', '0', '12']);
   await expect(a.getByTestId('bestand')).toContainText('12 Karten · 5 Lernereignisse');
 
   // Beide Geräte zeigen dieselben Zahlen auf „Heute“
@@ -91,7 +96,7 @@ test('Export mit PDFs als ZIP bringt das PDF auf das andere Gerät', async ({ pa
   const kontextB = await browser.newContext({ baseURL });
   const b = await kontextB.newPage();
   const ergebnis = await importiere(b, info.outputPath('mit-pdf.zip'));
-  await expect(ergebnis).toContainText('1 PDFs übernommen');
+  await expect(zeile(ergebnis, 'PDFs')).toHaveText(['1', '0', '0']);
   await b.goto('./#/bibliothek');
   await expect(b.getByRole('link', { name: 'beispiel-unterlage' }).first()).toBeVisible();
   await expect(b.getByText('(PDF nicht importiert)')).toHaveCount(0);

@@ -33,6 +33,7 @@ test('Bild-Verdecken: Ausschnitt per Finger, 3 Rechtecke = 3 Abfragen, Lernen l�
 
   await ziehe(flaeche, 0.1, 0.1, 0.4, 0.2);
   await ziehe(flaeche, 0.5, 0.4, 0.8, 0.5, 'pen');
+  await page.waitForTimeout(1100); // kurz nach dem Stift gelten Berührungen als Handballen
   await ziehe(flaeche, 0.1, 0.7, 0.3, 0.8);
   await ziehe(flaeche, 0.6, 0.8, 0.605, 0.805); // zu klein → kein Rechteck
   await expect(flaeche.getByTestId('rechteck')).toHaveCount(3);
@@ -101,4 +102,39 @@ test('Bild-Verdecken: Foto vom Gerät, Rechteck löschen, bearbeiten', async ({ 
   await expect(page).toHaveURL(/#\/karten/);
   await page.getByLabel('Im Kartentext suchen').fill('magenpfoertner');
   await expect(page.getByTestId('browser-karte')).toHaveCount(1);
+});
+
+test('Bild-Verdecken: Stift und Finger erzeugen dieselben Rechtecke, Handballen wird ignoriert', async ({ page }) => {
+  await page.goto('./#/heute');
+  const foto = await page.screenshot();
+  await page.goto('./#/bildkarte/neu');
+  await page.getByTestId('bild-datei').setInputFiles({ name: 'foto.png', mimeType: 'image/png', buffer: foto });
+  const flaeche = page.getByTestId('rechteck-flaeche');
+  await expect.poll(() => flaeche.getByTestId('bild').evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
+  const lage = (i: number) => flaeche.getByTestId('rechteck').nth(i).evaluate((el) => {
+    const r = (el.closest('.verdeckung-rahmen') ?? el) as HTMLElement;
+    return [r.style.left, r.style.top, r.style.width, r.style.height].join(' ');
+  });
+
+  // Gleiche Bewegung mit Finger und Stift → gleiche Rechteck-Maße
+  await ziehe(flaeche, 0.1, 0.1, 0.3, 0.2, 'touch');
+  await ziehe(flaeche, 0.1, 0.5, 0.3, 0.6, 'pen');
+  await expect(flaeche.getByTestId('rechteck')).toHaveCount(2);
+  const [finger, stift] = [await lage(0), await lage(1)];
+  expect(finger.split(' ')[0]).toBe(stift.split(' ')[0]);   // links
+  expect(finger.split(' ').slice(2)).toEqual(stift.split(' ').slice(2)); // Breite, Höhe
+
+  // Stift zeichnet, Handballen liegt gleichzeitig woanders auf → nur ein Rechteck (das vom Stift)
+  const box = (await flaeche.boundingBox())!;
+  const p = (x: number, y: number) => ({ clientX: box.x + x * box.width, clientY: box.y + y * box.height });
+  const stiftB = { pointerId: 21, pointerType: 'pen', isPrimary: true, bubbles: true, cancelable: true };
+  const ballen = { pointerId: 22, pointerType: 'touch', isPrimary: false, bubbles: true, cancelable: true };
+  await flaeche.dispatchEvent('pointerdown', { ...stiftB, ...p(0.6, 0.1), buttons: 1 });
+  await flaeche.dispatchEvent('pointerdown', { ...ballen, ...p(0.7, 0.7), buttons: 1 });
+  await flaeche.dispatchEvent('pointermove', { ...ballen, ...p(0.95, 0.95), buttons: 1 });
+  await flaeche.dispatchEvent('pointermove', { ...stiftB, ...p(0.8, 0.3), buttons: 1 });
+  await flaeche.dispatchEvent('pointerup', { ...ballen, ...p(0.95, 0.95), buttons: 0 });
+  await flaeche.dispatchEvent('pointerup', { ...stiftB, ...p(0.8, 0.3), buttons: 0 });
+  await expect(flaeche.getByTestId('rechteck')).toHaveCount(3);
+  expect((await lage(2)).split(' ')[0]).toMatch(/^6\d(\.\d+)?%$/); // beginnt bei 60 %, nicht beim Handballen
 });

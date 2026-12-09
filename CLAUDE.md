@@ -314,6 +314,23 @@ e2e/           Playwright-Tests
     ≥ 80 % verworfen: im Vorschlag-Bildschirm hinten, vorab abgewählt, Marke „oft verworfen“. Tabelle `regelfeedback` lokal.
   - `npm run regelcheck -- <pdf|json>`: Bericht nach `lokal/`; `--auswerten <bericht>` zählt `[ok]/[ändern]/[weg]` und
     `[echt]/[falsch]` bei Widersprüchen. Stichprobe 40 mit festem Seed.
+- **Härtung M17 (vorbeugend)** (Phase 3, entschieden; `docs/GERAETETEST.md` fehlt noch → Befunde folgen am Ende):
+  - Installations-Hinweis auf „Heute“, wenn nicht `display-mode: standalone` / `navigator.standalone`; Safari-Text
+    „Teilen → Zum Home-Bildschirm“, sonst „App installieren“. **Unter** den Lernen-Knöpfen (Einhandbedienung iPhone),
+    ausblendbar (`meta.homeHinweis = 'aus'`). Die persisted()-Erklärung stand schon in den Einstellungen.
+  - Sicherungs-Erinnerung „Lernstand sichern“: nie exportiert, > 7 Tage oder ≥ 200 Lernereignisse mit `zeitpunkt` nach
+    `meta.letzterExport` (auch importierte – sie fehlen ja ebenfalls in der Sicherung). Nur bei vorhandenen Ereignissen.
+  - `accept` zentral in `src/ui/dateitypen.ts` (Endungen + MIME, u. a. `application/x-zip-compressed` für Windows).
+  - Exportname `lernstand-<geraet>-<JJJJ-MM-TT-HHmm>.json|zip` (Ortszeit).
+  - Import-Zusammenfassung als Tabelle je Art (Karten, Lernereignisse, Lernpfade, Kartenpakete, PDFs, Bilder, Glossar,
+    Widersprüche, Prüfungstermine, Probeklausuren): neu / aktualisiert / unverändert. Warnung (blockiert nicht), wenn
+    `exportiertAm` älter ist als der jüngste bisher importierte Lernstand desselben Gerätenamens (`meta.letzteImporte`, lokal).
+  - Stift/Handballen (`src/ui/zeiger.ts`): Finger, Stift, Maus zeichnen gleich; Berührungen während eines Stiftzugs und bis
+    1 s nach dem letzten Stift-Ereignis (auch Schweben) werden ignoriert; setzt der Stift auf, während ein Finger zeichnet
+    (Handballen zuerst), übernimmt der Stift (ein vom Ballen verschobenes Rechteck springt zurück). Zweiter Finger zeichnet nicht.
+  - Timer: `useJetzt()` (`src/ui/zeit.ts`) tickt jede Sekunde und sofort bei `visibilitychange`/`pageshow`/`focus`;
+    Rechnung in `src/domain/timer.ts` ab Start-/Endzeit. Wake Lock per `useBildschirmAn()` in der Probeklausur (später
+    Simulationen), neu angefordert beim Zurückkehren; ohne API passiert nichts.
 - **Dexie v3** (Phase 3, entschieden): alle neuen Tabellen (`regelfeedback`, `simulationen`, `ablaufplaene`, `aufnahmen`) in einer
   Version, wie in Phase 2.
 
@@ -337,7 +354,7 @@ e2e/           Playwright-Tests
 | M14 | KI-Funktionen mit Budget | gemockte Aufrufe, Budgetsperre 5 €, ohne KI keine Netzaufrufe | erledigt |
 | M15 | Feinschliff | Erste Schritte, Sitzungsabschluss, Schriftgröße, Leistungstest | erledigt |
 | M16 | Regel-Import 2.0 (B1–B13), `npm run regelcheck`, „Warum?“, „Ähnliche verwerfen“, Regel-Feedback | Struktur-Regressionstests grün; `regelcheck` am echten PDF: kein Titel mit Fußzeile, 0 falsche Widersprüche in der Stichprobe; Zahlen vorher/nachher | erledigt (echtes PDF: Kilian misst) |
-| M17 | Härtung (Home-Bildschirm-Hinweis, Sicherungs-Erinnerung, `accept`, Exportname mit Zeit, Import-Zusammenfassung, Stift, Wake Lock, Timer ab Startzeit) + Befunde aus `docs/GERAETETEST.md` | Befunde erledigt/begründet offen; Erinnerung, Zusammenfassung, Stift-Test, robuste Timer getestet | offen |
+| M17 | Härtung (Home-Bildschirm-Hinweis, Sicherungs-Erinnerung, `accept`, Exportname mit Zeit, Import-Zusammenfassung, Stift, Wake Lock, Timer ab Startzeit) + Befunde aus `docs/GERAETETEST.md` | Befunde erledigt/begründet offen; Erinnerung, Zusammenfassung, Stift-Test, robuste Timer getestet | Härtung erledigt; Befunde aus GERAETETEST.md offen |
 | M18 | Kompetenzschwerpunkte (Felder, Ausbildung-Bildschirm, Prüfungskalender, SP beim PDF-/Regel-Import) | 8 SP sichtbar; Paket mit `schwerpunkte` importiert; Prüfungstermin übernimmt SP-Stoff | offen |
 | M19 | Mündliche Fallsimulation (Kartentyp `fall`, Simulation, Aufnahmen lokal, KI-Prüfer) | Fall mit 3 Leitfragen = 3 Abfragen; Simulation mit Timer; Auswertung; Aufnahme nicht im Export; KI gemockt | offen |
 | M20 | Praktische Prüfung (Ablaufplan-Editor, 90-Min-Übung + Vergleich, Druck, Fallvorstellung, Reflexion) | anlegen, üben, vergleichen, drucken; Fallvorstellung mit Timer; Reflexion als Simulation | offen |

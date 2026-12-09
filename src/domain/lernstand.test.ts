@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { strToU8, unzipSync } from 'fflate';
+import { strFromU8, strToU8, unzipSync } from 'fflate';
 import { speichereEinstellungen, type LernDb } from '../db/db';
 import { beispielPaketText, frischeDb } from '../test/hilfen';
 import { importierePdf } from './dokumente';
@@ -49,7 +49,7 @@ describe('Lernstand-Abgleich (Abnahmekriterium 6)', () => {
     let t = await lerne(a, 4, 'Surface Pro', T0);
 
     const exportA = await exportiereLernstand(a, { mitPdfs: false, jetzt: t });
-    expect(exportA.dateiname).toBe('lernstand-surface-pro-2026-12-08.json');
+    expect(exportA.dateiname).toMatch(/^lernstand-surface-pro-2026-12-08-\d{4}\.json$/);
     const r1 = await importiereLernstand(b, exportA.bytes);
     expect(r1).toMatchObject({ ok: true, ereignisseNeu: 4, kartenNeu: 12 });
     expect((await b.meta.get('einstellungen'))?.wert).toMatchObject({ geraeteName: 'iPad', neueProTag: 7 }); // lokal bleibt
@@ -95,13 +95,44 @@ describe('Lernstand-Abgleich (Abnahmekriterium 6)', () => {
     const pdf = readFileSync(resolve(__dirname, '../../testdaten/beispiel-unterlage.pdf'));
     await importierePdf(a, new Blob([pdf]), 'beispiel-unterlage.pdf', async () => 20, T0);
     const exp = await exportiereLernstand(a, { mitPdfs: true, jetzt: T0 });
-    expect(exp.dateiname).toBe('lernstand-surface-pro-2026-12-08.zip');
+    expect(exp.dateiname).toMatch(/^lernstand-surface-pro-2026-12-08-\d{4}\.zip$/);
     expect(Object.keys(unzipSync(exp.bytes)).sort()).toEqual(['lernstand.json', expect.stringMatching(/^pdfs\/[0-9a-f]{64}\.pdf$/)]);
     const r = await importiereLernstand(b, exp.bytes);
     expect(r).toMatchObject({ ok: true, dokumenteNeu: 1 });
     const dok = await b.dokumente.where('dateiname').equals('beispiel-unterlage.pdf').first();
     expect(new Uint8Array(dok!.daten)).toEqual(new Uint8Array(pdf));
     expect(await importiereLernstand(b, exp.bytes)).toMatchObject({ dokumenteNeu: 0 });
+  });
+
+  it('Zusammenfassung je Art und Warnung bei älterer Datei vom selben Gerät', async () => {
+    await importiereKartenpaket(beispielPaketText(), a, T0);
+    await annehmen(a, (await a.karten.toArray()).map((k) => k.id), T0);
+    const t = await lerne(a, 2, 'Surface Pro', T0);
+    const alt = await exportiereLernstand(a, { mitPdfs: false, jetzt: t });
+    await bearbeiten(a, 'beispiel-gi/k01', { hinten: 'neu' }, new Date(t.getTime() + 60_000));
+    const t2 = await lerne(a, 1, 'Surface Pro', new Date(t.getTime() + 120_000));
+    const neu = await exportiereLernstand(a, { mitPdfs: false, jetzt: t2 });
+
+    const r1 = await importiereLernstand(b, alt.bytes);
+    if (!r1.ok) throw new Error('Import fehlgeschlagen');
+    expect(r1.warnung).toBeUndefined();
+    expect(r1.arten.find((x) => x.art === 'Karten')).toEqual({ art: 'Karten', neu: 12, aktualisiert: 0, unveraendert: 0 });
+    expect(r1.arten.find((x) => x.art === 'Lernereignisse')).toEqual({ art: 'Lernereignisse', neu: 2, aktualisiert: 0, unveraendert: 0 });
+    expect(r1.arten.map((x) => x.art)).toEqual(['Karten', 'Lernereignisse', 'Lernpfade', 'Kartenpakete', 'Widersprüche']);
+
+    const r2 = await importiereLernstand(b, neu.bytes);
+    if (!r2.ok) throw new Error('Import fehlgeschlagen');
+    expect(r2.warnung).toBeUndefined();
+    expect(r2.arten.find((x) => x.art === 'Karten')).toEqual({ art: 'Karten', neu: 0, aktualisiert: 1, unveraendert: 11 });
+    expect(r2.arten.find((x) => x.art === 'Lernereignisse')).toEqual({ art: 'Lernereignisse', neu: 1, aktualisiert: 0, unveraendert: 2 });
+
+    // Die ältere Datei noch einmal: Warnung, aber kein Abbruch und kein Verlust
+    const r3 = await importiereLernstand(b, alt.bytes);
+    expect(r3).toMatchObject({ ok: true, warnung: expect.stringContaining('älter') });
+    expect((await b.karten.get('beispiel-gi/k01'))?.hinten).toBe('neu');
+    expect(await b.lernereignisse.count()).toBe(3);
+    // Die Merkliste der Importe reist nicht mit
+    expect(JSON.stringify(JSON.parse(strFromU8((await exportiereLernstand(b, { mitPdfs: false, jetzt: t2 })).bytes)))).not.toContain('letzteImporte');
   });
 
   it('merkt sich den letzten Export', async () => {
@@ -118,9 +149,9 @@ describe('Lernstand-Abgleich (Abnahmekriterium 6)', () => {
   });
 
   it('Dateiname ohne Umlaute und Sonderzeichen', () => {
-    expect(lernstandDateiname('Jonas’ iPhone 14', new Date(2026, 11, 8), false)).toBe('lernstand-jonas-iphone-14-2026-12-08.json');
-    expect(lernstandDateiname('Küche', new Date(2026, 11, 8), true)).toBe('lernstand-kueche-2026-12-08.zip');
-    expect(lernstandDateiname('', new Date(2026, 11, 8), false)).toBe('lernstand-geraet-2026-12-08.json');
+    expect(lernstandDateiname('Jonas’ iPhone 14', new Date(2026, 11, 8, 7, 5), false)).toBe('lernstand-jonas-iphone-14-2026-12-08-0705.json');
+    expect(lernstandDateiname('Küche', new Date(2026, 11, 8, 21, 30), true)).toBe('lernstand-kueche-2026-12-08-2130.zip');
+    expect(lernstandDateiname('', new Date(2026, 11, 8), false)).toBe('lernstand-geraet-2026-12-08-0000.json');
   });
 
   it('Alles löschen leert alle Tabellen', async () => {

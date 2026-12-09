@@ -7,6 +7,7 @@ import { countdownText, datumLang, LernplanEmpfehlung } from './PruefungenSeite'
 import { useFsrsZustaende } from '../daten';
 import { useEinstellungen } from '../hooks';
 import { ErsteSchritte } from '../komponenten/ErsteSchritte';
+import { HomeBildschirmHinweis } from '../komponenten/HomeBildschirmHinweis';
 
 function Ring({ anteil, text }: { anteil: number; text: string }) {
   const r = 50;
@@ -41,6 +42,7 @@ export function HeuteSeite() {
       <section className="stapel">
         <h1>Heute</h1>
         {anleitung}
+        <HomeBildschirmHinweis />
         <div className="flaeche stapel">
           <p>Willkommen! Noch keine Karten vorhanden.</p>
           <p className="leise">Importiere zuerst ein Kartenpaket und das passende PDF in der Bibliothek.</p>
@@ -69,8 +71,11 @@ export function HeuteSeite() {
       )}
       {z.exportHinweis && (
         <a className="hinweis" href={link('einstellungen')} data-testid="hinweis-export" style={{ display: 'block', textDecoration: 'none', color: 'inherit' }}>
-          {z.exportHinweis === 'nie' ? 'Du hast deinen Lernstand noch nie gesichert.' : 'Dein letzter Export ist älter als 7 Tage.'}{' '}
-          <strong>Lernstand exportieren →</strong>
+          <strong>Lernstand sichern:</strong>{' '}
+          {z.exportHinweis === 'nie' ? 'Du hast deinen Lernstand noch nie gesichert.'
+            : z.exportHinweis === 'alt' ? 'Dein letzter Export ist älter als 7 Tage.'
+              : 'Seit dem letzten Export hast du über 200 Karten bewertet.'}{' '}
+          <strong>Jetzt exportieren →</strong>
         </a>
       )}
 
@@ -118,6 +123,8 @@ export function HeuteSeite() {
         <a className={'knopf primaer gross' + (nichtsZuTun ? ' deaktiviert' : '')} href={link('lernen')} aria-disabled={nichtsZuTun || undefined}>Lernen</a>
         <a className="knopf gross" href={link('lernen') + '?modus=5min'}>Nur 5 Minuten</a>
       </div>
+      {/* Unter den Hauptknöpfen, damit „Lernen“ am iPhone in Daumenreichweite bleibt */}
+      <HomeBildschirmHinweis />
     </section>
   );
 }

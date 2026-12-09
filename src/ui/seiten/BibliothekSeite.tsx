@@ -6,6 +6,7 @@ import { importiereKartenpaket, type ImportErgebnis } from '../../domain/kartenp
 import { link } from '../../router';
 import { useBreit } from '../hooks';
 import { PdfZuordnen } from '../komponenten/PdfZuordnen';
+import { ACCEPT_KARTENPAKET, ACCEPT_PDF } from '../dateitypen';
 
 type Meldung = { art: 'ok' | 'fehler'; titel: string; zeilen: string[] };
 
@@ -62,9 +63,9 @@ export function BibliothekSeite() {
         <button className="knopf primaer" onClick={() => paketEingabe.current?.click()}>Kartenpaket importieren</button>
         <button className="knopf" onClick={() => pdfEingabe.current?.click()}>PDF importieren</button>
       </div>
-      <input ref={paketEingabe} type="file" accept=".json,application/json" hidden aria-label="Kartenpaket-Datei wählen"
+      <input ref={paketEingabe} type="file" accept={ACCEPT_KARTENPAKET} hidden aria-label="Kartenpaket-Datei wählen"
              onChange={(e) => { void verarbeite([...(e.target.files ?? [])]); e.target.value = ''; }} />
-      <input ref={pdfEingabe} type="file" accept=".pdf,application/pdf" multiple hidden aria-label="PDF-Datei wählen"
+      <input ref={pdfEingabe} type="file" accept={ACCEPT_PDF} multiple hidden aria-label="PDF-Datei wählen"
              onChange={(e) => { void verarbeite([...(e.target.files ?? [])]); e.target.value = ''; }} />
 
       {breit && (

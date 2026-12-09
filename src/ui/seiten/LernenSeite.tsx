@@ -17,6 +17,7 @@ import { naechsteSchwaeche } from '../../domain/probeklausur';
 import { bewertungAusErgebnis } from '../../domain/kifunktionen';
 import { kiBereit } from '../../domain/ki';
 import { AntwortBewerten, ErklaerKnopf, useKi } from '../komponenten/Ki';
+import { useJetzt } from '../zeit';
 
 const FUENF_MINUTEN = 5 * 60 * 1000;
 const BEWERTUNGEN: { wert: Bewertung; text: string }[] = [
@@ -48,7 +49,8 @@ export function LernenSeite({ modus }: { modus: string | null }) {
   const [rest, setRest] = useState<number | null>(null);
   /** Bewertungen dieser Sitzung für die Zusammenfassung. */
   const bewertungen = useRef<SitzungsBewertung[]>([]);
-  const [jetztMs, setJetztMs] = useState(() => Date.now());
+  // Uhr für den 5-Minuten-Modus (rechnet ab Sitzungsstart, auch nach dem Hintergrund richtig)
+  const jetztMs = useJetzt(fuenfMinuten);
   /** Letzte Bewertung dieser Sitzung (für „Rückgängig“). */
   const [letztes, setLetztes] = useState<{ ereignisId: string; abfrage: Abfrage } | null>(null);
   const sitzungStart = useRef(Date.now());
@@ -83,13 +85,6 @@ export function LernenSeite({ modus }: { modus: string | null }) {
   }, [zeige, schwaechen]);
 
   useEffect(() => { void ladeNaechste(); }, [ladeNaechste]);
-
-  // Uhr für den 5-Minuten-Modus
-  useEffect(() => {
-    if (!fuenfMinuten) return;
-    const t = setInterval(() => setJetztMs(Date.now()), 1000);
-    return () => clearInterval(t);
-  }, [fuenfMinuten]);
 
   const aufdecken = useCallback(() => { if (aktuell) setAufgedeckt(true); }, [aktuell]);
 
