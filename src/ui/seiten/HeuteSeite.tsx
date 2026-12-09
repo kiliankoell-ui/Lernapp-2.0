@@ -1,7 +1,9 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db, leseMeta } from '../../db/db';
 import { berechneHeute, JOKER_PRO_WOCHE } from '../../domain/heute';
+import { naechstePruefung, ohneErgebnis, stoffBereit, tageBis } from '../../domain/pruefungen';
 import { link } from '../../router';
+import { countdownText, datumLang, LernplanEmpfehlung } from './PruefungenSeite';
 import { useFsrsZustaende } from '../daten';
 import { useEinstellungen } from '../hooks';
 
@@ -22,11 +24,12 @@ export function HeuteSeite() {
   const karten = useLiveQuery(() => db.karten.toArray(), []);
   const lernpfade = useLiveQuery(() => db.lernpfade.toArray(), []);
   const ereignisse = useLiveQuery(() => db.lernereignisse.toArray(), []);
+  const pruefungen = useLiveQuery(() => db.pruefungen.toArray(), []);
   const letzterExport = useLiveQuery(() => leseMeta<string>('letzterExport'), [], undefined);
   const zustaende = useFsrsZustaende();
   const einstellungen = useEinstellungen();
 
-  if (!karten || !lernpfade || !ereignisse || !zustaende) return <section><h1>Heute</h1></section>;
+  if (!karten || !lernpfade || !ereignisse || !zustaende || !pruefungen) return <section><h1>Heute</h1></section>;
 
   if (karten.length === 0) {
     return (
@@ -41,7 +44,11 @@ export function HeuteSeite() {
     );
   }
 
-  const z = berechneHeute({ karten, lernpfade, zustaende, ereignisse, einstellungen, letzterExport, jetzt: new Date() });
+  const jetzt = new Date();
+  const z = berechneHeute({ karten, lernpfade, zustaende, ereignisse, einstellungen, letzterExport, jetzt, pruefungen });
+  const naechste = naechstePruefung(pruefungen, jetzt);
+  const bereit = naechste ? stoffBereit(naechste, karten, zustaende, jetzt) : null;
+  const offen = ohneErgebnis(pruefungen, jetzt);
   const nichtsZuTun = z.faelligHeute === 0 && z.neuHeute === 0;
 
   return (
@@ -58,6 +65,21 @@ export function HeuteSeite() {
           {z.exportHinweis === 'nie' ? 'Du hast deinen Lernstand noch nie gesichert.' : 'Dein letzter Export ist älter als 7 Tage.'}{' '}
           <strong>Lernstand exportieren →</strong>
         </a>
+      )}
+
+      {offen.map((p) => (
+        <a key={p.id} className="hinweis" href={link('pruefung', p.id)} data-testid="hinweis-ergebnis" style={{ display: 'block', textDecoration: 'none', color: 'inherit' }}>
+          Wie lief „{p.titel}“? <strong>Ergebnis eintragen →</strong>
+        </a>
+      ))}
+      {naechste && (
+        <div className="flaeche stapel" data-testid="naechste-pruefung" style={{ gap: '0.35rem' }}>
+          <a href={link('pruefungen')} style={{ color: 'inherit', textDecoration: 'none' }}>
+            <strong>{naechste.titel}</strong> <span data-testid="countdown">{countdownText(tageBis(naechste.datum, jetzt))}</span>
+            <div className="leise">{datumLang(naechste.datum, naechste.uhrzeit)}{bereit !== null ? ` · Stoff bereit: ${Math.round(bereit * 100)} %` : ''}</div>
+          </a>
+          {naechste.stationIds.length > 0 && <LernplanEmpfehlung pruefung={naechste} />}
+        </div>
       )}
 
       <div className="heute-raster">

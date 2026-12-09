@@ -1,6 +1,7 @@
 import type { Card } from 'ts-fsrs';
-import type { Einstellungen, Karte, Lernereignis, Lernpfad } from '../db/typen';
+import type { Einstellungen, Karte, Lernereignis, Lernpfad, Pruefung } from '../db/typen';
 import { baueWarteschlange, neueAbfragenHeute } from './lernen';
+import { effektiveNeueProTag, vorrangStationen } from './pruefungen';
 import { lerntagBeginn, lerntagSchluessel } from './zeit';
 import { wirksameEreignisse } from './fsrs';
 
@@ -73,7 +74,9 @@ export interface HeuteEingabe {
   lernpfade: Lernpfad[];
   zustaende: Map<string, Card>;
   ereignisse: (Pick<Lernereignis, 'abfrageId' | 'zeitpunkt' | 'dauerMs'> & { id?: string; storniert?: string })[];
-  einstellungen: Pick<Einstellungen, 'tageszielMin' | 'neueProTag'>;
+  einstellungen: Pick<Einstellungen, 'tageszielMin' | 'neueProTag' | 'neuePlan'>;
+  /** Prüfungstermine: Stoff der nächsten Prüfung zuerst */
+  pruefungen?: Pruefung[];
   letzterExport?: string;
   jetzt: Date;
 }
@@ -87,7 +90,8 @@ export function berechneHeute(e: HeuteEingabe): HeuteZahlen {
   const wirksamHeute = wirksam.filter((x) => x.zeitpunkt >= beginn);
   const w = baueWarteschlange({
     karten: e.karten, lernpfade: e.lernpfade, zustaende: e.zustaende, jetzt: e.jetzt,
-    neueHeute: neueAbfragenHeute(e.ereignisse, e.jetzt).size, neueProTag: e.einstellungen.neueProTag,
+    neueHeute: neueAbfragenHeute(e.ereignisse, e.jetzt).size, neueProTag: effektiveNeueProTag(e.einstellungen, e.jetzt),
+    vorrang: vorrangStationen(e.pruefungen ?? [], e.jetzt),
   });
   const lerntage = new Set(wirksam.map((x) => lerntagSchluessel(new Date(x.zeitpunkt))));
   let exportHinweis: HeuteZahlen['exportHinweis'] = null;

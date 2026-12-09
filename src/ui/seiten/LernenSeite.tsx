@@ -11,6 +11,7 @@ import { useBreit } from '../hooks';
 import { istInteraktiv, LernKarte } from '../komponenten/LernKarte';
 import { QuellAnsicht } from '../komponenten/QuellAnsicht';
 import { ZweiSpalten } from '../ZweiSpalten';
+import { effektiveNeueProTag } from '../../domain/pruefungen';
 
 const FUENF_MINUTEN = 5 * 60 * 1000;
 const BEWERTUNGEN: { wert: Bewertung; text: string }[] = [
@@ -55,7 +56,7 @@ export function LernenSeite({ modus }: { modus: string | null }) {
 
   const ladeNaechste = useCallback(async (zuletzt?: string) => {
     const e = await ladeEinstellungen();
-    await zeige(naechsteAbfrage(await ladeWarteschlangenEingabe(db, e.neueProTag, new Date(), zuletzt)));
+    await zeige(naechsteAbfrage(await ladeWarteschlangenEingabe(db, effektiveNeueProTag(e, new Date()), new Date(), zuletzt)));
   }, [zeige]);
 
   useEffect(() => { void ladeNaechste(); }, [ladeNaechste]);

@@ -10,7 +10,7 @@ const EINTRAEGE = [
 ];
 
 /** Unterseiten, bei denen „Mehr“ als aktiv gilt. */
-const UNTER_MEHR = new Set(['mehr', 'karte', 'bildkarte', ...MEHR_SEITEN.map((s) => s.id)]);
+const UNTER_MEHR = new Set(['mehr', 'karte', 'bildkarte', 'pruefung', ...MEHR_SEITEN.map((s) => s.id)]);
 
 // Untere Leiste: mit dem Daumen erreichbar (Einhandbedienung am iPhone).
 export function Navigation({ aktiv: seite }: { aktiv: string }) {

@@ -168,6 +168,14 @@ e2e/           Playwright-Tests
   Lupe oben rechts auf jedem Bildschirm (außer auf der Suche selbst). Folientreffer → `#/dokument/<id>?seite=n&suche=…`.
 - **Glossar-Bildschirm** (Phase 2, entschieden): unter „Mehr“; sortierbar nach Deutsch oder Fachbegriff; „als Karte“ öffnet
   den Editor vorausgefüllt (vorne = deutsch, hinten = Fachbegriff, Quelle = Glossar-Seiten).
+- **Prüfungskalender** (Phase 2, entschieden): Countdown in Kalendertagen ab dem heutigen Lerntag (4-Uhr-Grenze).
+  „Stoff bereit“ = sichere / alle nicht verworfenen Karten der zugeordneten Stationen. Lernplan: Einführungstage =
+  heute bis einschließlich Termin − 2 (mindestens 1), empfohlen = ⌈neue Abfragen angenommener Stoffkarten / Tage⌉.
+  „übernehmen“ setzt `einstellungen.neuePlan {wert, bis, pruefungId}`; bis `bis` gilt dieser Wert statt „Neue pro Tag“,
+  danach automatisch wieder die Einstellung. Neue Karten der Stationen des nächsten Termins kommen zuerst (auch ohne
+  übernommenen Plan). Löschen = Markierung `geloescht` (übersteht den Abgleich), entfernt einen zugehörigen Plan.
+  .ics: mit Uhrzeit schwebende Ortszeit und 2 h Dauer, sonst ganztägig; Erinnerung 1 Tag vorher. Vergangene Termine
+  ohne Ergebnis erscheinen auf „Heute“ als Hinweis. Lernstand enthält `pruefungen` (jüngeres `geaendertAm` gewinnt).
 - **Kartenbrowser:** 50 Karten je Seite („Weitere anzeigen“); Station ändern gilt als Bearbeitung
   (`bearbeitet = true`, Paket-Re-Import überschreibt nicht).
 
@@ -185,7 +193,7 @@ e2e/           Playwright-Tests
 | M8 | Karten-Editor, Text von Folie, Lücke per Antippen, Kartenbrowser, Rückgängig | Karte aus Folientext, Bewertung zurückgenommen, Abgleich korrekt | erledigt |
 | M9 | Bild-Verdecken | 3 Verdeckungen = 3 Abfragen; Touch-E2E | erledigt |
 | M10 | Volltextsuche, Glossar-Bildschirm | „oesophagus“ findet „Ösophagus“ | erledigt |
-| M11 | Prüfungskalender, Countdown, Lernplan, .ics | Empfehlung stimmt, .ics importierbar | offen |
+| M11 | Prüfungskalender, Countdown, Lernplan, .ics | Empfehlung stimmt, .ics importierbar | erledigt |
 | M12 | Probeklausur, Auswertung, Schwächen-Pfad | Zeitlimit, Note, Schwächen-Pfad | offen |
 | M13 | Statistik | Diagramme mit Testdatensatz korrekt | offen |
 | M14 | KI-Funktionen mit Budget | gemockte Aufrufe, Budgetsperre 5 €, ohne KI keine Netzaufrufe | offen |
@@ -206,7 +214,7 @@ Nach jedem Meilenstein: `npm run lint && npm run test && npm run test:e2e` grün
 9. Einhandbedienung iPhone 14 → E2E prüft Lage der Hauptknöpfe
 
 Phase 2 (§6): 2. Migration → `src/db/migration.test.ts` · 3. Regel-Vorschläge mit Seitenangaben →
-`regelimport.test.ts`, E2E `regelimport.spec.ts` · M8 → `karten.test.ts`, `rueckgaengig.test.ts`, E2E `editor.spec.ts` · M9 → `bilder.test.ts`, E2E `bildverdecken.spec.ts` · M10 → `suche.test.ts`, E2E `suche.spec.ts`
+`regelimport.test.ts`, E2E `regelimport.spec.ts` · M8 → `karten.test.ts`, `rueckgaengig.test.ts`, E2E `editor.spec.ts` · M9 → `bilder.test.ts`, E2E `bildverdecken.spec.ts` · M10 → `suche.test.ts`, E2E `suche.spec.ts` · M11 → `pruefungen.test.ts`, E2E `pruefungen.spec.ts`
 
 ## Konventionen
 

@@ -15,6 +15,7 @@ import { BildKarteEditorSeite } from './seiten/BildKarteEditorSeite';
 import { KarteEditorSeite } from './seiten/KarteEditorSeite';
 import { KartenSeite } from './seiten/KartenSeite';
 import { MehrSeite } from './seiten/MehrSeite';
+import { PruefungenSeite, PruefungFormularSeite } from './seiten/PruefungenSeite';
 import { SucheSeite } from './seiten/SucheSeite';
 import { GlossarSeite } from './seiten/GlossarSeite';
 import { link } from '../router';
@@ -38,6 +39,8 @@ export function App() {
     case 'bildkarte': inhalt = <BildKarteEditorSeite key={param + route.query.toString()} id={param ?? 'neu'} query={route.query} />; break;
     case 'karten': inhalt = <KartenSeite />; break;
     case 'mehr': inhalt = <MehrSeite />; break;
+    case 'pruefungen': inhalt = <PruefungenSeite />; break;
+    case 'pruefung': inhalt = <PruefungFormularSeite key={param} id={param ?? 'neu'} />; break;
     case 'suche': inhalt = <SucheSeite key={route.query.get('q') ?? ''} start={route.query.get('q') ?? ''} />; break;
     case 'glossar': inhalt = <GlossarSeite key={route.query.get('suche') ?? ''} start={route.query.get('suche') ?? ''} />; break;
     default: inhalt = <HeuteSeite />;
