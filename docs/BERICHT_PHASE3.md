@@ -22,7 +22,7 @@ bleiben erhalten – `src/db/migration.test.ts`).
 
 - `npm run lint` (tsc, strict) grün.
 - Vitest: 31 Testdateien, 204 Tests grün (u. a. `regelimport`, `schwerpunkte`, `fall`, `ablaufplan`, `teilen`, `ki`, `leistung`).
-- Playwright in Chromium und WebKit: 26 Spezifikationen, alle grün; 2 Tests sind in WebKit bewusst übersprungen
+- Playwright in Chromium und WebKit: 25 Spezifikationen (136 Testläufe), alle grün; 2 Tests sind in WebKit bewusst übersprungen
   (Service-Worker-Grenzen des Linux-WebKit, siehe `CLAUDE.md`).
 
 Abnahmekriterien §6:
