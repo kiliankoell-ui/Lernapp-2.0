@@ -80,7 +80,7 @@ const lernstandSchema = z.object({
   })).default([]),
   einstellungen: z.object({}).passthrough(),
   bilder: z.array(z.object({
-    id: text, mime: z.string(), breite: z.number(), hoehe: z.number(), erstelltAm: iso, datei: text,
+    id: text, mime: z.enum(['image/webp', 'image/jpeg', 'image/png']), breite: z.number(), hoehe: z.number(), erstelltAm: iso, datei: text,
   })).default([]),
   glossar: z.array(z.object({
     id: text, deutsch: z.string(), fachbegriff: z.string(), seiten: z.array(z.number()), dokumentDateiname: z.string().optional(), geaendertAm: iso,
@@ -303,9 +303,17 @@ export async function importiereLernstand(d: LernDb, bytes: Uint8Array): Promise
   return { ok: true, ...b };
 }
 
-/** Alles löschen: leert alle Tabellen (Datenbank bleibt geöffnet). */
-export async function allesLoeschen(d: LernDb): Promise<void> {
+/**
+ * Alles löschen: leert alle Tabellen (Datenbank bleibt geöffnet). Ausnahme: der KI-Verbrauch des laufenden
+ * Monats bleibt, sonst ließe sich der Monatsdeckel durch Löschen umgehen (das Geld ist ja ausgegeben).
+ * Er enthält nur Zeitpunkt, Modell, Token und Betrag – keine Inhalte.
+ */
+export async function allesLoeschen(d: LernDb, jetzt: Date = new Date()): Promise<void> {
+  const monatsanfang = new Date(jetzt.getFullYear(), jetzt.getMonth(), 1).toISOString();
   await d.transaction('rw', d.tables, async () => {
-    for (const t of d.tables) await t.clear();
+    for (const t of d.tables) {
+      if (t.name === 'kiverbrauch') await d.kiverbrauch.where('zeitpunkt').below(monatsanfang).delete();
+      else await t.clear();
+    }
   });
 }

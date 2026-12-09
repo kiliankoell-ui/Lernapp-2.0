@@ -69,13 +69,19 @@ export const kiBereit = (e: KiEinstellungen): boolean => e.an && e.schluessel.tr
 
 export interface Nutzung { inputTokens: number; outputTokens: number }
 
-function preisFuer(e: KiEinstellungen, modell: string) {
-  return e.preise[modell] ?? e.preise[e.modell] ?? STANDARD_KI.preise['claude-haiku-5-5']!;
+/**
+ * Preis eines Modells. Die API kann eine längere Bezeichnung zurückmelden (z. B. mit Datumszusatz);
+ * dann gilt der Eintrag, mit dem sie beginnt, sonst der des angefragten Modells.
+ */
+function preisFuer(e: KiEinstellungen, modell: string, angefragt?: string) {
+  const praefix = Object.keys(e.preise).sort((a, b) => b.length - a.length).find((k) => modell.startsWith(k));
+  return e.preise[modell] ?? (praefix ? e.preise[praefix] : undefined) ?? (angefragt ? e.preise[angefragt] : undefined)
+    ?? e.preise[e.modell] ?? STANDARD_KI.preise['claude-haiku-5-5']!;
 }
 
 /** Tatsächliche Kosten in Euro aus der `usage` einer Antwort. */
-export function kostenEuro(n: Nutzung, modell: string, e: KiEinstellungen): number {
-  const p = preisFuer(e, modell);
+export function kostenEuro(n: Nutzung, modell: string, e: KiEinstellungen, angefragt?: string): number {
+  const p = preisFuer(e, modell, angefragt);
   return ((n.inputTokens * p.eingabeUsd + n.outputTokens * p.ausgabeUsd) / 1_000_000) * e.usdZuEur;
 }
 
@@ -230,7 +236,7 @@ export async function rufeKi(d: LernDb, anfrage: KiAnfrage, jetzt: Date, fetchFn
       inputTokens: (u.input_tokens ?? 0) + (u.cache_creation_input_tokens ?? 0) + (u.cache_read_input_tokens ?? 0),
       outputTokens: u.output_tokens ?? 0,
     };
-    const betrag = kostenEuro(nutzung, daten.model ?? modell, e);
+    const betrag = kostenEuro(nutzung, daten.model ?? modell, e, modell);
     await d.kiverbrauch.add({
       id: crypto.randomUUID(), zeitpunkt: jetzt.toISOString(), modell: daten.model ?? modell,
       inputTokens: nutzung.inputTokens, outputTokens: nutzung.outputTokens, euro: betrag, zweck: anfrage.zweck,

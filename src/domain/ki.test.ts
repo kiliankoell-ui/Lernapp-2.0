@@ -148,6 +148,40 @@ describe('KI: Kostenrechnung und Budget (M14)', () => {
     expect((await ladeKiEinstellungen(d)).schluessel).toBe(GEHEIM);
   });
 
+  it('Opus-Antwort mit Datumszusatz wird mit dem Opus-Preis verbucht, nicht mit dem Standardmodell', async () => {
+    const d = await kiDb();
+    const fn: FetchFn = async () => new Response(JSON.stringify({
+      model: 'claude-opus-5-5-20261101', content: [{ type: 'text', text: 'ok' }], stop_reason: 'end_turn',
+      usage: { input_tokens: 1_000_000, output_tokens: 0 } }), { status: 200 });
+    await speichereKiEinstellungen(d, { deckelEuro: 100 });
+    const r = await rufeKi(d, { zweck: 'tutor', system: 's', nachrichten: [{ role: 'user', content: 'x' }], modell: 'claude-opus-5-5' }, JETZT, fn);
+    expect(r.ok).toBe(true);
+    // Opus 5.5: 4 $ je 1 Mio. Eingabe × 0,86
+    expect((await d.kiverbrauch.toArray())[0]!.euro).toBeCloseTo(3.44);
+  });
+
+  it('Fehlermeldungen und Verbrauchseinträge enthalten den Schlüssel nicht', async () => {
+    const d = await kiDb();
+    const fn: FetchFn = async () => new Response(JSON.stringify({ error: { message: 'invalid x-api-key' } }), { status: 401 });
+    const r = await rufeKi(d, { zweck: 'test', system: 's', nachrichten: [{ role: 'user', content: 'x' }] }, JETZT, fn);
+    expect(r.ok).toBe(false);
+    expect(JSON.stringify(r)).not.toContain(GEHEIM);
+    expect(await d.kiverbrauch.count()).toBe(0);
+  });
+
+  it('„Alles löschen“ entfernt den Schlüssel, behält aber den Verbrauch dieses Monats (Deckel bleibt wirksam)', async () => {
+    const { allesLoeschen } = await import('./lernstand');
+    const d = await kiDb();
+    await d.kiverbrauch.bulkAdd([
+      { id: 'jetzt', zeitpunkt: JETZT.toISOString(), modell: 'claude-haiku-5-5', inputTokens: 1, outputTokens: 1, euro: 5, zweck: 'test' },
+      { id: 'alt', zeitpunkt: new Date(2026, 10, 20).toISOString(), modell: 'claude-haiku-5-5', inputTokens: 1, outputTokens: 1, euro: 1, zweck: 'test' },
+    ]);
+    await allesLoeschen(d, JETZT);
+    expect((await ladeKiEinstellungen(d)).schluessel).toBe('');
+    expect((await d.kiverbrauch.toArray()).map((v) => v.id)).toEqual(['jetzt']);
+    expect(await ladeVerbrauch(d, JETZT)).toBe(5);
+  });
+
   it('jsonAus findet JSON auch in Codeblöcken', () => {
     expect(jsonAus('Hier:\n```json\n{"a":1}\n```')).toEqual({ a: 1 });
     expect(jsonAus('{"a":[1,2]} danke')).toEqual({ a: [1, 2] });

@@ -4,8 +4,8 @@ Verbindliche Quellen: `docs/BAUAUFTRAG_PHASE1.md` und `docs/BAUAUFTRAG_PHASE2.md
 Phase 1 nur, wo sie es ausdrücklich sagt). Diese Datei fasst sie für die Arbeit zusammen und hält
 Entscheidungen fest, die beim Bauen getroffen wurden. Bei Widerspruch gilt der Bauauftrag.
 **Bei unklaren Anforderungen Kilian fragen statt raten.** (Phase 2 wurde nachts ohne Rückfragemöglichkeit
-gebaut; dort getroffene Entscheidungen sind unten mit „(Phase 2, entschieden)“ markiert und können
-geändert werden.)
+gebaut; dort getroffene Entscheidungen sind unten mit „(Phase 2, entschieden)“ markiert. Kilian hat sie
+am 2026-12-09 alle bestätigt.)
 
 ## Worum es geht
 
@@ -203,6 +203,10 @@ e2e/           Playwright-Tests
   damit parallele Aufrufe den Deckel nicht gemeinsam reißen. Gesperrt, sobald Verbrauch ≥ Deckel (bis Monatserster, lokale Zeit).
   Max. Ausgabe je Zweck: Vorschlagen 6000, Erklären 1500, Tutor 2000, Bewerten 800, Test 200 (inkl. Denkschritte; `effort` medium
   beim Vorschlagen, sonst low). `anthropic-version: 2023-06-01`, kein SDK. Fehlgeschlagene Aufrufe kosten nichts und werden nicht verbucht.
+  Meldet die API eine längere Modellbezeichnung (Datumszusatz), gilt der Preis des Eintrags, mit dem sie beginnt, sonst der
+  des angefragten Modells. **„Alles löschen“ behält den KI-Verbrauch des laufenden Monats** (nur Zeit/Modell/Token/Betrag),
+  sonst ließe sich der Deckel durch Löschen umgehen; Schlüssel und Einstellungen werden gelöscht. (Sicherheitsprüfung 2026-12-09)
+- **Lernstand-Import Bilder:** nur `image/webp`, `image/jpeg`, `image/png` (mehr erzeugt die App nicht).
 - **KI-Vorschläge** (Phase 2, entschieden): bereinigter Seitentext, abschnittsweise in Paketen ≤ 5 Seiten; Antwort als JSON
   `{karten:[…]}` (basic/cloze/mc/reihenfolge/zuordnung, `seiten` Pflicht und innerhalb des Pakets), zod-geprüft, ungültige verworfen.
   Ziel = Lernpfad des Dokuments wie beim Regel-Import (`regel/<dokumentId>`), Station je Abschnitt. ID `ki/<dokumentId>/<hash>`
