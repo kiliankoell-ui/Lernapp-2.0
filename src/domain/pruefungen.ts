@@ -3,6 +3,7 @@ import { ladeEinstellungen, speichereEinstellungen, type LernDb } from '../db/db
 import type { Einstellungen, Karte, Lernpfad, Pruefung, PruefungsArt } from '../db/typen';
 import { abfragenFuerKarte } from './abfragen';
 import { karteSicher } from './fortschritt';
+import { stationenDerSchwerpunkte } from './schwerpunkte';
 import { lerntagSchluessel } from './zeit';
 
 // Prüfungskalender (Phase 2, M11): reine Logik ohne UI.
@@ -97,9 +98,19 @@ export function effektiveNeueProTag(e: Pick<Einstellungen, 'neueProTag' | 'neueP
   return e.neueProTag;
 }
 
+/**
+ * Stoff einer Prüfung mit Kompetenzschwerpunkten (Phase 3, M18): gewählte Stationen plus alle Stationen der SP –
+ * auch solche, die erst nach dem Anlegen des Termins dazukommen. Ohne SP unverändert.
+ */
+export function mitSpStoff<P extends Pick<Pruefung, 'stationIds' | 'schwerpunkte'>>(p: P, lernpfade: Lernpfad[]): P {
+  if (!p.schwerpunkte?.length) return p;
+  return { ...p, stationIds: [...new Set([...p.stationIds, ...stationenDerSchwerpunkte(lernpfade, p.schwerpunkte)])].sort() };
+}
+
 /** Stationen, deren neue Karten bevorzugt eingeführt werden (Stoff der nächsten Prüfung). */
-export function vorrangStationen(p: Pruefung[], jetzt: Date): Set<string> {
-  return new Set(naechstePruefung(p, jetzt)?.stationIds ?? []);
+export function vorrangStationen(p: Pruefung[], jetzt: Date, lernpfade: Lernpfad[] = []): Set<string> {
+  const naechste = naechstePruefung(p, jetzt);
+  return new Set(naechste ? mitSpStoff(naechste, lernpfade).stationIds : []);
 }
 
 /** Stoff-Auswahl: ganze Lernpfade als Abkürzung für alle ihre Stationen. */
@@ -179,6 +190,8 @@ export async function speicherePruefung(d: LernDb, p: PruefungsEntwurf, jetzt: D
   const pruefung: Pruefung = {
     id: p.id ?? crypto.randomUUID(), titel: p.titel.trim(), art: p.art, datum: p.datum, uhrzeit: leer(p.uhrzeit), ort: leer(p.ort),
     notiz: leer(p.notiz), ergebnis: leer(p.ergebnis), stationIds: [...new Set(p.stationIds)].sort(), geaendertAm: jetzt.toISOString(),
+    schwerpunkte: p.schwerpunkte?.length ? [...new Set(p.schwerpunkte)].sort((a, b) => a - b) : undefined,
+    klausur: p.art === 'staatlich_schriftlich' ? p.klausur : undefined,
   };
   for (const k of Object.keys(pruefung) as (keyof Pruefung)[]) if (pruefung[k] === undefined) delete pruefung[k];
   await d.pruefungen.put(pruefung);

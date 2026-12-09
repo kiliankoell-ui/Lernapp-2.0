@@ -3,13 +3,15 @@ import { useState } from 'react';
 import { db } from '../../db/db';
 import type { Pruefung, PruefungsArt } from '../../db/typen';
 import {
-  aktive, alleStationen, effektiveNeueProTag, erzeugeIcs, icsDateiname, lernplan, loeschePruefung, naechstePruefung, PRUEFUNGS_ARTEN,
+  aktive, alleStationen, effektiveNeueProTag, erzeugeIcs, icsDateiname, lernplan, loeschePruefung, mitSpStoff, naechstePruefung, PRUEFUNGS_ARTEN,
   speicherePruefung, stoffBereit, tageBis, uebernehmePlan, type PruefungsEntwurf,
 } from '../../domain/pruefungen';
 import { link, navigiere } from '../../router';
 import { useFsrsZustaende } from '../daten';
 import { herunterladen } from '../dienste/herunterladen';
 import { useEinstellungen } from '../hooks';
+import { vorgeschlageneSchwerpunkte } from '../../domain/schwerpunkte';
+import { SpWahl, spText } from '../komponenten/SpWahl';
 
 export function countdownText(tage: number): string {
   if (tage === 0) return 'heute';
@@ -53,11 +55,13 @@ export function LernplanEmpfehlung({ pruefung }: { pruefung: Pruefung }) {
 
 // Prüfungskalender (M11): Liste nach Datum, Countdown, Stoff bereit, Lernplan, .ics.
 export function PruefungenSeite() {
-  const pruefungen = useLiveQuery(() => db.pruefungen.toArray(), []);
+  const roh = useLiveQuery(() => db.pruefungen.toArray(), []);
+  const lernpfade = useLiveQuery(() => db.lernpfade.toArray(), []);
   const karten = useLiveQuery(() => db.karten.toArray(), []);
   const zustaende = useFsrsZustaende();
   const probe = useLiveQuery(() => db.probeklausuren.orderBy('abgegebenAm').toArray(), []);
-  if (!pruefungen || !karten || !zustaende || !probe) return <section><h1>Prüfungen</h1></section>;
+  if (!roh || !lernpfade || !karten || !zustaende || !probe) return <section><h1>Prüfungen</h1></section>;
+  const pruefungen = roh.map((p) => mitSpStoff(p, lernpfade)); // Stoff inkl. aller Stationen der gewählten SP
   const klausuren = new Map<string, typeof probe>();
   for (const k of probe) if (k.pruefungId) klausuren.set(k.pruefungId, [...(klausuren.get(k.pruefungId) ?? []), k]);
   const jetzt = new Date();
@@ -73,7 +77,7 @@ export function PruefungenSeite() {
       <li key={p.id} className="stapel" data-testid="pruefung" style={{ gap: '0.4rem' }}>
         <div className="karten-zeile">
           <div style={{ flex: 1 }}>
-            <strong>{p.titel}</strong> <span className="leise">· {PRUEFUNGS_ARTEN[p.art]}</span>
+            <strong>{p.titel}</strong> <span className="leise">· {PRUEFUNGS_ARTEN[p.art]}{p.schwerpunkte?.length ? ` · ${spText(p.schwerpunkte)}` : ''}</span>
             <div className="leise">{datumLang(p.datum, p.uhrzeit)}{p.ort ? ` · ${p.ort}` : ''} · <span data-testid="countdown">{countdownText(tage)}</span></div>
             {bereit !== null && <div className="leise" data-testid="stoff-bereit">Stoff bereit: {Math.round(bereit * 100)} %</div>}
             {(klausuren.get(p.id) ?? []).length > 0 && (
@@ -118,6 +122,8 @@ export function PruefungFormularSeite({ id }: { id: string }) {
   const lernpfade = useLiveQuery(() => db.lernpfade.toArray(), [], []);
   const [f, setF] = useState<PruefungsEntwurf | null>(null);
   const [fehler, setFehler] = useState<string[]>([]);
+  /** Neue schriftliche staatliche Prüfung: Termine der übrigen Klausuren (Phase 3, M18) */
+  const [weitere, setWeitere] = useState<Record<number, string>>({});
 
   if (!f) {
     if (neu) setF(leerEntwurf());
@@ -126,13 +132,32 @@ export function PruefungFormularSeite({ id }: { id: string }) {
     return <section><h1>{neu ? 'Neue Prüfung' : 'Prüfung bearbeiten'}</h1></section>;
   }
   const setze = (t: Partial<PruefungsEntwurf>) => setF({ ...f, ...t });
+  // Staatliche Prüfung: Stoff = alle SP des Prüfungsteils (bzw. der Klausur), änderbar
+  const setzeArt = (art: PruefungsArt) => {
+    const klausur = art === 'staatlich_schriftlich' ? f.klausur ?? 1 : undefined;
+    const sp = art.startsWith('staatlich_') ? vorgeschlageneSchwerpunkte(art, klausur) : f.schwerpunkte;
+    setze({ art, klausur, schwerpunkte: sp });
+  };
+  const setzeKlausur = (k: 1 | 2 | 3) => setze({ klausur: k, schwerpunkte: vorgeschlageneSchwerpunkte('staatlich_schriftlich', k) });
+  const mehrereKlausuren = neu && f.art === 'staatlich_schriftlich';
+  const andereKlausuren = ([1, 2, 3] as const).filter((k) => k !== (f.klausur ?? 1));
   const gewaehlt = new Set(f.stationIds);
   const schalte = (ids: string[], an: boolean) => setze({ stationIds: an ? [...new Set([...f.stationIds, ...ids])] : f.stationIds.filter((s) => !ids.includes(s)) });
   const zurueck = () => (history.length > 1 ? history.back() : navigiere(link('pruefungen')));
 
   async function speichern() {
-    const r = await speicherePruefung(db, { ...f!, id: neu ? undefined : id }, new Date());
+    const jetzt = new Date();
+    const basisTitel = f!.titel.trim() || (f!.art === 'staatlich_schriftlich' ? 'Schriftliche Prüfung' : '');
+    const titel = (k?: number) => (mehrereKlausuren && k ? `${basisTitel.replace(/\s*–\s*Klausur [1-3]$/, '')} – Klausur ${k}` : f!.titel);
+    const r = await speicherePruefung(db, { ...f!, titel: titel(f!.klausur ?? 1), id: neu ? undefined : id }, jetzt);
     if (!r.ok) { setFehler(r.fehler); return; }
+    if (mehrereKlausuren) {
+      for (const k of andereKlausuren) {
+        if (!weitere[k]) continue;
+        await speicherePruefung(db, { ...f!, titel: titel(k), datum: weitere[k]!, klausur: k, uhrzeit: '',
+          schwerpunkte: vorgeschlageneSchwerpunkte('staatlich_schriftlich', k), stationIds: [] }, jetzt);
+      }
+    }
     navigiere(link('pruefungen'));
   }
 
@@ -143,10 +168,17 @@ export function PruefungFormularSeite({ id }: { id: string }) {
         <input type="text" value={f.titel} onChange={(e) => setze({ titel: e.target.value })} placeholder="z. B. Klausur Verdauungstrakt" />
       </label>
       <label className="beschriftung">Art
-        <select value={f.art} onChange={(e) => setze({ art: e.target.value as PruefungsArt })}>
+        <select value={f.art} onChange={(e) => setzeArt(e.target.value as PruefungsArt)}>
           {Object.entries(PRUEFUNGS_ARTEN).map(([w, t]) => <option key={w} value={w}>{t}</option>)}
         </select>
       </label>
+      {f.art === 'staatlich_schriftlich' && (
+        <label className="beschriftung">Klausur
+          <select value={f.klausur ?? 1} onChange={(e) => setzeKlausur(Number(e.target.value) as 1 | 2 | 3)}>
+            {([1, 2, 3] as const).map((k) => <option key={k} value={k}>Klausur {k} ({spText(vorgeschlageneSchwerpunkte('staatlich_schriftlich', k))})</option>)}
+          </select>
+        </label>
+      )}
       <div className="knopf-reihe">
         <label className="beschriftung" style={{ flex: '1 1 10rem' }}>Datum
           <input type="date" value={f.datum} onChange={(e) => setze({ datum: e.target.value })} />
@@ -155,14 +187,28 @@ export function PruefungFormularSeite({ id }: { id: string }) {
           <input type="time" value={f.uhrzeit ?? ''} onChange={(e) => setze({ uhrzeit: e.target.value })} />
         </label>
       </div>
+      {mehrereKlausuren && (
+        <fieldset className="feld" data-testid="weitere-klausuren">
+          <legend>Die anderen Klausuren gleich mit anlegen (optional)</legend>
+          <div className="knopf-reihe">
+            {andereKlausuren.map((k) => (
+              <label key={k} className="beschriftung" style={{ flex: '1 1 10rem' }}>Datum Klausur {k}
+                <input type="date" value={weitere[k] ?? ''} onChange={(e) => setWeitere({ ...weitere, [k]: e.target.value })} />
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      )}
       <label className="beschriftung">Ort (optional)
         <input type="text" value={f.ort ?? ''} onChange={(e) => setze({ ort: e.target.value })} />
       </label>
       <label className="beschriftung">Notiz (optional)
         <textarea value={f.notiz ?? ''} onChange={(e) => setze({ notiz: e.target.value })} />
       </label>
+      <SpWahl wert={f.schwerpunkte ?? []} onAendern={(sp) => setze({ schwerpunkte: sp })}
+              legende="Stoff nach Kompetenzschwerpunkten (alle Stationen dieser SP, auch später hinzukommende)" testid="pruefung-sp" />
       <fieldset className="feld" data-testid="stoff">
-        <legend>Stoff (Lernpfade oder einzelne Stationen)</legend>
+        <legend>Zusätzlicher Stoff (Lernpfade oder einzelne Stationen)</legend>
         {lernpfade.length === 0 && <p className="leise">Noch keine Lernpfade vorhanden.</p>}
         {lernpfade.map((lp) => {
           const alle = alleStationen(lp);

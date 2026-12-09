@@ -74,7 +74,11 @@ function AusschnittWahl({ dokumentId, seite, onBild }: { dokumentId: string; sei
   const bewegt = (e: RPointerEvent<HTMLDivElement>) => {
     if (filter.current.bewegt(e) && start) { const p = relativ(e, e.currentTarget); setRahmen(rechteckAus(start.x, start.y, p.x, p.y)); }
   };
-  const oben = (e: RPointerEvent<HTMLDivElement>) => { if (filter.current.oben(e)) setStart(null); };
+  const oben = (e: RPointerEvent<HTMLDivElement>) => {
+    if (!filter.current.oben(e)) return;
+    if (start && e.type === 'pointerup') { const p = relativ(e, e.currentTarget); setRahmen(rechteckAus(start.x, start.y, p.x, p.y)); }
+    setStart(null);
+  };
 
   async function uebernehmen() {
     const c = leinwand.current;
@@ -136,9 +140,13 @@ function RechteckEditor({ url, bildId, liste, onListe, gewaehlt, onWahl }: {
     if (!filter.current.oben(e)) return;
     const z = zug.current;
     zug.current = null;
-    if (z?.art === 'neu' && entwurf) {
-      if (grossGenug(entwurf)) {
-        const neu: Verdeckung = { ...entwurf, id: naechsteVerdeckungsId(liste), text: '' };
+    // Endmaß aus dem pointerup selbst: der letzte pointermove ist evtl. noch nicht gerendert (WebKit)
+    const p = flaeche.current && e.type === 'pointerup' ? relativ(e, flaeche.current) : null;
+    const fertig = z?.art === 'neu' ? (p ? rechteckAus(z.x, z.y, p.x, p.y) : entwurf) : null;
+    if (z?.art === 'schieben' && p) onListe(liste.map((v) => (v.id === z.id ? verschiebe(z.start, p.x - z.x, p.y - z.y) : v)));
+    if (z?.art === 'neu' && fertig) {
+      if (grossGenug(fertig)) {
+        const neu: Verdeckung = { ...fertig, id: naechsteVerdeckungsId(liste), text: '' };
         onListe([...liste, neu]);
         onWahl(neu.id);
       } else onWahl(undefined);

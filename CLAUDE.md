@@ -331,6 +331,24 @@ e2e/           Playwright-Tests
   - Timer: `useJetzt()` (`src/ui/zeit.ts`) tickt jede Sekunde und sofort bei `visibilitychange`/`pageshow`/`focus`;
     Rechnung in `src/domain/timer.ts` ab Start-/Endzeit. Wake Lock per `useBildschirmAn()` in der Probeklausur (später
     Simulationen), neu angefordert beim Zurückkehren; ohne API passiert nichts.
+- **Kompetenzschwerpunkte M18** (Phase 3, entschieden):
+  - `src/domain/schwerpunkte.ts`: 8 SP (Kurztitel, Stunden, Prüfungsteil, Klausur aus der Bauauftrag-Tabelle; Langtitel =
+    Kurztitel bis zum Gegenlesen). §§ 28/29 und 34/35 APrV konnten nicht gegengelesen werden (Seite gesperrt) → im Bericht offen.
+  - Wirksame SP einer Station = `Station.schwerpunkte` (auch `[]`) sonst SP-Zahlen des Lernpfads. Zuordnung setzt
+    `Lernpfad.geaendertAm`; Lernstand-Import: jüngeres `geaendertAm` übernimmt Titel, SP und Stations-SP, Stationen werden
+    weiter vereinigt. Paket-Re-Import ohne SP-Zahlen behält die in der App gesetzten (Lernpfad und Stationen).
+  - „Ausbildung“ unter „Mehr“ (`#/ausbildung`, Detail `#/ausbildung/<nr>`): Gruppen schriftlich / mündlich / „Praxis und
+    Unterricht (ohne eigenen Prüfungsteil)“ (SP 7). Karten = nicht verworfene Karten der Stationen mit dem SP, sicher wie im
+    Lernpfad. „PDF zuordnen“ → `#/bibliothek?sp=<nr>`. Im Detail Lernpfade und einzelne Stationen an-/abwählen (Station
+    weicht ab → eigene Zuordnung; gleich dem Lernpfad → Angabe entfällt).
+  - PDF-Import (Bibliothek): nach dem Import optional „Zu welchem SP gehört …?“ → `Dokument.schwerpunkte`, der Lernpfad
+    `regel/<dokumentId>` übernimmt sie (auch nachträglich). Regel-Import: SP-Wahl unter „Ziel“, Vorgabe = SP des Lernpfads
+    bzw. des PDFs; nur bei neuem Lernpfad oder Änderung gespeichert. KI-Vorschläge legen den Lernpfad mit den PDF-SP an.
+  - Prüfungen: `Pruefung.schwerpunkte` + `klausur`. Stoff = `stationIds` ∪ alle Stationen der SP (dynamisch, `mitSpStoff`,
+    auch für Vorrang neuer Karten und Probeklausur). Art „staatlich …“ setzt die SP des Teils (schriftlich je Klausur 1: SP 1,
+    2: SP 2, 3: SP 5+8; mündlich SP 3, 4, 6; praktisch keine), änderbar. Neue schriftliche: Termine der anderen beiden
+    Klausuren gleich mit anlegen (Titel „… – Klausur n“). `Dokument.schwerpunkte` reist nur mit, wenn das PDF im ZIP ist.
+  - Bild-Verdecken: Endmaß eines Rechtecks aus dem `pointerup` (WebKit rendert den letzten Move sonst evtl. nicht mehr).
 - **Dexie v3** (Phase 3, entschieden): alle neuen Tabellen (`regelfeedback`, `simulationen`, `ablaufplaene`, `aufnahmen`) in einer
   Version, wie in Phase 2.
 
@@ -355,7 +373,7 @@ e2e/           Playwright-Tests
 | M15 | Feinschliff | Erste Schritte, Sitzungsabschluss, Schriftgröße, Leistungstest | erledigt |
 | M16 | Regel-Import 2.0 (B1–B13), `npm run regelcheck`, „Warum?“, „Ähnliche verwerfen“, Regel-Feedback | Struktur-Regressionstests grün; `regelcheck` am echten PDF: kein Titel mit Fußzeile, 0 falsche Widersprüche in der Stichprobe; Zahlen vorher/nachher | erledigt (echtes PDF: Kilian misst) |
 | M17 | Härtung (Home-Bildschirm-Hinweis, Sicherungs-Erinnerung, `accept`, Exportname mit Zeit, Import-Zusammenfassung, Stift, Wake Lock, Timer ab Startzeit) + Befunde aus `docs/GERAETETEST.md` | Befunde erledigt/begründet offen; Erinnerung, Zusammenfassung, Stift-Test, robuste Timer getestet | Härtung erledigt; Befunde aus GERAETETEST.md offen |
-| M18 | Kompetenzschwerpunkte (Felder, Ausbildung-Bildschirm, Prüfungskalender, SP beim PDF-/Regel-Import) | 8 SP sichtbar; Paket mit `schwerpunkte` importiert; Prüfungstermin übernimmt SP-Stoff | offen |
+| M18 | Kompetenzschwerpunkte (Felder, Ausbildung-Bildschirm, Prüfungskalender, SP beim PDF-/Regel-Import) | 8 SP sichtbar; Paket mit `schwerpunkte` importiert; Prüfungstermin übernimmt SP-Stoff | erledigt |
 | M19 | Mündliche Fallsimulation (Kartentyp `fall`, Simulation, Aufnahmen lokal, KI-Prüfer) | Fall mit 3 Leitfragen = 3 Abfragen; Simulation mit Timer; Auswertung; Aufnahme nicht im Export; KI gemockt | offen |
 | M20 | Praktische Prüfung (Ablaufplan-Editor, 90-Min-Übung + Vergleich, Druck, Fallvorstellung, Reflexion) | anlegen, üben, vergleichen, drucken; Fallvorstellung mit Timer; Reflexion als Simulation | offen |
 | M21 | Lerngruppe (Karten als Paket teilen, Autor, fehlende PDFs) | Paket A → B in Warteschlange mit Autor; kein Lernstand enthalten | offen |
@@ -376,6 +394,8 @@ Nach jedem Meilenstein: `npm run lint && npm run test && npm run test:e2e` grün
 9. Einhandbedienung iPhone 14 → E2E prüft Lage der Hauptknöpfe
 
 Phase 2 (§6): 2. Migration → `src/db/migration.test.ts` · 3. Regel-Vorschläge mit Seitenangaben →
+
+Phase 3: M16 → `regelimport.test.ts` (Struktur-Testdokument), E2E `regelimport.spec.ts` · M17 → `zeiger.test.ts`, `zeit.test.tsx`, `lernstand.test.ts`, `heute.test.ts`, E2E `haertung.spec.ts`, `bildverdecken.spec.ts` · M18 → `schwerpunkte.test.ts`, E2E `ausbildung.spec.ts`
 `regelimport.test.ts`, E2E `regelimport.spec.ts` · M8 → `karten.test.ts`, `rueckgaengig.test.ts`, E2E `editor.spec.ts` · M9 → `bilder.test.ts`, E2E `bildverdecken.spec.ts` · M10 → `suche.test.ts`, E2E `suche.spec.ts` · M11 → `pruefungen.test.ts`, E2E `pruefungen.spec.ts` · M12 → `probeklausur.test.ts`, E2E `probeklausur.spec.ts` · M13 → `statistik.test.ts`, E2E `statistik.spec.ts` · M14 → `ki.test.ts` (Kosten, Budgetgrenze, Monatswechsel, Schema, Schlüssel nicht im Export), E2E `ki.spec.ts` · M15 → `sitzung.test.ts`, `leistung.test.ts`, E2E `feinschliff.spec.ts`
 
 ## Konventionen

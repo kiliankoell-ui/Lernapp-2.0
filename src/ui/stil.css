@@ -336,3 +336,11 @@ button:focus-visible, summary:focus-visible, [tabindex]:focus-visible, .segment-
 .tabelle { border-collapse: collapse; width: 100%; font-size: 0.95rem; margin-top: 0.5rem; }
 .tabelle th, .tabelle td { padding: 0.3rem 0.5rem; border-bottom: 1px solid var(--rand); text-align: right; }
 .tabelle th:first-child { text-align: left; }
+
+/* Kompetenzschwerpunkte (Phase 3, M18) */
+.sp-wahl { border: 0; padding: 0; margin: 0; }
+.sp-raster { display: grid; gap: 0 1rem; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.sp-gruppe { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.sp-kachel { display: flex; flex-direction: column; gap: 0.35rem; }
+.sp-kachel h3 { margin: 0; font-size: 1.05rem; }
+.sp-kachel .sp-nr { font-weight: 700; }

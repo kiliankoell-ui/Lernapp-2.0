@@ -94,7 +94,7 @@ export function berechneHeute(e: HeuteEingabe): HeuteZahlen {
   const w = baueWarteschlange({
     karten: e.karten, lernpfade: e.lernpfade, zustaende: e.zustaende, jetzt: e.jetzt,
     neueHeute: neueAbfragenHeute(e.ereignisse, e.jetzt).size, neueProTag: effektiveNeueProTag(e.einstellungen, e.jetzt),
-    vorrang: vorrangStationen(e.pruefungen ?? [], e.jetzt),
+    vorrang: vorrangStationen(e.pruefungen ?? [], e.jetzt, e.lernpfade),
   });
   const lerntage = new Set(wirksam.map((x) => lerntagSchluessel(new Date(x.zeitpunkt))));
   let exportHinweis: HeuteZahlen['exportHinweis'] = null;

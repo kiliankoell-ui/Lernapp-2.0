@@ -21,6 +21,7 @@ import { StatistikSeite } from './seiten/StatistikSeite';
 import { SucheSeite } from './seiten/SucheSeite';
 import { GlossarSeite } from './seiten/GlossarSeite';
 import { TutorSeite } from './seiten/TutorSeite';
+import { AusbildungSeite, SchwerpunktSeite } from './seiten/AusbildungSeite';
 import { link } from '../router';
 import { UpdateHinweis } from './komponenten/UpdateHinweis';
 
@@ -51,6 +52,7 @@ export function App() {
     case 'suche': inhalt = <SucheSeite key={route.query.get('q') ?? ''} start={route.query.get('q') ?? ''} />; break;
     case 'glossar': inhalt = <GlossarSeite key={route.query.get('suche') ?? ''} start={route.query.get('suche') ?? ''} />; break;
     case 'tutor': inhalt = <TutorSeite />; break;
+    case 'ausbildung': inhalt = param ? <SchwerpunktSeite nr={Number(param)} /> : <AusbildungSeite />; break;
     default: inhalt = <HeuteSeite />;
   }
   return (

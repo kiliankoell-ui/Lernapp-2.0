@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db, leseMeta } from '../../db/db';
 import { berechneHeute, JOKER_PRO_WOCHE } from '../../domain/heute';
-import { naechstePruefung, ohneErgebnis, stoffBereit, tageBis } from '../../domain/pruefungen';
+import { mitSpStoff, naechstePruefung, ohneErgebnis, stoffBereit, tageBis } from '../../domain/pruefungen';
 import { link } from '../../router';
 import { countdownText, datumLang, LernplanEmpfehlung } from './PruefungenSeite';
 import { useFsrsZustaende } from '../daten';
@@ -54,7 +54,8 @@ export function HeuteSeite() {
 
   const jetzt = new Date();
   const z = berechneHeute({ karten, lernpfade, zustaende, ereignisse, einstellungen, letzterExport, jetzt, pruefungen });
-  const naechste = naechstePruefung(pruefungen, jetzt);
+  const naechsteRoh = naechstePruefung(pruefungen, jetzt);
+  const naechste = naechsteRoh && mitSpStoff(naechsteRoh, lernpfade); // Stoff inkl. Stationen der SP
   const bereit = naechste ? stoffBereit(naechste, karten, zustaende, jetzt) : null;
   const offen = ohneErgebnis(pruefungen, jetzt);
   const nichtsZuTun = z.faelligHeute === 0 && z.neuHeute === 0;

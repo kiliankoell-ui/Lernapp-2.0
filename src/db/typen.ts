@@ -17,19 +17,26 @@ export interface Dokument {
   daten: ArrayBuffer;
   importiertAm: string;
   herkunft: 'schule' | 'haus' | 'eigen';
+  /** Phase 3: Kompetenzschwerpunkte (1–8), beim PDF-Import gewählt; der Lernpfad des Dokuments übernimmt sie */
+  schwerpunkte?: number[];
 }
 
 export interface Station {
   id: string;
   titel: string;
   reihenfolge: number;
+  /** Phase 3: Kompetenzschwerpunkte (1–8); überschreiben die des Lernpfads */
+  schwerpunkte?: number[];
 }
 
 export interface Lernpfad {
   id: string;
   titel: string;
-  schwerpunkte: string[];
+  /** Zahlen 1–8 = Kompetenzschwerpunkte (Phase 3); Texte = freie Angaben aus Phase 1/2 */
+  schwerpunkte: (number | string)[];
   stationen: Station[];
+  /** Phase 3: letzte Änderung (SP-Zuordnung), damit beim Abgleich die jüngere gewinnt */
+  geaendertAm?: string;
 }
 
 export interface Karte {
@@ -167,6 +174,10 @@ export interface Pruefung {
   notiz?: string;
   /** Schlüssel `${lernpfadId}/${stationId}` (Stations-IDs sind nur je Lernpfad eindeutig). */
   stationIds: string[];
+  /** Phase 3: Stoff zusätzlich alle Stationen dieser Kompetenzschwerpunkte (auch später hinzukommende) */
+  schwerpunkte?: number[];
+  /** Phase 3: Klausur 1–3 der schriftlichen staatlichen Prüfung */
+  klausur?: 1 | 2 | 3;
   ergebnis?: string;
   geaendertAm: string;
   /** Gelöscht-Markierung, damit das Löschen den Abgleich übersteht. */

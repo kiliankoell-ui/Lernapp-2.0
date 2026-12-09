@@ -3,7 +3,10 @@ import { useRef, useState, type DragEvent } from 'react';
 import { db } from '../../db/db';
 import { importierePdfMitText } from '../dienste/pdfImport';
 import { importiereKartenpaket, type ImportErgebnis } from '../../domain/kartenpaket';
-import { link } from '../../router';
+import { link, useRoute } from '../../router';
+import { schwerpunkt } from '../../domain/schwerpunkte';
+import { setzeDokumentSchwerpunkte } from '../../domain/schwerpunktzuordnung';
+import { SpWahl, spText } from '../komponenten/SpWahl';
 import { useBreit } from '../hooks';
 import { PdfZuordnen } from '../komponenten/PdfZuordnen';
 import { ACCEPT_KARTENPAKET, ACCEPT_PDF } from '../dateitypen';
@@ -28,9 +31,14 @@ export function BibliothekSeite() {
   const paketEingabe = useRef<HTMLInputElement>(null);
   const pdfEingabe = useRef<HTMLInputElement>(null);
   const breit = useBreit();
+  // Kompetenzschwerpunkte für frisch importierte PDFs (Phase 3, M18); „PDF zuordnen“ aus „Ausbildung“ wählt den SP vor
+  const spVorwahl = Number(useRoute().query.get('sp'));
+  const vorwahl = schwerpunkt(spVorwahl) ? [spVorwahl] : [];
+  const [spOffen, setSpOffen] = useState<{ ids: string[]; namen: string[]; sp: number[] } | null>(null);
 
   async function verarbeite(dateien: File[]) {
     const neu: Meldung[] = [];
+    const pdfs: { id: string; name: string }[] = [];
     for (const f of dateien) {
       if (/\.json$/i.test(f.name) || f.type === 'application/json') {
         neu.push(paketMeldung(await importiereKartenpaket(await f.text(), db), f.name));
@@ -39,6 +47,7 @@ export function BibliothekSeite() {
           const r = await importierePdfMitText(f, f.name);
           neu.push({ art: 'ok', titel: `„${f.name}“ ${r.status === 'vorhanden' ? 'ist schon vorhanden' : r.status === 'ersetzt' ? 'ersetzt' : 'importiert'}.`,
             zeilen: [`${r.dokument.seiten} Seiten`] });
+          pdfs.push({ id: r.dokument.id, name: r.dokument.titel });
         } catch (e) {
           neu.push({ art: 'fehler', titel: `„${f.name}“ wurde nicht importiert.`, zeilen: [(e as Error).message] });
         }
@@ -47,6 +56,16 @@ export function BibliothekSeite() {
       }
     }
     setMeldungen((alt) => [...neu.reverse(), ...alt].slice(0, 6));
+    if (pdfs.length) {
+      const bisher = pdfs.length === 1 ? (await db.dokumente.get(pdfs[0]!.id))?.schwerpunkte : undefined;
+      setSpOffen({ ids: pdfs.map((p) => p.id), namen: pdfs.map((p) => p.name), sp: vorwahl.length ? vorwahl : bisher ?? [] });
+    }
+  }
+
+  async function spSpeichern() {
+    if (!spOffen) return;
+    for (const id of spOffen.ids) await setzeDokumentSchwerpunkte(db, id, spOffen.sp, new Date());
+    setSpOffen(null);
   }
 
   function beiDrop(e: DragEvent) {
@@ -72,6 +91,21 @@ export function BibliothekSeite() {
         <div className={'ablage' + (ziehen ? ' aktiv' : '')} data-testid="ablage"
              onDragOver={(e) => { e.preventDefault(); setZiehen(true); }} onDragLeave={() => setZiehen(false)} onDrop={beiDrop}>
           PDFs oder Kartenpakete hierher ziehen
+        </div>
+      )}
+
+      {vorwahl.length > 0 && !spOffen && (
+        <p className="hinweis" data-testid="sp-vorwahl">Importiere ein PDF – es wird {spText(vorwahl)} „{schwerpunkt(vorwahl[0]!)!.kurztitel}“ zugeordnet.</p>
+      )}
+
+      {spOffen && (
+        <div className="flaeche stapel" data-testid="sp-zuordnen">
+          <strong>Zu welchem Kompetenzschwerpunkt gehört {spOffen.namen.length === 1 ? `„${spOffen.namen[0]}“` : `diese ${spOffen.namen.length} PDFs`}?</strong>
+          <SpWahl wert={spOffen.sp} onAendern={(sp) => setSpOffen({ ...spOffen, sp })} />
+          <div className="knopf-reihe">
+            <button className="knopf primaer" onClick={() => void spSpeichern()}>Zuordnung speichern</button>
+            <button className="knopf" onClick={() => setSpOffen(null)}>Überspringen</button>
+          </div>
         </div>
       )}
 
@@ -106,7 +140,7 @@ export function BibliothekSeite() {
           {dokumente.map((d) => (
             <li key={d.id}>
               <a href={link('dokument', d.id)}><strong>{d.titel}</strong></a>
-              <span className="leise"> · {d.seiten} Seiten · {d.dateiname}</span>
+              <span className="leise"> · {d.seiten} Seiten · {d.dateiname}{d.schwerpunkte?.length ? ` · ${spText(d.schwerpunkte)}` : ''}</span>
             </li>
           ))}
         </ul>

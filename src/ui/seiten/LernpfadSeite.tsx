@@ -3,6 +3,7 @@ import { db } from '../../db/db';
 import { GESCHAFFT_AB, lernpfadFortschritt } from '../../domain/fortschritt';
 import { link } from '../../router';
 import { useFsrsZustaende } from '../daten';
+import { schwerpunkt, spFreieTexte, spNummern } from '../../domain/schwerpunkte';
 
 export function LernpfadSeite() {
   const lernpfade = useLiveQuery(() => db.lernpfade.toArray(), []);
@@ -35,7 +36,11 @@ export function LernpfadSeite() {
       {lernpfade.map((lp) => (
         <div key={lp.id} className="stapel">
           <h2>{lp.titel}</h2>
-          {lp.schwerpunkte.length > 0 && <p className="leise">Schwerpunkte: {lp.schwerpunkte.join(', ')}</p>}
+          {lp.schwerpunkte.length > 0 && (
+            <p className="leise" data-testid="lernpfad-sp">
+              {[...spNummern(lp.schwerpunkte).map((n) => `SP ${n} ${schwerpunkt(n)!.kurztitel}`), ...spFreieTexte(lp.schwerpunkte)].join(' · ')}
+            </p>
+          )}
           <ol className="liste" aria-label={`Stationen von ${lp.titel}`}>
             {lernpfadFortschritt(lp, karten, zustaende, jetzt).map((s, i) => (
               <li key={s.stationId} className="stapel" data-testid="station">

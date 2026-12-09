@@ -6,6 +6,7 @@ import { ausDatenUrl } from './bilder';
 
 // Schema für *.kartenpaket.json (Bauauftrag §5).
 
+const spNummer = z.number().int().min(1).max(8);
 const text = z.string().trim().min(1);
 const seitenListe = z.array(z.number().int().positive()).min(1);
 
@@ -60,8 +61,9 @@ export const kartenpaketSchema = z.object({
   lernpfad: z.object({
     id: text,
     titel: text,
-    schwerpunkte: z.array(z.string()).default([]),
-    stationen: z.array(z.object({ id: text, titel: text, reihenfolge: z.number() })).min(1),
+    // Phase 3: Zahlen 1–8 = Kompetenzschwerpunkte, Texte = freie Angaben (rückwärtskompatibel)
+    schwerpunkte: z.array(z.union([spNummer, z.string()])).default([]),
+    stationen: z.array(z.object({ id: text, titel: text, reihenfolge: z.number(), schwerpunkte: z.array(spNummer).optional() })).min(1),
   }),
   konflikte: z.array(z.object({
     id: text,
@@ -210,9 +212,16 @@ export async function uebernehmeKartenpaket(p: Kartenpaket, d: LernDb, jetzt: Da
   const bericht: ImportBericht = { paketTitel: p.paket.titel, neu: 0, aktualisiert: 0, uebersprungen: 0 };
 
   await d.transaction('rw', [d.karten, d.lernpfade, d.konflikte, d.pakete, d.bilder], async () => {
+    // Re-Import: Hat das Paket keine SP-Angaben, bleiben die in der App zugeordneten erhalten (Phase 3, M18)
+    const alt = await d.lernpfade.get(p.lernpfad.id);
     const lernpfad: Lernpfad = {
-      id: p.lernpfad.id, titel: p.lernpfad.titel, schwerpunkte: p.lernpfad.schwerpunkte,
-      stationen: [...p.lernpfad.stationen].sort((a, b) => a.reihenfolge - b.reihenfolge),
+      id: p.lernpfad.id, titel: p.lernpfad.titel,
+      schwerpunkte: p.lernpfad.schwerpunkte.length ? p.lernpfad.schwerpunkte : alt?.schwerpunkte ?? [],
+      stationen: [...p.lernpfad.stationen].sort((a, b) => a.reihenfolge - b.reihenfolge).map((st) => {
+        const sp = st.schwerpunkte ?? alt?.stationen.find((x) => x.id === st.id)?.schwerpunkte;
+        return sp ? { ...st, schwerpunkte: sp } : { id: st.id, titel: st.titel, reihenfolge: st.reihenfolge };
+      }),
+      geaendertAm: zeit,
     };
     await d.lernpfade.put(lernpfad);
 

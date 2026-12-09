@@ -34,6 +34,7 @@ export interface Lernstand {
 }
 
 const text = z.string().min(1);
+const spNummer = z.number().int().min(1).max(8);
 const iso = z.iso.datetime({ offset: true });
 
 const karteSchema = z.object({
@@ -59,8 +60,9 @@ const lernstandSchema = z.object({
   exportiertAm: iso,
   geraet: z.string(),
   lernpfade: z.array(z.object({
-    id: text, titel: z.string(), schwerpunkte: z.array(z.string()),
-    stationen: z.array(z.object({ id: text, titel: z.string(), reihenfolge: z.number() })),
+    id: text, titel: z.string(), schwerpunkte: z.array(z.union([spNummer, z.string()])),
+    stationen: z.array(z.object({ id: text, titel: z.string(), reihenfolge: z.number(), schwerpunkte: z.array(spNummer).optional() })),
+    geaendertAm: iso.optional(),
   })),
   karten: z.array(karteSchema),
   lernereignisse: z.array(z.object({
@@ -78,6 +80,7 @@ const lernstandSchema = z.object({
   dokumente: z.array(z.object({
     id: text, titel: z.string(), dateiname: text, seiten: z.number(), sha256: z.string().regex(/^[0-9a-f]{64}$/),
     importiertAm: iso, herkunft: z.enum(['schule', 'haus', 'eigen']), datei: z.string().optional(),
+    schwerpunkte: z.array(spNummer).optional(),
   })).default([]),
   einstellungen: z.object({}).passthrough(),
   bilder: z.array(z.object({
@@ -90,6 +93,7 @@ const lernstandSchema = z.object({
     id: text, titel: z.string(), art: z.enum(['schulklausur', 'zwischenpruefung', 'staatlich_schriftlich', 'staatlich_muendlich', 'staatlich_praktisch', 'sonstige']),
     datum: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), uhrzeit: z.string().optional(), ort: z.string().optional(), notiz: z.string().optional(),
     stationIds: z.array(z.string()), ergebnis: z.string().optional(), geaendertAm: iso, geloescht: z.boolean().optional(),
+    schwerpunkte: z.array(spNummer).optional(), klausur: z.union([z.literal(1), z.literal(2), z.literal(3)]).optional(),
   })).default([]),
   probeklausuren: z.array(z.object({
     id: text, pruefungId: z.string().optional(), titel: z.string(), begonnenAm: iso, abgegebenAm: iso, zeitlimitMin: z.number(),
@@ -285,8 +289,17 @@ export async function importiereLernstand(d: LernDb, bytes: Uint8Array): Promise
       const alt = await d.lernpfade.get(lp.id);
       if (!alt) { await d.lernpfade.add(lp); zaehle('Lernpfade', 'neu'); continue; }
       const fehlend = lp.stationen.filter((s) => !alt.stationen.some((a) => a.id === s.id));
-      if (fehlend.length) {
-        await d.lernpfade.put({ ...alt, stationen: [...alt.stationen, ...fehlend].sort((x, y) => x.reihenfolge - y.reihenfolge) });
+      // SP-Zuordnung (Phase 3): jüngeres geaendertAm gewinnt; Stationen werden wie bisher vereinigt
+      const juenger = !!lp.geaendertAm && (!alt.geaendertAm || lp.geaendertAm > alt.geaendertAm);
+      if (fehlend.length || juenger) {
+        const basis = juenger ? { ...alt, titel: lp.titel, schwerpunkte: lp.schwerpunkte, geaendertAm: lp.geaendertAm } : alt;
+        const stationen = alt.stationen.map((st) => {
+          const neu = juenger ? lp.stationen.find((x) => x.id === st.id) : undefined;
+          if (!neu) return st;
+          const { schwerpunkte: _sp, ...rest } = st;
+          return neu.schwerpunkte ? { ...rest, schwerpunkte: neu.schwerpunkte } : rest;
+        });
+        await d.lernpfade.put({ ...basis, stationen: [...stationen, ...fehlend].sort((x, y) => x.reihenfolge - y.reihenfolge) });
         zaehle('Lernpfade', 'aktualisiert');
       } else zaehle('Lernpfade', 'unveraendert');
     }

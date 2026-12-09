@@ -7,7 +7,7 @@ import {
   bewerteAntwort, klausurCloze, KLAUSUR_TYPEN, speichereProbeklausur, standardZeitlimit, STANDARD_ANZAHL, stationsErgebnisse, waehleFragen,
   werteAus, type Antwort, type Ergebnis,
 } from '../../domain/probeklausur';
-import { alleStationen } from '../../domain/pruefungen';
+import { alleStationen, mitSpStoff } from '../../domain/pruefungen';
 import { link, navigiere } from '../../router';
 import { useFsrsZustaende } from '../daten';
 import { TYP_NAME } from '../komponenten/KartenVorschau';
@@ -278,7 +278,7 @@ function ProbeklausurStart({ pruefungId }: { pruefungId: string | null }) {
 
   useEffect(() => {
     if (stationen === null && pruefung !== undefined && lernpfade) {
-      setStationen(pruefung ? pruefung.stationIds : lernpfade.flatMap(alleStationen));
+      setStationen(pruefung ? mitSpStoff(pruefung, lernpfade).stationIds : lernpfade.flatMap(alleStationen));
       setZeit(standardZeitlimit(pruefung?.art));
     }
   }, [pruefung, lernpfade, stationen]);

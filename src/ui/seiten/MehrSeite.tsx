@@ -1,6 +1,7 @@
 import { link } from '../../router';
 
 export const MEHR_SEITEN = [
+  { id: 'ausbildung', text: 'Ausbildung', info: 'Die 8 Kompetenzschwerpunkte: Stand je SP, Lernpfade zuordnen' },
   { id: 'karten', text: 'Karten', info: 'Alle Karten durchsuchen, filtern, bearbeiten' },
   { id: 'pruefungen', text: 'Prüfungen', info: 'Termine, Countdown, Lernplan, Kalender-Export' },
   { id: 'probeklausur', text: 'Probeklausur', info: 'Schriftliche Prüfung mit Zeitlimit üben, Note und Schwächen' },

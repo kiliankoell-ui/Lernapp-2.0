@@ -10,7 +10,8 @@ const GERAETE = [
 ];
 
 const SEITEN = ['heute', 'lernpfad', 'pruefen', 'bibliothek', 'mehr', 'einstellungen', 'karten', 'glossar', 'pruefungen',
-  'pruefung/neu', 'probeklausur', 'statistik', 'suche?q=magen', 'tutor', 'karte/neu', 'bildkarte/neu', 'lernen'];
+  'pruefung/neu', 'probeklausur', 'statistik', 'suche?q=magen', 'tutor', 'karte/neu', 'bildkarte/neu', 'lernen',
+  'ausbildung', 'ausbildung/1'];
 
 /** Sichtbare Bedienelemente, die kleiner als 44 × 44 px sind (Links im Fließtext ausgenommen). */
 async function zuKlein(page: Page): Promise<string[]> {

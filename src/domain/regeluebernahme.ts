@@ -2,6 +2,7 @@ import type { LernDb } from '../db/db';
 import type { Dokument, GlossarEintrag, Karte, Konflikt, Lernpfad, Station } from '../db/typen';
 import type { Abschnitt, GlossarVorschlag, KonfliktVorschlag, Vorschlag } from './regelimport';
 import { glossarSchluessel, stationsTitel } from './regelimport';
+import { mitSchwerpunkten } from './schwerpunkte';
 
 export type StationsZiel =
   | { art: 'abschnitt' }
@@ -13,6 +14,8 @@ export interface UebernahmeZiel {
   /** Titel, falls der Lernpfad neu angelegt wird */
   lernpfadTitel: string;
   station: StationsZiel;
+  /** Phase 3: Kompetenzschwerpunkte für den Lernpfad (undefined = unverändert lassen) */
+  schwerpunkte?: number[];
 }
 
 export interface UebernahmeBericht {
@@ -59,6 +62,10 @@ export async function uebernehmeVorschlaege(
   await d.transaction('rw', [d.karten, d.lernpfade, d.konflikte, d.glossar], async () => {
     const lernpfad: Lernpfad = (await d.lernpfade.get(ziel.lernpfadId))
       ?? { id: ziel.lernpfadId, titel: ziel.lernpfadTitel, schwerpunkte: [], stationen: [] };
+    if (ziel.schwerpunkte) {
+      lernpfad.schwerpunkte = mitSchwerpunkten(lernpfad.schwerpunkte, ziel.schwerpunkte);
+      lernpfad.geaendertAm = zeit;
+    }
     const stationsId = (v: Vorschlag): string => {
       if (ziel.station.art === 'vorhanden') return ziel.station.stationId;
       if (ziel.station.art === 'neu') return stationFuer(lernpfad, ziel.station.titel).id;

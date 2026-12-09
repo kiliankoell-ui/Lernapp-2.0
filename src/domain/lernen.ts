@@ -117,7 +117,7 @@ export async function ladeWarteschlangenEingabe(d: LernDb, neueProTag: number, j
     : [];
   const neueHeute = neueAbfragenHeute([...heute, ...fruehere], jetzt).size;
   return {
-    karten, lernpfade, neueProTag, neueHeute, jetzt, zuletzt, vorrang: vorrangStationen(pruefungen, jetzt),
+    karten, lernpfade, neueProTag, neueHeute, jetzt, zuletzt, vorrang: vorrangStationen(pruefungen, jetzt, lernpfade),
     zustaende: new Map(fsrs.map((z) => [z.abfrageId, normalisiereCard(z.card)])),
   };
 }

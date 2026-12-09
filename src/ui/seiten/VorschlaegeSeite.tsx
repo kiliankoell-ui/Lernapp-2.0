@@ -13,6 +13,8 @@ import { euro, kiBereit } from '../../domain/ki';
 import { kiKartenVorschlagen, type KiVorschlagBericht } from '../../domain/kifunktionen';
 import type { Dokument } from '../../db/typen';
 import { KiAusHinweis, useKi } from '../komponenten/Ki';
+import { spNummern } from '../../domain/schwerpunkte';
+import { SpWahl } from '../komponenten/SpWahl';
 
 /** „Karten vorschlagen (KI)“ für den gewählten Seitenbereich (Bauauftrag §3.8). */
 function KiVorschlagBlock({ dokument, von, bis }: { dokument: Dokument; von: number; bis: number }) {
@@ -104,6 +106,8 @@ export function VorschlaegeSeite({ dokumentId }: { dokumentId: string }) {
   const [stationTitel, setStationTitel] = useState('');
   const [meldung, setMeldung] = useState<string | null>(null);
   const [liest, setLiest] = useState<string | null>(null);
+  /** Kompetenzschwerpunkte für den Ziel-Lernpfad (null = Vorgabe aus Lernpfad bzw. PDF) */
+  const [spWahl, setSpWahl] = useState<number[] | null>(null);
 
   useEffect(() => { if (dokument) { setVon(1); setBis(dokument.seiten); } }, [dokument?.id, dokument?.seiten]);
   const eigenerPfad = `regel/${dokumentId}`;
@@ -134,6 +138,8 @@ export function VorschlaegeSeite({ dokumentId }: { dokumentId: string }) {
   const ausgewaehlt = offene.filter(gewaehlt);
   const ohneLage = !!seiten?.length && seiten.every((s) => !s.layout);
   const pfad = lernpfade.find((l) => l.id === pfadWahl);
+  const spVorgabe = pfad ? spNummern(pfad.schwerpunkte) : dokument.schwerpunkte ?? [];
+  const sp = spWahl ?? spVorgabe;
 
   async function textAuslesen() {
     setLiest('Text wird ausgelesen …');
@@ -150,7 +156,8 @@ export function VorschlaegeSeite({ dokumentId }: { dokumentId: string }) {
       station = { art: 'neu', titel: stationTitel };
     }
     const b = await uebernehmeVorschlaege(db, dokument, liste, ergebnis,
-      { lernpfadId: pfadWahl, lernpfadTitel: dokument.titel, station }, new Date());
+      { lernpfadId: pfadWahl, lernpfadTitel: dokument.titel, station,
+        schwerpunkte: !pfad || sp.join() !== spVorgabe.join() ? sp : undefined }, new Date());
     setMeldung(`${b.neu} ${b.neu === 1 ? 'Karte' : 'Karten'} in die Prüf-Warteschlange gelegt.`
       + (b.konflikte ? ` ${b.konflikte} Widerspruch markiert.` : '') + (b.glossar ? ` ${b.glossar} Begriffe im Glossar.` : ''));
   }
@@ -315,7 +322,7 @@ export function VorschlaegeSeite({ dokumentId }: { dokumentId: string }) {
             <>
               <h2>Ziel</h2>
               <label className="beschriftung">Lernpfad
-                <select value={pfadWahl} onChange={(e) => { setLernpfadId(e.target.value); setStationId(''); }}>
+                <select value={pfadWahl} onChange={(e) => { setLernpfadId(e.target.value); setStationId(''); setSpWahl(null); }}>
                   {!lernpfade.some((l) => l.id === eigenerPfad) && <option value={eigenerPfad}>Neuer Lernpfad: {dokument.titel}</option>}
                   {lernpfade.map((l) => <option key={l.id} value={l.id}>{l.titel}</option>)}
                 </select>
@@ -336,6 +343,7 @@ export function VorschlaegeSeite({ dokumentId }: { dokumentId: string }) {
                   <input type="text" aria-label="Name der neuen Station" value={stationTitel} onChange={(e) => setStationTitel(e.target.value)} placeholder="z. B. Speiseröhre" />
                 )}
               </fieldset>
+              <SpWahl wert={sp} onAendern={setSpWahl} legende="Kompetenzschwerpunkte des Lernpfads (optional)" />
               <div className="lern-aktionen knopf-reihe">
                 <button className="knopf" onClick={() => void uebernehmen(ausgewaehlt)} disabled={!ausgewaehlt.length}>Ausgewählte übernehmen ({ausgewaehlt.length})</button>
                 <button className="knopf primaer" onClick={() => void uebernehmen(offene)}>Alle übernehmen ({offene.length})</button>
