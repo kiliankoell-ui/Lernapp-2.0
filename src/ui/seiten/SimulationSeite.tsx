@@ -8,6 +8,7 @@ import {
 import { kiBereit } from '../../domain/ki';
 import { kiPrueferBewertung, kiRueckfrage } from '../../domain/kipruefer';
 import { schwerpunkt } from '../../domain/schwerpunkte';
+import { REFLEXION_MIN } from '../../domain/ablaufplan';
 import { restMs, uhrText } from '../../domain/timer';
 import { link, navigiere } from '../../router';
 import { useKi } from '../komponenten/Ki';
@@ -43,6 +44,7 @@ interface Lauf {
   endeMs: number;
   pruefungId?: string;
   kiPruefer: boolean;
+  art: FallArt;
 }
 
 const schluessel = (s: Schritt) => `${s.karte.id}#f${s.leitfrage + 1}`;
@@ -51,7 +53,7 @@ const schluessel = (s: Schritt) => `${s.karte.id}#f${s.leitfrage + 1}`;
 
 export const kannAufnehmen = () => typeof MediaRecorder !== 'undefined' && !!navigator.mediaDevices?.getUserMedia;
 
-function useAufnahme(simulationId: string | undefined) {
+export function useAufnahme(simulationId: string | undefined) {
   const rec = useRef<{ r: MediaRecorder; start: number; bezug: string } | null>(null);
   const [laeuft, setLaeuft] = useState(false);
   const [fehler, setFehler] = useState('');
@@ -90,53 +92,64 @@ function useAufnahme(simulationId: string | undefined) {
 
 // ---------- Seite ----------
 
-export function SimulationSeite({ id, pruefungId }: { id?: string; pruefungId?: string | null }) {
+type FallArt = 'muendlich' | 'reflexion';
+const ART_TEXT: Record<FallArt, { titel: string; kurz: string }> = {
+  muendlich: { titel: 'Mündliche Prüfung', kurz: 'Mündliche Simulation' },
+  reflexion: { titel: 'Reflexionsgespräch', kurz: 'Reflexionsgespräch' },
+};
+const simLink = (art: FallArt) => link('simulation') + (art === 'reflexion' ? '?art=reflexion' : '');
+
+export function SimulationSeite({ id, pruefungId, art }: { id?: string; pruefungId?: string | null; art?: string | null }) {
   if (id) return <SimulationAuswertung id={id} />;
-  return <SimulationStart pruefungId={pruefungId ?? undefined} />;
+  return <SimulationStart pruefungId={pruefungId ?? undefined} art={art === 'reflexion' ? 'reflexion' : 'muendlich'} />;
 }
 
-function SimulationStart({ pruefungId }: { pruefungId?: string }) {
+function SimulationStart({ pruefungId, art }: { pruefungId?: string; art: FallArt }) {
+  const reflexion = art === 'reflexion';
   const ki = useKi();
   const karten = useLiveQuery(() => db.karten.filter((k) => k.typ === 'fall').toArray(), [], undefined);
   const lernpfade = useLiveQuery(() => db.lernpfade.toArray(), [], []);
   const pruefung = useLiveQuery(() => (pruefungId ? db.pruefungen.get(pruefungId) : undefined), [pruefungId]);
-  const verlauf = useLiveQuery(() => db.simulationen.where('art').equals('muendlich').reverse().sortBy('beendetAm'), [], []);
+  const verlauf = useLiveQuery(() => db.simulationen.where('art').equals(art).reverse().sortBy('beendetAm'), [art], []);
   const [sp, setSp] = useState<number[] | null>(null);
   const [anzahl, setAnzahl] = useState(2);
-  const [dauer, setDauer] = useState(SIMULATION_MIN.standard);
+  const [dauer, setDauer] = useState(reflexion ? REFLEXION_MIN : SIMULATION_MIN.standard);
   const [kiPruefer, setKiPruefer] = useState(false);
   const [lauf, setLauf] = useState<Lauf | null>(null);
 
   // Vorgabe: SP der Prüfung (nur mündliche SP), sonst alle drei
   useEffect(() => {
     if (sp !== null || (pruefungId && pruefung === undefined)) return;
+    if (reflexion) { setSp([]); return; } // Reflexion: alle Reflexionsfragen, unabhängig vom SP
     const aus = (pruefung?.schwerpunkte ?? []).filter((n) => MUENDLICHE_SP.includes(n));
     setSp(aus.length ? aus : [...MUENDLICHE_SP]);
   }, [pruefung, pruefungId, sp]);
 
-  const verfuegbar = useMemo(() => (karten && sp ? waehleFaelle(karten, lernpfade, sp, 1000, () => 0).length : 0), [karten, lernpfade, sp]);
+  const verfuegbar = useMemo(() => (karten && sp ? waehleFaelle(karten, lernpfade, sp, 1000, () => 0, art).length : 0), [karten, lernpfade, sp, art]);
 
   if (lauf) return <SimulationLauf lauf={lauf} onAbbruch={() => setLauf(null)} />;
 
   function starten() {
-    const faelle = waehleFaelle(karten ?? [], lernpfade, sp ?? [], anzahl, Math.random);
+    const faelle = waehleFaelle(karten ?? [], lernpfade, sp ?? [], anzahl, Math.random, art);
     if (!faelle.length) return;
     const startMs = Date.now();
     setLauf({
       id: crypto.randomUUID(), faelle, sp: sp ?? [], dauerMin: dauer, startMs, endeMs: startMs + dauer * 60_000, pruefungId,
       schritte: faelle.flatMap((k) => (k.leitfragen ?? []).map((_, i) => ({ karte: k, leitfrage: i }))),
-      kiPruefer: kiPruefer && kiBereit(ki),
+      kiPruefer: kiPruefer && kiBereit(ki), art,
     });
   }
 
   return (
     <section className="stapel">
-      <h1>Mündliche Prüfung üben</h1>
-      <p className="leise">Fallsimulation wie in der staatlichen Prüfung: Fälle lesen, frei antworten, danach die genannten Punkte des
-        Erwartungshorizonts abhaken.{pruefung ? ` Für: ${pruefung.titel}.` : ''}</p>
+      <h1>{ART_TEXT[art].titel} üben</h1>
+      <p className="leise">{reflexion
+        ? `Reflexionsgespräch der praktischen Prüfung (${REFLEXION_MIN} Minuten): Fragen lesen, frei antworten, danach die genannten Punkte abhaken.`
+        : 'Fallsimulation wie in der staatlichen Prüfung: Fälle lesen, frei antworten, danach die genannten Punkte des Erwartungshorizonts abhaken.'}
+        {pruefung ? ` Für: ${pruefung.titel}.` : ''}</p>
       <p className="hinweis" role="note">{PATIENTENDATEN_HINWEIS}</p>
       <form className="stapel flaeche" onSubmit={(e) => { e.preventDefault(); starten(); }}>
-        <fieldset className="feld" data-testid="sim-sp">
+        {!reflexion && <fieldset className="feld" data-testid="sim-sp">
           <legend>Kompetenzschwerpunkte</legend>
           {MUENDLICHE_SP.map((n) => (
             <label key={n} className="schalter">
@@ -145,17 +158,19 @@ function SimulationStart({ pruefungId }: { pruefungId?: string }) {
               <span><strong>SP {n}</strong> {schwerpunkt(n)?.kurztitel}</span>
             </label>
           ))}
-        </fieldset>
+        </fieldset>}
         <label className="beschriftung">Anzahl Fälle
           <select value={anzahl} onChange={(e) => setAnzahl(Number(e.target.value))}>
             <option value={2}>2 Fälle</option><option value={3}>3 Fälle</option>
           </select>
         </label>
-        <label className="beschriftung">Gesamtzeit
-          <select value={dauer} onChange={(e) => setDauer(Number(e.target.value))}>
-            {[30, 35, 40, 45].map((m) => <option key={m} value={m}>{m} Minuten</option>)}
-          </select>
-        </label>
+        {reflexion ? <p style={{ margin: 0 }}>Gesamtzeit: {REFLEXION_MIN} Minuten</p> : (
+          <label className="beschriftung">Gesamtzeit
+            <select value={dauer} onChange={(e) => setDauer(Number(e.target.value))}>
+              {[30, 35, 40, 45].map((m) => <option key={m} value={m}>{m} Minuten</option>)}
+            </select>
+          </label>
+        )}
         {kiBereit(ki) && (
           <label className="schalter"><input type="checkbox" checked={kiPruefer} onChange={(e) => setKiPruefer(e.target.checked)} />
             KI-Prüfer: stellt nach jeder Antwort eine Rückfrage und schlägt die genannten Punkte vor</label>
@@ -164,7 +179,8 @@ function SimulationStart({ pruefungId }: { pruefungId?: string }) {
           {karten === undefined ? '…' : `${verfuegbar} passende Fälle verfügbar${verfuegbar < anzahl && verfuegbar > 0 ? ` – es werden ${verfuegbar} geübt` : ''}.`}
         </p>
         {karten !== undefined && verfuegbar === 0 && (
-          <p>Keine angenommenen Fall-Karten für diese Schwerpunkte. <a href={link('karte', 'neu') + '?typ=fall'}>Fall anlegen</a> oder
+          <p>{reflexion ? 'Keine angenommenen Reflexionsfragen (Fall-Karten der Art „Reflexionsgespräch“).' : 'Keine angenommenen Fall-Karten für diese Schwerpunkte.'}
+            {' '}<a href={link('karte', 'neu') + '?typ=fall' + (reflexion ? '&fallArt=reflexion' : '')}>Fall anlegen</a> oder
             ein Kartenpaket mit Fällen importieren (Bibliothek). Vorgeschlagene Fälle zuerst in „Prüfen“ annehmen.</p>
         )}
         <div className="lern-aktionen">
@@ -265,7 +281,7 @@ function SimulationLauf({ lauf, onAbbruch }: { lauf: Lauf; onAbbruch: () => void
   return (
     <section className="stapel">
       <div className="pdf-leiste" style={{ justifyContent: 'space-between' }}>
-        <h1 style={{ margin: 0 }}>Mündliche Prüfung</h1>
+        <h1 style={{ margin: 0 }}>{ART_TEXT[lauf.art].titel}</h1>
         <span className="zahl" role="timer" aria-label="Restzeit" data-testid="sim-restzeit">{uhrText(rest)}</span>
       </div>
       <p className="leise" style={{ margin: 0 }} data-testid="sim-position">
@@ -342,7 +358,7 @@ function Abhaken({ lauf, antworten, zeitUm }: { lauf: Lauf; antworten: Record<st
     const lernpfade = await db.lernpfade.toArray();
     const auswertung = werteSimulationAus(lauf.faelle, fragen, lernpfade);
     const sim: Simulation = {
-      id: lauf.id, art: 'muendlich', titel: 'Mündliche Simulation', begonnenAm: new Date(lauf.startMs).toISOString(), beendetAm: jetzt,
+      id: lauf.id, art: lauf.art, titel: ART_TEXT[lauf.art].kurz, begonnenAm: new Date(lauf.startMs).toISOString(), beendetAm: jetzt,
       dauerMin: lauf.dauerMin, schwerpunkte: lauf.sp, fragen, anteil: auswertung.anteil, geaendertAm: jetzt,
       ...(lauf.pruefungId ? { pruefungId: lauf.pruefungId } : {}),
     };
@@ -407,13 +423,14 @@ function SimulationAuswertung({ id }: { id: string }) {
   const aufnahmen = useLiveQuery(() => db.aufnahmen.where('simulationId').equals(id).sortBy('erstelltAm'), [id], []);
   if (sim === undefined) return <section><h1>Auswertung</h1></section>;
   if (sim === null) return <section><h1>Auswertung</h1><p className="leise">Simulation nicht gefunden.</p></section>;
+  if (sim.art === 'ablaufplan' || sim.art === 'fallvorstellung') return <PraxisAuswertung sim={sim} aufnahmen={aufnahmen} />;
   const a = werteSimulationAus(karten, sim.fragen, lernpfade);
   const zeitJeFrage = (karteId: string, nr: number) => sim.fragen.find((f) => f.karteId === karteId && f.leitfrage === nr)?.zeitMs ?? 0;
   const gesamtZeit = sim.fragen.reduce((s, f) => s + f.zeitMs, 0);
 
   return (
     <section className="stapel">
-      <h1>Auswertung: Mündliche Simulation</h1>
+      <h1>Auswertung: {sim.titel}</h1>
       <p className="leise">{new Date(sim.beendetAm).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' })} · {spText(sim.schwerpunkte)}
         {' '}· Antwortzeit {dauer(gesamtZeit)} von {sim.dauerMin}:00</p>
       <div className="flaeche mitte">
@@ -453,6 +470,18 @@ function SimulationAuswertung({ id }: { id: string }) {
           </div>
         );
       })}
+      <AufnahmenListe aufnahmen={aufnahmen} simulationId={id} />
+      <div className="knopf-reihe lern-aktionen">
+        <a className="knopf" href={simLink(sim.art === 'reflexion' ? 'reflexion' : 'muendlich')}>Neue Simulation</a>
+        <a className="knopf primaer" href={link('lernpfad')}>Schwächen üben</a>
+      </div>
+    </section>
+  );
+}
+
+function AufnahmenListe({ aufnahmen, simulationId: id }: { aufnahmen: Aufnahme[]; simulationId: string }) {
+  return (
+    <>
       {aufnahmen.length > 0 && (
         <div className="flaeche stapel" data-testid="sim-aufnahmen">
           <h2 style={{ margin: 0 }}>Aufnahmen (nur auf diesem Gerät)</h2>
@@ -460,16 +489,44 @@ function SimulationAuswertung({ id }: { id: string }) {
           {aufnahmen.map((x) => (
             <div key={x.id} className="knopf-reihe">
               <AufnahmeAbspielen a={x} />
-              <span className="leise">{x.bezug.replace(/^.*#f/, 'Leitfrage ')} · {dauer(x.dauerMs)}</span>
+              <span className="leise">{/#f\d+$/.test(x.bezug) ? x.bezug.replace(/^.*#f/, 'Leitfrage ') : 'Vortrag'} · {dauer(x.dauerMs)}</span>
               <button type="button" className="knopf" onClick={() => void db.aufnahmen.delete(x.id)}>Löschen</button>
             </div>
           ))}
           <button type="button" className="knopf gefahr" onClick={() => void db.aufnahmen.where('simulationId').equals(id).delete()}>Alle Aufnahmen löschen</button>
         </div>
       )}
+    </>
+  );
+}
+
+/** Auswertung der praktischen Übungen: Ablaufplan (Vergleich mit dem Muster) und Fallvorstellung (Zeit, Aufnahmen) */
+function PraxisAuswertung({ sim, aufnahmen }: { sim: Simulation; aufnahmen: Aufnahme[] }) {
+  const zeit = new Date(sim.beendetAm).getTime() - new Date(sim.begonnenAm).getTime();
+  return (
+    <section className="stapel">
+      <h1>Auswertung: {sim.titel}</h1>
+      <p className="leise">{new Date(sim.beendetAm).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' })}
+        {' '}· Dauer {dauer(zeit)} von {sim.dauerMin}:00</p>
+      {sim.art === 'ablaufplan' && (
+        <>
+          <div className="flaeche mitte">
+            <p className="zahl" data-testid="sim-anteil" style={{ margin: 0 }}>{prozent(sim.anteil)}</p>
+            <p className="leise" style={{ margin: 0 }}>der Zeilen aus dem Muster getroffen</p>
+          </div>
+          {(sim.vergleich ?? []).map((v) => (
+            <div key={v.abschnitt} className="flaeche stapel" data-testid="vergleich-abschnitt">
+              <h2 style={{ margin: 0 }}>{v.abschnitt} <span className="leise">({v.treffer} / {v.muster})</span></h2>
+              {v.fehlend.length > 0 && <div><strong>Fehlt</strong><ul data-testid="vergleich-fehlend">{v.fehlend.map((t, i) => <li key={i}>{t}</li>)}</ul></div>}
+              {v.ueberzaehlig.length > 0 && <div><strong>Nicht im Muster</strong><ul data-testid="vergleich-ueberzaehlig">{v.ueberzaehlig.map((t, i) => <li key={i}>{t}</li>)}</ul></div>}
+              {!v.fehlend.length && !v.ueberzaehlig.length && <p style={{ margin: 0 }}>Stimmt mit dem Muster überein.</p>}
+            </div>
+          ))}
+        </>
+      )}
+      <AufnahmenListe aufnahmen={aufnahmen} simulationId={sim.id} />
       <div className="knopf-reihe lern-aktionen">
-        <a className="knopf" href={link('simulation')}>Neue Simulation</a>
-        <a className="knopf primaer" href={link('lernpfad')}>Schwächen üben</a>
+        <a className="knopf primaer" href={link('praxis')}>Zur praktischen Prüfung</a>
       </div>
     </section>
   );

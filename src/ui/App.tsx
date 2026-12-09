@@ -23,6 +23,7 @@ import { GlossarSeite } from './seiten/GlossarSeite';
 import { TutorSeite } from './seiten/TutorSeite';
 import { AusbildungSeite, SchwerpunktSeite } from './seiten/AusbildungSeite';
 import { SimulationSeite } from './seiten/SimulationSeite';
+import { AblaufplanSeite, PraxisSeite } from './seiten/PraxisSeite';
 import { link } from '../router';
 import { UpdateHinweis } from './komponenten/UpdateHinweis';
 
@@ -53,7 +54,9 @@ export function App() {
     case 'suche': inhalt = <SucheSeite key={route.query.get('q') ?? ''} start={route.query.get('q') ?? ''} />; break;
     case 'glossar': inhalt = <GlossarSeite key={route.query.get('suche') ?? ''} start={route.query.get('suche') ?? ''} />; break;
     case 'tutor': inhalt = <TutorSeite />; break;
-    case 'simulation': inhalt = <SimulationSeite key={(param ?? '') + route.query.toString()} id={param} pruefungId={route.query.get('pruefung')} />; break;
+    case 'simulation': inhalt = <SimulationSeite key={(param ?? '') + route.query.toString()} id={param} pruefungId={route.query.get('pruefung')} art={route.query.get('art')} />; break;
+    case 'praxis': inhalt = <PraxisSeite key={route.query.toString()} pruefungId={route.query.get('pruefung')} teil={route.query.get('teil')} />; break;
+    case 'ablaufplan': inhalt = <AblaufplanSeite key={route.pfad.join('/') + route.query.toString()} id={param ?? 'neu'} art={route.query.get('art')} unter={route.pfad[2]} pruefungId={route.query.get('pruefung')} gespeichert={route.query.has('gespeichert')} />; break;
     case 'ausbildung': inhalt = param ? <SchwerpunktSeite nr={Number(param)} /> : <AusbildungSeite />; break;
     default: inhalt = <HeuteSeite />;
   }

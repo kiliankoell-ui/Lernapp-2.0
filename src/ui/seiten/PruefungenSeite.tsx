@@ -60,6 +60,7 @@ export function PruefungenSeite() {
   const karten = useLiveQuery(() => db.karten.toArray(), []);
   const zustaende = useFsrsZustaende();
   const probe = useLiveQuery(() => db.probeklausuren.orderBy('abgegebenAm').toArray(), []);
+  const ablaufUebungen = useLiveQuery(() => db.simulationen.where('art').equals('ablaufplan').count(), [], 0);
   if (!roh || !lernpfade || !karten || !zustaende || !probe) return <section><h1>Prüfungen</h1></section>;
   const pruefungen = roh.map((p) => mitSpStoff(p, lernpfade)); // Stoff inkl. aller Stationen der gewählten SP
   const klausuren = new Map<string, typeof probe>();
@@ -78,7 +79,8 @@ export function PruefungenSeite() {
         <div className="karten-zeile">
           <div style={{ flex: 1 }}>
             <strong>{p.titel}</strong> <span className="leise">· {PRUEFUNGS_ARTEN[p.art]}{p.schwerpunkte?.length ? ` · ${spText(p.schwerpunkte)}` : ''}</span>
-            <div className="leise">{datumLang(p.datum, p.uhrzeit)}{p.ort ? ` · ${p.ort}` : ''} · <span data-testid="countdown">{countdownText(tage)}</span></div>
+            <div className="leise">{datumLang(p.datum, p.uhrzeit)}{p.ort ? ` · ${p.ort}` : ''} · <span data-testid="countdown">{countdownText(tage)}</span>
+              {p.art === 'staatlich_praktisch' && <> · <span data-testid="ablaufplan-geuebt">Ablaufplan geübt: {ablaufUebungen}-mal</span></>}</div>
             {bereit !== null && <div className="leise" data-testid="stoff-bereit">Stoff bereit: {Math.round(bereit * 100)} %</div>}
             {(klausuren.get(p.id) ?? []).length > 0 && (
               <div className="leise" data-testid="klausur-verlauf">Probeklausuren: {(klausuren.get(p.id) ?? []).map((k) => <a key={k.id} href={link('probeklausur', k.id)} style={{ marginRight: '0.5rem' }}>Note {k.note}</a>)}</div>
@@ -91,6 +93,13 @@ export function PruefungenSeite() {
         <div className="knopf-reihe">
           <button type="button" className="knopf" onClick={() => icsLaden([p], p)}>In Kalender (.ics)</button>
           {tage >= 0 && p.stationIds.length > 0 && <a className="knopf" href={link('probeklausur') + `?pruefung=${p.id}`}>Probeklausur</a>}
+          {tage >= 0 && p.art === 'staatlich_praktisch' && (
+            <>
+              <a className="knopf" href={link('praxis') + `?pruefung=${p.id}`}>Ablaufplan</a>
+              <a className="knopf" href={link('praxis') + `?pruefung=${p.id}&teil=fallvorstellung`}>Fallvorstellung</a>
+              <a className="knopf" href={link('simulation') + `?art=reflexion&pruefung=${p.id}`}>Reflexion</a>
+            </>
+          )}
           {tage >= 0 && p.art === 'staatlich_muendlich' && <a className="knopf" href={link('simulation') + `?pruefung=${p.id}`}>Simulation</a>}
         </div>
       </li>

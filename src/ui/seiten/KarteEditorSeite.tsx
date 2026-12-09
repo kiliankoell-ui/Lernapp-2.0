@@ -32,6 +32,7 @@ interface Formular {
   /** Fall: Leitfragen mit Erwartungspunkten (eine Zeile je Punkt) */
   fall: { frage: string; erwartung: string }[];
   sp: number[];
+  fallArt: 'muendlich' | 'reflexion';
   station: string;
   dateiname: string;
   seiten: string;
@@ -42,7 +43,7 @@ function ausKarte(k: Karte): Formular {
     typ: k.typ, vorne: k.vorne, hinten: k.hinten ?? '', hinweis: k.hinweis ?? '',
     optionen: (k.optionen ?? []).join('\n'), richtig: k.richtig ?? [], elemente: (k.elemente ?? []).join('\n'),
     paare: (k.paare ?? []).map((p) => `${p.element} = ${p.gruppe}`).join('\n'),
-    fall: (k.leitfragen ?? []).map((l, i) => ({ frage: l, erwartung: (k.erwartung?.[i] ?? []).join('\n') })), sp: k.schwerpunkte ?? [],
+    fall: (k.leitfragen ?? []).map((l, i) => ({ frage: l, erwartung: (k.erwartung?.[i] ?? []).join('\n') })), sp: k.schwerpunkte ?? [], fallArt: k.fallArt ?? 'muendlich',
     station: `${k.lernpfadId}/${k.stationId}`, dateiname: k.quelle.dokumentDateiname, seiten: k.quelle.seiten.join(', '),
   };
 }
@@ -60,6 +61,7 @@ function zuEntwurf(f: Formular, alt?: Karte): KartenEntwurf {
     e.leitfragen = f.fall.map((x) => x.frage.trim());
     e.erwartung = f.fall.map((x) => zeilen(x.erwartung));
     if (f.sp.length) e.schwerpunkte = f.sp;
+    if (f.fallArt === 'reflexion') e.fallArt = 'reflexion';
   }
   if (alt?.typ === 'bildverdecken') { e.bildId = alt.bildId; e.verdeckungen = alt.verdeckungen; e.modus = alt.modus; }
   return e;
@@ -114,7 +116,7 @@ export function KarteEditorSeite({ id, query }: { id: string; query: URLSearchPa
     const seite = Number(query.get('seite') ?? '') || undefined;
     setF({
       typ: (query.get('typ') as Kartentyp) || 'basic', vorne: query.get('vorne') ?? '', hinten: query.get('hinten') ?? '', hinweis: '',
-      optionen: '', richtig: [], elemente: '', paare: '', fall: LEERER_FALL(), sp: [],
+      optionen: '', richtig: [], elemente: '', paare: '', fall: LEERER_FALL(), sp: [], fallArt: query.get('fallArt') === 'reflexion' ? 'reflexion' : 'muendlich',
       station: query.get('station') ?? `${EIGENE_LERNPFAD.id}/${EIGENE_LERNPFAD.stationen[0]!.id}`,
       dateiname: dok?.dateiname ?? query.get('datei') ?? '', seiten: seite ? String(seite) : (query.get('seiten') ?? ''),
     });
@@ -208,6 +210,16 @@ export function KarteEditorSeite({ id, query }: { id: string; query: URLSearchPa
           {f.fall.length < FALL_MAX_LEITFRAGEN && (
             <button type="button" className="knopf" onClick={() => setze({ fall: [...f.fall, { frage: '', erwartung: '' }] })}>Leitfrage hinzufügen</button>
           )}
+          <fieldset className="feld">
+            <legend>Verwendung</legend>
+            <div className="segment" role="radiogroup" aria-label="Verwendung des Falls">
+              {([['muendlich', 'Mündliche Prüfung'], ['reflexion', 'Reflexionsgespräch']] as const).map(([w, t]) => (
+                <label key={w} className={'segment-teil' + (f.fallArt === w ? ' aktiv' : '')}>
+                  <input type="radio" name="fallArt" value={w} checked={f.fallArt === w} onChange={() => setze({ fallArt: w })} />{t}
+                </label>
+              ))}
+            </div>
+          </fieldset>
           <SpWahl wert={f.sp} onAendern={(sp) => setze({ sp })} legende="Kompetenzschwerpunkte des Falls (optional, sonst die der Station)" />
         </>
       )}

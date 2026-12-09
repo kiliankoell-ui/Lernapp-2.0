@@ -21,7 +21,7 @@ export const verwerfen = (d: LernDb, ids: string[], jetzt = new Date()) => setze
 export const melden = (d: LernDb, ids: string[], jetzt = new Date()) => setzeStatus(d, ids, 'gemeldet', jetzt);
 
 export type KartenAenderung = Partial<Pick<Karte,
-  'vorne' | 'hinten' | 'optionen' | 'richtig' | 'elemente' | 'paare' | 'hinweis' | 'quelle' | 'verdeckungen' | 'modus' | 'leitfragen' | 'erwartung' | 'schwerpunkte'>>;
+  'vorne' | 'hinten' | 'optionen' | 'richtig' | 'elemente' | 'paare' | 'hinweis' | 'quelle' | 'verdeckungen' | 'modus' | 'leitfragen' | 'erwartung' | 'schwerpunkte' | 'fallArt'>>;
 
 /** Prüft einen bearbeiteten Karteninhalt; liefert deutsche Fehlermeldungen (leer = in Ordnung). */
 export function pruefeKartenInhalt(k: Pick<Karte, 'typ' | 'vorne' | 'hinten' | 'optionen' | 'richtig' | 'elemente' | 'paare' | 'quelle'>

@@ -73,6 +73,8 @@ export interface Karte {
   leitfragen?: string[];
   /** Erwartungshorizont je Leitfrage (je Punkt eine Zeile) */
   erwartung?: string[][];
+  /** Phase 3 (M20): Fall für die mündliche Prüfung (Standard) oder das Reflexionsgespräch der praktischen Prüfung */
+  fallArt?: 'muendlich' | 'reflexion';
   /** Kompetenzschwerpunkte des Falls (sonst die der Station) */
   schwerpunkte?: number[];
 }

@@ -366,6 +366,28 @@ e2e/           Playwright-Tests
     (bis man selbst ändert). „Fall vorschlagen (KI)“ im Vorschlag-Bildschirm: höchstens 5 Seiten ab „Von“, Erwartungspunkte
     zählen nur, wenn ≥ die Hälfte ihrer Wörter (≥ 4 Buchstaben) im gesendeten Text steht; ID `ki/<dok>/fall/<hash>`, Station „Fälle“.
   - Bewertungsknöpfe beim Lernen ohne eigenes `aria-label` (axe: Name muss den sichtbaren Text enthalten).
+- **Praktische Prüfung M20** (Phase 3, entschieden):
+  - „Praktische Prüfung“ unter „Mehr“ (`#/praxis`, `?pruefung=`, `&teil=fallvorstellung` springt zum Abschnitt). Editor
+    `#/ablaufplan/neu?art=ablaufplan|fallvorstellung` bzw. `#/ablaufplan/<id>`, Übung `…/<id>/ueben`, Vortrag `…/<id>/vortragen`.
+  - Ablaufplan und Fallvorstellung sind beide `Ablaufplan` (Feld `art`); Abschnitte aus `src/domain/ablaufplan.ts` (Eingriff als
+    eigenes Feld). Zeilen: am Griff ziehen (Pointer-Events, Finger/Stift/Maus) oder ↑/↓; Zeile mit Karte verknüpfen (Suche ab 2 Zeichen,
+    „Karte öffnen“). Speichern ausdrücklich (Knopf), leere Zeilen fallen weg. Löschen = Markierung `geloescht`. Im Lernstand
+    (`ablaufplaene`, jüngeres `geaendertAm` gewinnt).
+  - Übung „90 Minuten“ nur mit einem Muster-Ablaufplan (Häkchen „Muster“): je Abschnitt ein Textfeld (eine Zeile je Schritt, Diktat
+    geht), Timer ab Start, Zeit um = automatisch abgeben. Vergleich je Abschnitt über normalisierten Text (Groß-/Klein, Satzzeichen,
+    Umlaut-Schreibweise; Mehrfachzeilen zählen einzeln) → fehlend / nicht im Muster; Anteil = Treffer / Musterzeilen. Gespeichert als
+    `Simulation` (Art `ablaufplan`, `vergleich`); „Ablaufplan geübt: n-mal“ = Anzahl dieser Simulationen (Praxis-Seite und Termin).
+  - „Reihenfolge üben“: je Abschnitt mit ≥ 2 Zeilen eine reihenfolge-Karte, ID `ablauf/<planId>/<abschnitt>`, Lernpfad „Praktische
+    Prüfung“, Station = Plantitel, `herkunft: 'hand'` + `status: 'vorgeschlagen'` (kein neuer Herkunftswert – ältere Apps würden den
+    Lernstand sonst ablehnen). Erneut erzeugen: unverändert/bearbeitet → übersprungen, geändert → aktualisiert und wieder vorgeschlagen.
+  - Druck: `window.print()`, eigene Druckansicht (`.nur-druck`), A4 mit 15 mm Rand; Navigation, Kopf und Formular ausgeblendet.
+  - Fallvorstellung „Vortragen“: Stichpunkte groß, Restzeit von 20 Min. ab Start, Hinweise „Noch 5 Minuten.“ (15), „Noch 1 Minute.“ (19),
+    „Die Zeit ist um“ (20, kein Zwangsende). Optional eine Aufnahme (wie M19, lokal). Beenden speichert eine Simulation (Art
+    `fallvorstellung`, Auswertung zeigt Dauer und Aufnahmen).
+  - Reflexion: Fall-Karten mit `fallArt: 'reflexion'` (Paket, Editor „Verwendung“, Lernstand); die mündliche Simulation nimmt nur
+    `muendlich` (Standard), `#/simulation?art=reflexion` nur Reflexionsfragen, ohne SP-Filter, fest 20 Minuten.
+    Testdaten `testdaten/reflexion.kartenpaket.json` (erfunden).
+  - Prüfungskalender „staatlich praktisch“: Links Ablaufplan · Fallvorstellung · Reflexion und „Ablaufplan geübt: n-mal“.
 - **Dexie v3** (Phase 3, entschieden): alle neuen Tabellen (`regelfeedback`, `simulationen`, `ablaufplaene`, `aufnahmen`) in einer
   Version, wie in Phase 2.
 
@@ -392,7 +414,7 @@ e2e/           Playwright-Tests
 | M17 | Härtung (Home-Bildschirm-Hinweis, Sicherungs-Erinnerung, `accept`, Exportname mit Zeit, Import-Zusammenfassung, Stift, Wake Lock, Timer ab Startzeit) + Befunde aus `docs/GERAETETEST.md` | Befunde erledigt/begründet offen; Erinnerung, Zusammenfassung, Stift-Test, robuste Timer getestet | Härtung erledigt; Befunde aus GERAETETEST.md offen |
 | M18 | Kompetenzschwerpunkte (Felder, Ausbildung-Bildschirm, Prüfungskalender, SP beim PDF-/Regel-Import) | 8 SP sichtbar; Paket mit `schwerpunkte` importiert; Prüfungstermin übernimmt SP-Stoff | erledigt |
 | M19 | Mündliche Fallsimulation (Kartentyp `fall`, Simulation, Aufnahmen lokal, KI-Prüfer) | Fall mit 3 Leitfragen = 3 Abfragen; Simulation mit Timer; Auswertung; Aufnahme nicht im Export; KI gemockt | erledigt |
-| M20 | Praktische Prüfung (Ablaufplan-Editor, 90-Min-Übung + Vergleich, Druck, Fallvorstellung, Reflexion) | anlegen, üben, vergleichen, drucken; Fallvorstellung mit Timer; Reflexion als Simulation | offen |
+| M20 | Praktische Prüfung (Ablaufplan-Editor, 90-Min-Übung + Vergleich, Druck, Fallvorstellung, Reflexion) | anlegen, üben, vergleichen, drucken; Fallvorstellung mit Timer; Reflexion als Simulation | erledigt |
 | M21 | Lerngruppe (Karten als Paket teilen, Autor, fehlende PDFs) | Paket A → B in Warteschlange mit Autor; kein Lernstand enthalten | offen |
 | M22 | Feinschliff (Hilfe, README, Leistung, Geräte-/axe-Tests, `docs/BERICHT_PHASE3.md`) | alles grün, Abschlussbericht | offen |
 
@@ -412,7 +434,7 @@ Nach jedem Meilenstein: `npm run lint && npm run test && npm run test:e2e` grün
 
 Phase 2 (§6): 2. Migration → `src/db/migration.test.ts` · 3. Regel-Vorschläge mit Seitenangaben →
 
-Phase 3: M16 → `regelimport.test.ts` (Struktur-Testdokument), E2E `regelimport.spec.ts` · M17 → `zeiger.test.ts`, `zeit.test.tsx`, `lernstand.test.ts`, `heute.test.ts`, E2E `haertung.spec.ts`, `bildverdecken.spec.ts` · M18 → `schwerpunkte.test.ts`, E2E `ausbildung.spec.ts` · M19 → `fall.test.ts`, `ki.test.ts`, `komponenten.test.tsx`, E2E `fall.spec.ts`, `ki.spec.ts`
+Phase 3: M16 → `regelimport.test.ts` (Struktur-Testdokument), E2E `regelimport.spec.ts` · M17 → `zeiger.test.ts`, `zeit.test.tsx`, `lernstand.test.ts`, `heute.test.ts`, E2E `haertung.spec.ts`, `bildverdecken.spec.ts` · M18 → `schwerpunkte.test.ts`, E2E `ausbildung.spec.ts` · M19 → `fall.test.ts`, `ki.test.ts`, `komponenten.test.tsx`, E2E `fall.spec.ts`, `ki.spec.ts` · M20 → `ablaufplan.test.ts`, E2E `praxis.spec.ts`
 `regelimport.test.ts`, E2E `regelimport.spec.ts` · M8 → `karten.test.ts`, `rueckgaengig.test.ts`, E2E `editor.spec.ts` · M9 → `bilder.test.ts`, E2E `bildverdecken.spec.ts` · M10 → `suche.test.ts`, E2E `suche.spec.ts` · M11 → `pruefungen.test.ts`, E2E `pruefungen.spec.ts` · M12 → `probeklausur.test.ts`, E2E `probeklausur.spec.ts` · M13 → `statistik.test.ts`, E2E `statistik.spec.ts` · M14 → `ki.test.ts` (Kosten, Budgetgrenze, Monatswechsel, Schema, Schlüssel nicht im Export), E2E `ki.spec.ts` · M15 → `sitzung.test.ts`, `leistung.test.ts`, E2E `feinschliff.spec.ts`
 
 ## Konventionen

@@ -55,6 +55,7 @@ const karteSchema = z.discriminatedUnion('typ', [
     leitfragen: z.array(text).min(FALL_MIN_LEITFRAGEN).max(FALL_MAX_LEITFRAGEN),
     erwartung: z.array(z.array(text).min(1)),
     schwerpunkte: z.array(spNummer).optional(),
+    fallArt: z.enum(['muendlich', 'reflexion']).optional(),
   }),
 ]);
 
@@ -201,6 +202,7 @@ function inhaltAusPaket(p: Kartenpaket, k: Kartenpaket['karten'][number]): Karte
   if (k.typ === 'fall') {
     basis.leitfragen = k.leitfragen; basis.erwartung = k.erwartung;
     if (k.schwerpunkte?.length) basis.schwerpunkte = k.schwerpunkte;
+    if (k.fallArt === 'reflexion') basis.fallArt = 'reflexion';
   }
   return basis;
 }
@@ -208,7 +210,7 @@ function inhaltAusPaket(p: Kartenpaket, k: Kartenpaket['karten'][number]): Karte
 export const paketBildId = (paketId: string, karteId: string) => `${paketId}/bild/${karteId}`;
 
 const INHALTSFELDER = ['lernpfadId', 'stationId', 'typ', 'vorne', 'hinten', 'optionen', 'richtig', 'elemente',
-  'paare', 'quelle', 'hinweis', 'konfliktIds', 'bildId', 'verdeckungen', 'modus', 'leitfragen', 'erwartung', 'schwerpunkte'] as const;
+  'paare', 'quelle', 'hinweis', 'konfliktIds', 'bildId', 'verdeckungen', 'modus', 'leitfragen', 'erwartung', 'schwerpunkte', 'fallArt'] as const;
 
 export function gleicherInhalt(a: Partial<Karte>, b: Partial<Karte>): boolean {
   return INHALTSFELDER.every((f) => JSON.stringify(a[f] ?? null) === JSON.stringify(b[f] ?? null));

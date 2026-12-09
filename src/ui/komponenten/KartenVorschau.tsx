@@ -49,7 +49,9 @@ export function KartenVorschau({ karte }: { karte: Karte }) {
           </li>
         ))}</ol>
       )}
-      {karte.typ === 'fall' && !!karte.schwerpunkte?.length && <div className="leise">SP {karte.schwerpunkte.join(', ')}</div>}
+      {karte.typ === 'fall' && (karte.fallArt === 'reflexion' || !!karte.schwerpunkte?.length) && (
+        <div className="leise">{[karte.fallArt === 'reflexion' ? 'Reflexionsgespräch' : '', karte.schwerpunkte?.length ? `SP ${karte.schwerpunkte.join(', ')}` : ''].filter(Boolean).join(' · ')}</div>
+      )}
       {karte.typ === 'zuordnung' && <ul>{karte.paare?.map((p, i) => <li key={i}>{p.element} → <strong>{p.gruppe}</strong></li>)}</ul>}
       {karte.hinten && <div><span className="leise">{karte.typ === 'basic' ? 'Antwort: ' : 'Zusatz: '}</span><strong className="mehrzeilig">{karte.hinten}</strong></div>}
       {karte.hinweis && <div className="leise">Hinweis: {karte.hinweis}</div>}

@@ -39,9 +39,11 @@ export function zufall(seed: number): () => number {
  * Fälle für eine Simulation: angenommene Fall-Karten der gewählten SP (ohne SP-Wahl: alle), zufällig gemischt.
  * Ein Fall ohne SP-Zuordnung zählt nur, wenn keine SP gewählt sind.
  */
-export function waehleFaelle(karten: Karte[], lernpfade: Lernpfad[], sp: number[], anzahl: number, rnd: () => number): Karte[] {
+export function waehleFaelle(karten: Karte[], lernpfade: Lernpfad[], sp: number[], anzahl: number, rnd: () => number,
+  art: 'muendlich' | 'reflexion' = 'muendlich'): Karte[] {
   const ziel = new Set(sp);
   const passend = karten.filter((k) => k.typ === 'fall' && k.status === 'geprueft' && k.leitfragen?.length
+    && (k.fallArt ?? 'muendlich') === art
     && (!ziel.size || fallSchwerpunkte(k, lernpfade).some((n) => ziel.has(n))));
   const gemischt = passend.map((k) => ({ k, r: rnd() })).sort((a, b) => a.r - b.r).map((x) => x.k);
   return gemischt.slice(0, anzahl);

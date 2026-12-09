@@ -88,7 +88,7 @@ test('Lernsitzung: Erinnerung, Fortschrittsbalken und Zusammenfassung; alle Bedi
   await expect(zusammenfassung).toContainText(/Trefferquote\s*9\d %/);
   await expect(zusammenfassung).toContainText(/Nochmal \/ Schwer \/ Gut \/ Leicht\s*0 \/ 1 \/ 0 \/ 13/);
 
-  for (const ziel of ['karten', 'mehr', 'statistik', 'pruefungen', 'probeklausur', 'glossar', 'bibliothek', 'lernpfad', 'suche?q=magen', 'ausbildung', 'simulation']) {
+  for (const ziel of ['karten', 'mehr', 'statistik', 'pruefungen', 'probeklausur', 'glossar', 'bibliothek', 'lernpfad', 'suche?q=magen', 'ausbildung', 'simulation', 'praxis', 'ablaufplan/neu?art=ablaufplan']) {
     await page.goto(`./#/${ziel}`);
     await expect(page.locator('h1').first()).toBeVisible();
     expect(await ohneNamen(page), ziel).toEqual([]);
