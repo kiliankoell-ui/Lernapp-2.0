@@ -8,6 +8,7 @@ import { useFsrsZustaende } from '../daten';
 import { useEinstellungen } from '../hooks';
 import { ErsteSchritte } from '../komponenten/ErsteSchritte';
 import { HomeBildschirmHinweis } from '../komponenten/HomeBildschirmHinweis';
+import { BeispielKnopf } from '../komponenten/BeispielKnopf';
 
 function Ring({ anteil, text }: { anteil: number; text: string }) {
   const r = 50;
@@ -57,8 +58,9 @@ export function HeuteSeite() {
         <HomeBildschirmHinweis />
         <div className="flaeche stapel">
           <p>Willkommen! Noch keine Karten vorhanden.</p>
-          <p className="leise">Importiere zuerst ein Kartenpaket und das passende PDF in der Bibliothek.</p>
-          <a className="knopf primaer gross" href={link('bibliothek')}>Zur Bibliothek</a>
+          <p className="leise">Importiere zuerst ein Kartenpaket und das passende PDF in der Bibliothek – oder probiere die App mit erfundenen Beispielkarten aus.</p>
+          <BeispielKnopf primaer />
+          <a className="knopf gross" href={link('bibliothek')}>Zur Bibliothek</a>
         </div>
       </section>
     );

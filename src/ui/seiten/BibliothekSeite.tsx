@@ -10,6 +10,7 @@ import { setzeDokumentSchwerpunkte } from '../../domain/schwerpunktzuordnung';
 import { SpWahl, spText } from '../komponenten/SpWahl';
 import { useBreit } from '../hooks';
 import { PdfZuordnen } from '../komponenten/PdfZuordnen';
+import { BeispielKnopf } from '../komponenten/BeispielKnopf';
 import { ACCEPT_KARTENPAKET, ACCEPT_PDF } from '../dateitypen';
 
 type Meldung = { art: 'ok' | 'fehler'; titel: string; zeilen: string[] };
@@ -125,7 +126,12 @@ export function BibliothekSeite() {
       ))}
 
       <h2>Kartenpakete</h2>
-      {pakete.length === 0 ? <p className="leise">Noch kein Kartenpaket importiert.</p> : (
+      {pakete.length === 0 ? (
+        <div className="stapel" style={{ gap: '0.5rem' }}>
+          <p className="leise" style={{ margin: 0 }}>Noch kein Kartenpaket importiert. Zum Kennenlernen gibt es erfundene Beispielkarten samt PDF.</p>
+          <BeispielKnopf />
+        </div>
+      ) : (
         <ul className="liste gruppiert">
           {pakete.map((p) => {
             const dok = dokumente.find((d) => d.dateiname === p.dokumentDateiname);

@@ -440,6 +440,10 @@ e2e/           Playwright-Tests
   Plakette „n richtig in Folge“ ab 3 Treffern (Gut/Leicht, `trefferInFolge`), Sitzungsende mit einmaligem CSS-Konfetti (nicht bei
   „Bewegung reduzieren“), „Beste Folge“, Verteilungsbalken und „Lern-Serie: n Tage“. Lernpfad als Pfad mit Knoten (✓ geschafft,
   hervorgehoben „als Nächstes“). Keine Punkte/Ligen/Ranglisten: Motivation über Serie, Ziel und Fortschritt, nicht über Vergleich.
+- **Beispiel ausprobieren** (2026-12-09, für Kilians ersten Test mit einer zweiten Person): Knopf auf dem leeren „Heute“ und in
+  der leeren Bibliothek lädt die erfundenen Testdaten (`beispiel`, `faelle`, `reflexion` + Beispiel-PDF) über Vite-`?url`-Assets
+  aus `testdaten/` (Precache enthält dafür `json,pdf`, also offline verfügbar) und springt nach „Prüfen“ – so lernt man die
+  Prüf-Warteschlange gleich kennen. Testanleitung `docs/TEST_LERNGRUPPE.md`. E2E `beispiel.spec.ts`.
 - **Dexie v3** (Phase 3, entschieden): alle neuen Tabellen (`regelfeedback`, `simulationen`, `ablaufplaene`, `aufnahmen`) in einer
   Version, wie in Phase 2.
 
