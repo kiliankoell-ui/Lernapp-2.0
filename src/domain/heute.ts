@@ -1,7 +1,9 @@
 import type { Card } from 'ts-fsrs';
-import type { Einstellungen, Karte, Lernereignis, Lernpfad } from '../db/typen';
+import type { Einstellungen, Karte, Lernereignis, Lernpfad, Pruefung } from '../db/typen';
 import { baueWarteschlange, neueAbfragenHeute } from './lernen';
+import { effektiveNeueProTag, vorrangStationen } from './pruefungen';
 import { lerntagBeginn, lerntagSchluessel } from './zeit';
+import { wirksameEreignisse } from './fsrs';
 
 export const JOKER_PRO_WOCHE = 2;
 export const EXPORT_ERINNERUNG_TAGE = 7;
@@ -71,8 +73,10 @@ export interface HeuteEingabe {
   karten: Karte[];
   lernpfade: Lernpfad[];
   zustaende: Map<string, Card>;
-  ereignisse: Pick<Lernereignis, 'abfrageId' | 'zeitpunkt' | 'dauerMs'>[];
-  einstellungen: Pick<Einstellungen, 'tageszielMin' | 'neueProTag'>;
+  ereignisse: (Pick<Lernereignis, 'abfrageId' | 'zeitpunkt' | 'dauerMs'> & { id?: string; storniert?: string })[];
+  einstellungen: Pick<Einstellungen, 'tageszielMin' | 'neueProTag' | 'neuePlan'>;
+  /** Prüfungstermine: Stoff der nächsten Prüfung zuerst */
+  pruefungen?: Pruefung[];
   letzterExport?: string;
   jetzt: Date;
 }
@@ -80,12 +84,16 @@ export interface HeuteEingabe {
 export function berechneHeute(e: HeuteEingabe): HeuteZahlen {
   const beginn = lerntagBeginn(e.jetzt).toISOString();
   const heute = e.ereignisse.filter((x) => x.zeitpunkt >= beginn);
+  // Lernzeit zählt auch zurückgenommene Bewertungen (die Zeit wurde gelernt); Zählungen nur wirksame.
   const gelerntMs = heute.reduce((s, x) => s + x.dauerMs, 0);
+  const wirksam = wirksameEreignisse(e.ereignisse.map((x, i) => ({ ...x, id: x.id ?? `#${i}` })));
+  const wirksamHeute = wirksam.filter((x) => x.zeitpunkt >= beginn);
   const w = baueWarteschlange({
     karten: e.karten, lernpfade: e.lernpfade, zustaende: e.zustaende, jetzt: e.jetzt,
-    neueHeute: neueAbfragenHeute(e.ereignisse, e.jetzt).size, neueProTag: e.einstellungen.neueProTag,
+    neueHeute: neueAbfragenHeute(e.ereignisse, e.jetzt).size, neueProTag: effektiveNeueProTag(e.einstellungen, e.jetzt),
+    vorrang: vorrangStationen(e.pruefungen ?? [], e.jetzt),
   });
-  const lerntage = new Set(e.ereignisse.map((x) => lerntagSchluessel(new Date(x.zeitpunkt))));
+  const lerntage = new Set(wirksam.map((x) => lerntagSchluessel(new Date(x.zeitpunkt))));
   let exportHinweis: HeuteZahlen['exportHinweis'] = null;
   if (e.ereignisse.length > 0) {
     if (!e.letzterExport) exportHinweis = 'nie';
@@ -98,7 +106,7 @@ export function berechneHeute(e: HeuteEingabe): HeuteZahlen {
     gelerntMin,
     tageszielMin: e.einstellungen.tageszielMin,
     zielAnteil: e.einstellungen.tageszielMin > 0 ? Math.min(1, gelerntMs / (e.einstellungen.tageszielMin * 60000)) : 1,
-    bewertungenHeute: heute.length,
+    bewertungenHeute: wirksamHeute.length,
     serie: berechneSerie(lerntage, e.jetzt),
     pruefWartend: e.karten.filter((k) => k.status === 'vorgeschlagen' || k.status === 'gemeldet').length,
     exportHinweis,

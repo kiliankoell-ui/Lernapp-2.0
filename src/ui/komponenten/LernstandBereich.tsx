@@ -1,17 +1,8 @@
 import { useRef, useState } from 'react';
 import { db } from '../../db/db';
+import { herunterladen } from '../dienste/herunterladen';
 import { exportiereLernstand, importiereLernstand, type ExportDatei, type LernstandImport } from '../../domain/lernstand';
 
-function herunterladen(d: ExportDatei) {
-  const url = URL.createObjectURL(new Blob([d.bytes as BlobPart], { type: d.mime }));
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = d.dateiname;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 10_000);
-}
 
 function teilbar(d: ExportDatei): File | null {
   const datei = new File([d.bytes as BlobPart], d.dateiname, { type: d.mime });

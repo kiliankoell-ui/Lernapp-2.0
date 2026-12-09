@@ -12,7 +12,8 @@ export function LoeschenBereich() {
   return (
     <div className="stapel">
       <p>Löscht alle Karten, Lernereignisse, PDFs und Einstellungen auf <strong>diesem Gerät</strong>. Das lässt sich nicht
-        rückgängig machen – exportiere vorher deinen Lernstand.</p>
+        rückgängig machen – exportiere vorher deinen Lernstand. Nur der KI-Verbrauch dieses Monats bleibt
+        gespeichert, damit der Monatsdeckel weiter gilt.</p>
       <label className="beschriftung">Zum Bestätigen „{BESTAETIGUNG}“ eintippen
         <input type="text" value={text} autoComplete="off" autoCapitalize="characters" onChange={(e) => setText(e.target.value)} />
       </label>

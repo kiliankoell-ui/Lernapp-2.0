@@ -1,0 +1,30 @@
+import { link } from '../../router';
+
+export const MEHR_SEITEN = [
+  { id: 'karten', text: 'Karten', info: 'Alle Karten durchsuchen, filtern, bearbeiten' },
+  { id: 'pruefungen', text: 'Prüfungen', info: 'Termine, Countdown, Lernplan, Kalender-Export' },
+  { id: 'probeklausur', text: 'Probeklausur', info: 'Schriftliche Prüfung mit Zeitlimit üben, Note und Schwächen' },
+  { id: 'statistik', text: 'Statistik', info: 'Lernzeit, Prognose, Trefferquote, Bestand, Probeklausuren' },
+  { id: 'tutor', text: 'Tutor', info: 'Frag die Unterlagen (KI) – Antworten mit Seitenangaben' },
+  { id: 'glossar', text: 'Glossar', info: 'Fachbegriffe und deutsche Begriffe, alphabetisch' },
+  { id: 'einstellungen', text: 'Einstellungen', info: 'Lernziel, Darstellung, KI, Lernstand übertragen' },
+];
+
+// Weitere Bereiche, damit die untere Leiste am iPhone übersichtlich bleibt.
+export function MehrSeite() {
+  return (
+    <section className="stapel">
+      <h1>Mehr</h1>
+      <ul className="liste mehr-liste">
+        {MEHR_SEITEN.map((s) => (
+          <li key={s.id}>
+            <a href={link(s.id)}>
+              <span><strong>{s.text}</strong><br /><span className="leise">{s.info}</span></span>
+              <span aria-hidden="true">›</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}

@@ -19,9 +19,19 @@ export function LernpfadSeite() {
       </section>
     );
   }
+  const schwach = karten.filter((k) => k.schwaeche && k.status === 'geprueft');
   return (
     <section>
       <h1>Lernpfad</h1>
+      {schwach.length > 0 && (
+        <div className="flaeche stapel" data-testid="schwaechen">
+          <h2 style={{ margin: 0 }}>Meine Schwächen</h2>
+          <p className="leise" style={{ margin: 0 }}>
+            {schwach.length} {schwach.length === 1 ? 'Karte' : 'Karten'} aus Probeklausuren. Eine Karte verlässt den Pfad nach zweimal in Folge „Gut“ oder „Leicht“.
+          </p>
+          <a className="knopf primaer" href={link('lernen') + '?modus=schwaechen'}>Schwächen üben</a>
+        </div>
+      )}
       {lernpfade.map((lp) => (
         <div key={lp.id} className="stapel">
           <h2>{lp.titel}</h2>

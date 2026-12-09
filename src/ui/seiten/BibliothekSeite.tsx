@@ -1,9 +1,8 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useRef, useState, type DragEvent } from 'react';
 import { db } from '../../db/db';
-import { importierePdf } from '../../domain/dokumente';
+import { importierePdfMitText } from '../dienste/pdfImport';
 import { importiereKartenpaket, type ImportErgebnis } from '../../domain/kartenpaket';
-import { zaehleSeiten } from '../../pdf/pdf';
 import { link } from '../../router';
 import { useBreit } from '../hooks';
 import { PdfZuordnen } from '../komponenten/PdfZuordnen';
@@ -36,7 +35,7 @@ export function BibliothekSeite() {
         neu.push(paketMeldung(await importiereKartenpaket(await f.text(), db), f.name));
       } else if (/\.pdf$/i.test(f.name) || f.type === 'application/pdf') {
         try {
-          const r = await importierePdf(db, f, f.name, zaehleSeiten);
+          const r = await importierePdfMitText(f, f.name);
           neu.push({ art: 'ok', titel: `„${f.name}“ ${r.status === 'vorhanden' ? 'ist schon vorhanden' : r.status === 'ersetzt' ? 'ersetzt' : 'importiert'}.`,
             zeilen: [`${r.dokument.seiten} Seiten`] });
         } catch (e) {

@@ -4,7 +4,7 @@ import { db } from '../../db/db';
 import { link, navigiere } from '../../router';
 import { PdfSeite } from '../komponenten/PdfSeite';
 
-export function DokumentSeite({ id, seite }: { id: string; seite: number }) {
+export function DokumentSeite({ id, seite, suche }: { id: string; seite: number; suche?: string | null }) {
   const dokument = useLiveQuery(() => db.dokumente.get(id), [id]);
   const [eingabe, setEingabe] = useState(String(seite));
   useEffect(() => setEingabe(String(seite)), [seite]);
@@ -17,6 +17,11 @@ export function DokumentSeite({ id, seite }: { id: string; seite: number }) {
   return (
     <section>
       <h1>{dokument.titel}</h1>
+      <div className="knopf-reihe">
+        <a className="knopf" href={link('vorschlaege', dokument.id)}>Karten vorschlagen</a>
+        <a className="knopf" href={link('karte', 'neu') + `?dok=${dokument.id}&seite=${nr}`}>Neue Karte</a>
+        <a className="knopf" href={link('bildkarte', 'neu') + `?dok=${dokument.id}&seite=${nr}`}>Bild-Karte</a>
+      </div>
       <form className="pdf-leiste" onSubmit={(e) => { e.preventDefault(); gehe(Number(eingabe)); }}>
         <button type="button" className="knopf" onClick={() => gehe(nr - 1)} disabled={nr <= 1} aria-label="Vorherige Seite">‹</button>
         <label>
@@ -29,7 +34,7 @@ export function DokumentSeite({ id, seite }: { id: string; seite: number }) {
         <button type="button" className="knopf" onClick={() => gehe(nr + 1)} disabled={nr >= max} aria-label="Nächste Seite">›</button>
       </form>
       <p className="leise" aria-live="polite">Seite {nr} von {max}</p>
-      <PdfSeite dokument={dokument} seite={nr} />
+      <PdfSeite dokument={dokument} seite={nr} textebene markiere={suche ?? undefined} />
     </section>
   );
 }

@@ -2,10 +2,13 @@ import { Fragment, useEffect, useMemo, useState } from 'react';
 import type { Karte } from '../../db/typen';
 import { zerlegeCloze } from '../../domain/cloze';
 import { mcRichtig, mische, reihenfolgeRichtig, zuordnungRichtig } from '../../domain/lernen';
+import { BildFlaeche } from './BildFlaeche';
 
 interface Props {
   karte: Karte;
   luecke?: number;
+  /** Bild-Verdecken: abgefragtes Rechteck */
+  verdeckung?: string;
   aufgedeckt: boolean;
   /** Interaktive Typen melden nach dem Auflösen, ob die Antwort richtig war. */
   onErgebnis: (richtig: boolean) => void;
@@ -23,6 +26,7 @@ export function LernKarte(p: Props) {
       {p.karte.typ === 'mc' && <Auswahl {...p} />}
       {p.karte.typ === 'reihenfolge' && <Reihenfolge {...p} />}
       {p.karte.typ === 'zuordnung' && <Zuordnung {...p} />}
+      {p.karte.typ === 'bildverdecken' && <BildVerdecken {...p} />}
       {p.aufgedeckt && p.karte.hinweis && <p className="leise">Hinweis: {p.karte.hinweis}</p>}
     </article>
   );
@@ -165,6 +169,29 @@ function Zuordnung({ karte, aufgedeckt, onErgebnis, durchgang }: Props) {
           );
         })}
       </ul>
+    </>
+  );
+}
+
+/** Modus „eins“: nur das abgefragte Rechteck ist verdeckt. Modus „alle“: alle verdeckt, eins wird abgefragt. */
+function BildVerdecken({ karte, verdeckung, aufgedeckt }: Props) {
+  const liste = karte.verdeckungen ?? [];
+  const aktiv = verdeckung ?? liste[0]?.id;
+  const gesucht = liste.find((v) => v.id === aktiv);
+  return (
+    <>
+      <div className="vorne">{karte.vorne}</div>
+      <BildFlaeche bildId={karte.bildId} verdeckungen={liste} alt={karte.vorne}
+        rechteck={(v) => {
+          if (v.id === aktiv) {
+            return aufgedeckt
+              ? <div className="deckel offen" data-testid="verdeckung-offen">{v.text}</div>
+              : <div className="deckel frage" data-testid="verdeckung-frage" aria-label="Gesuchte Beschriftung">?</div>;
+          }
+          return karte.modus === 'alle' ? <div className="deckel zu" aria-hidden="true" /> : null;
+        }} />
+      {aufgedeckt && gesucht?.text && <div className="antwort" data-testid="antwort">{gesucht.text}</div>}
+      {aufgedeckt && !gesucht?.text && <p className="leise" data-testid="antwort">Vergleiche mit der Beschriftung im Bild.</p>}
     </>
   );
 }

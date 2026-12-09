@@ -1,6 +1,7 @@
 import Dexie, { type EntityTable } from 'dexie';
 import type {
-  Dokument, Einstellungen, FsrsZustand, Karte, Konflikt, Lernereignis, Lernpfad, MetaEintrag, Paket,
+  Bild, Dokument, Einstellungen, FsrsZustand, GlossarEintrag, Karte, KiEinstellungEintrag, KiVerbrauch, Konflikt,
+  Lernereignis, Lernpfad, MetaEintrag, Paket, Probeklausur, Pruefung, Seitentext,
 } from './typen';
 
 export class LernDb extends Dexie {
@@ -12,6 +13,14 @@ export class LernDb extends Dexie {
   konflikte!: EntityTable<Konflikt, 'id'>;
   pakete!: EntityTable<Paket, 'id'>;
   meta!: EntityTable<MetaEintrag, 'schluessel'>;
+  // Phase 2
+  seitentexte!: EntityTable<Seitentext, 'id'>;
+  glossar!: EntityTable<GlossarEintrag, 'id'>;
+  bilder!: EntityTable<Bild, 'id'>;
+  pruefungen!: EntityTable<Pruefung, 'id'>;
+  probeklausuren!: EntityTable<Probeklausur, 'id'>;
+  kiverbrauch!: EntityTable<KiVerbrauch, 'id'>;
+  kieinstellungen!: EntityTable<KiEinstellungEintrag, 'schluessel'>;
 
   constructor(name = 'ota-lernapp') {
     super(name);
@@ -25,6 +34,16 @@ export class LernDb extends Dexie {
       pakete: 'id',
       meta: 'schluessel',
     });
+    // Phase 2: neue Tabellen; bestehende Daten bleiben unverändert (neue Kartenfelder sind optional).
+    this.version(2).stores({
+      seitentexte: 'id, dokumentId',
+      glossar: 'id, deutsch, fachbegriff',
+      bilder: 'id',
+      pruefungen: 'id, datum',
+      probeklausuren: 'id, pruefungId, abgegebenAm',
+      kiverbrauch: 'id, zeitpunkt',
+      kieinstellungen: 'schluessel',
+    });
   }
 }
 
@@ -35,6 +54,10 @@ export const STANDARD_EINSTELLUNGEN: Einstellungen = {
   neueProTag: 15,
   dunkel: 'auto',
   geraeteName: '',
+  schrift: 'normal',
+  // IHK-Schlüssel: ab 92 % = 1, ab 81 % = 2, ab 67 % = 3, ab 50 % = 4, ab 30 % = 5, darunter 6
+  notenSchluessel: [92, 81, 67, 50, 30],
+  regelUmgekehrt: true,
 };
 
 export async function ladeEinstellungen(d: LernDb = db): Promise<Einstellungen> {

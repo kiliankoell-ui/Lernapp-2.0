@@ -1,8 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useRef, useState } from 'react';
 import { db } from '../../db/db';
-import { importierePdf } from '../../domain/dokumente';
-import { zaehleSeiten } from '../../pdf/pdf';
+import { importierePdfMitText } from '../dienste/pdfImport';
 
 // Verknüpft ein PDF mit dem Dateinamen, den Karten erwarten (quelle.dokumentDateiname).
 export function PdfZuordnen({ dateiname }: { dateiname: string }) {
@@ -13,7 +12,7 @@ export function PdfZuordnen({ dateiname }: { dateiname: string }) {
   async function waehleDatei(datei: File | undefined) {
     if (!datei) return;
     try {
-      await importierePdf(db, datei, dateiname, zaehleSeiten);
+      await importierePdfMitText(datei, dateiname);
       setMeldung('');
     } catch (e) {
       setMeldung((e as Error).message);

@@ -3,7 +3,7 @@ import type { Card as FsrsCard } from 'ts-fsrs';
 
 export type Herkunft = 'kartenpaket' | 'regel' | 'hand' | 'ki';
 export type Status = 'vorgeschlagen' | 'geprueft' | 'verworfen' | 'gemeldet';
-export type Kartentyp = 'basic' | 'cloze' | 'mc' | 'reihenfolge' | 'zuordnung';
+export type Kartentyp = 'basic' | 'cloze' | 'mc' | 'reihenfolge' | 'zuordnung' | 'bildverdecken';
 export type Bewertung = 1 | 2 | 3 | 4;
 
 export interface Dokument {
@@ -52,6 +52,24 @@ export interface Karte {
   geaendertAm: string;
   /** Ergänzung: Nutzer hat den Inhalt bearbeitet → Paket-Re-Import überschreibt nicht. */
   bearbeitet?: boolean;
+  /** Phase 2: in der Probeklausur falsch beantwortet → Lernpfad „Meine Schwächen“. */
+  schwaeche?: boolean;
+  /** Phase 2: Zeitpunkt, ab dem die Schwäche gilt (für „zweimal in Folge Gut/Leicht“). */
+  schwaecheSeit?: string;
+  /** Phase 2: Bild-Verdecken. */
+  bildId?: string;
+  verdeckungen?: Verdeckung[];
+  modus?: 'eins' | 'alle';
+}
+
+/** Rechteck relativ zur Bildgröße (0–1). id = o1, o2 … (stabil, ergibt die Abfrage karteId#o1). */
+export interface Verdeckung {
+  id: string;
+  x: number;
+  y: number;
+  b: number;
+  h: number;
+  text?: string;
 }
 
 export interface Lernereignis {
@@ -63,6 +81,8 @@ export interface Lernereignis {
   bewertung: Bewertung;
   dauerMs: number;
   geraet: string;
+  /** Phase 2: dieses Ereignis neutralisiert das Ereignis mit dieser id (Rückgängig). */
+  storniert?: string;
 }
 
 /** FSRS-Karte mit Datumswerten als ISO-Text (JSON- und IndexedDB-sicher). */
@@ -87,6 +107,108 @@ export interface Einstellungen {
   neueProTag: number;
   dunkel: 'auto' | 'an' | 'aus';
   geraeteName: string;
+  /** Phase 2: Schriftgröße. */
+  schrift: 'normal' | 'gross' | 'sehrgross';
+  /** Phase 2: vom Lernplan übernommenes Tageskontingent für neue Karten bis zu einem Datum (JJJJ-MM-TT). */
+  neuePlan?: { wert: number; bis: string; pruefungId: string };
+  /** Phase 2: Notenschlüssel als Untergrenzen in Prozent für die Noten 1–5 (darunter 6). */
+  notenSchluessel: number[];
+  /** Phase 2: Begriffspaare beim Regel-Import auch umgekehrt abfragen. */
+  regelUmgekehrt: boolean;
+}
+
+/** Phase 2: ausgelesener Text einer PDF-Seite. id = `${dokumentId}#${seite}`. */
+export interface Seitentext {
+  id: string;
+  dokumentId: string;
+  seite: number;
+  text: string;
+  zeilen: string[];
+  /** Merker für „Karten vorschlagen (KI)“: Seite schon ausgewertet. */
+  kiAusgewertet?: boolean;
+}
+
+/** Phase 2: Begriffspaar aus dem Regel-Import. id aus normalisiertem Paar. */
+export interface GlossarEintrag {
+  id: string;
+  deutsch: string;
+  fachbegriff: string;
+  seiten: number[];
+  dokumentDateiname?: string;
+  geaendertAm: string;
+}
+
+/** Phase 2: Bild für Bild-Verdecken (JPEG/WebP, max. 1600 px lange Kante). */
+export interface Bild {
+  id: string;
+  daten: ArrayBuffer;
+  mime: string;
+  breite: number;
+  hoehe: number;
+  erstelltAm: string;
+}
+
+export type PruefungsArt = 'schulklausur' | 'zwischenpruefung' | 'staatlich_schriftlich' | 'staatlich_muendlich'
+  | 'staatlich_praktisch' | 'sonstige';
+
+export interface Pruefung {
+  id: string;
+  titel: string;
+  art: PruefungsArt;
+  /** JJJJ-MM-TT */
+  datum: string;
+  /** HH:MM */
+  uhrzeit?: string;
+  ort?: string;
+  notiz?: string;
+  /** Schlüssel `${lernpfadId}/${stationId}` (Stations-IDs sind nur je Lernpfad eindeutig). */
+  stationIds: string[];
+  ergebnis?: string;
+  geaendertAm: string;
+  /** Gelöscht-Markierung, damit das Löschen den Abgleich übersteht. */
+  geloescht?: boolean;
+}
+
+export interface ProbeklausurFrage {
+  karteId: string;
+  stationKey: string;
+  typ: Kartentyp;
+  /** erreichte Punkte (0, 0,5 oder 1) */
+  punkte: number;
+  /** 'offen' bei basic bis zur Selbstbewertung */
+  ergebnis: 'richtig' | 'teilweise' | 'falsch';
+  markiert?: boolean;
+}
+
+export interface Probeklausur {
+  id: string;
+  pruefungId?: string;
+  titel: string;
+  begonnenAm: string;
+  abgegebenAm: string;
+  zeitlimitMin: number;
+  fragen: ProbeklausurFrage[];
+  punkte: number;
+  maxPunkte: number;
+  prozent: number;
+  note: number;
+  geaendertAm: string;
+}
+
+export interface KiVerbrauch {
+  id: string;
+  zeitpunkt: string;
+  modell: string;
+  inputTokens: number;
+  outputTokens: number;
+  euro: number;
+  zweck: string;
+}
+
+/** Phase 2: lokale KI-Einstellungen (nie exportiert). */
+export interface KiEinstellungEintrag {
+  schluessel: string;
+  wert: unknown;
 }
 
 /** Ergänzung: Metadaten eines importierten Kartenpakets (für Re-Import und PDF-Verknüpfung). */

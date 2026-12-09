@@ -3,13 +3,15 @@ import { test as basis, expect, type Page } from '@playwright/test';
 // Abnahmekriterium 8: keine Netzwerkaufrufe außer zum eigenen Hosting.
 // Alle Anfragen des Kontexts (Seiten und Service Worker) werden mitgeschnitten; jede an einen
 // fremden Host lässt den Test scheitern. Bewusst ohne context.route(): Routing umgeht den Service Worker.
-export const test = basis.extend<{ fremdeAnfragen: string[] }>({
-  fremdeAnfragen: [async ({ context, baseURL }, use) => {
+export const test = basis.extend<{ fremdeAnfragen: string[]; erlaubteHosts: string[] }>({
+  // Einzige Ausnahme (Phase 2): mit eingeschalteter KI darf api.anthropic.com angesprochen werden (in Tests gemockt).
+  erlaubteHosts: [[], { option: true }],
+  fremdeAnfragen: [async ({ context, baseURL, erlaubteHosts }, use) => {
     const eigen = new URL(baseURL!).host;
     const fremde: string[] = [];
     context.on('request', (req) => {
       const url = new URL(req.url());
-      if (['http:', 'https:', 'ws:', 'wss:'].includes(url.protocol) && url.host !== eigen) fremde.push(url.href);
+      if (['http:', 'https:', 'ws:', 'wss:'].includes(url.protocol) && url.host !== eigen && !erlaubteHosts.includes(url.host)) fremde.push(url.href);
     });
     await use(fremde);
     expect(fremde, 'Fremde Netzwerkaufrufe').toEqual([]);

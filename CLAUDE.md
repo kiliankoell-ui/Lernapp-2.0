@@ -1,8 +1,11 @@
-# CLAUDE.md – OTA-Lern-App (Phase 1)
+# CLAUDE.md – OTA-Lern-App (Phase 1 + Phase 2)
 
-Verbindliche Quelle: `docs/BAUAUFTRAG_PHASE1.md`. Diese Datei fasst sie für die Arbeit zusammen
-und hält Entscheidungen fest, die beim Bauen getroffen wurden. Bei Widerspruch gilt der Bauauftrag.
-**Bei unklaren Anforderungen Kilian fragen statt raten.**
+Verbindliche Quellen: `docs/BAUAUFTRAG_PHASE1.md` und `docs/BAUAUFTRAG_PHASE2.md` (Phase 2 ändert
+Phase 1 nur, wo sie es ausdrücklich sagt). Diese Datei fasst sie für die Arbeit zusammen und hält
+Entscheidungen fest, die beim Bauen getroffen wurden. Bei Widerspruch gilt der Bauauftrag.
+**Bei unklaren Anforderungen Kilian fragen statt raten.** (Phase 2 wurde nachts ohne Rückfragemöglichkeit
+gebaut; dort getroffene Entscheidungen sind unten mit „(Phase 2, entschieden)“ markiert. Kilian hat sie
+am 2026-12-09 alle bestätigt.)
 
 ## Worum es geht
 
@@ -19,8 +22,20 @@ Ein Code für Surface Pro 7 (Edge), iPad Air und iPhone 14 (Safari). Oberfläche
 - Touch zuerst, Treffflächen ≥ 44 px, Hauptknöpfe in der unteren Bildschirmhälfte (Einhandbedienung).
 - Tastatur: Leertaste = aufdecken, 1–4 = bewerten. Dunkelmodus (auto/an/aus).
 - Layout: eine Spalte bis 899 px; ab 900 px zwei Spalten (Karte links, Quellfolie rechts).
-- Nicht bauen (Phase 2/3): KI, Regel-Import aus PDF, Prüfungsmodus/-kalender, Bild-Verdecken,
-  Volltextsuche, Statistik, Server-Sync. Datenmodell (`herkunft: 'regel' | 'hand' | 'ki'`) lässt sie zu.
+- Nicht bauen (Phase 3): mündliche Fallsimulation, praktische Prüfung, Lernpfade für alle 8
+  Kompetenzschwerpunkte, Lerngruppe, Server-Sync.
+
+## Phase-2-Regeln (Bauauftrag Phase 2 §2)
+
+- **Netzwerk – einzige Ausnahme:** Ist die KI in den Einstellungen eingeschaltet und ein API-Schlüssel
+  hinterlegt, darf die App `https://api.anthropic.com` aufrufen, sonst nichts. Der bestehende
+  Netzwerk-E2E-Test bleibt für „KI aus“ grün; ein zweiter prüft „KI an“ (gemockt, kein echter Schlüssel).
+- **KI-Kosten:** Monatsdeckel 5 € (änderbar). Erreicht → alle KI-Funktionen bis zum Monatsersten gesperrt.
+- **API-Schlüssel** liegt nur in IndexedDB (`kieinstellungen`), nie im Export/Lernstand (Test durchsucht Export).
+- **Herkunft und Status:** `regel`, `ki`, `kartenpaket` → `vorgeschlagen` (Prüf-Warteschlange);
+  von Hand selbst erstellt (`hand`) → sofort `geprueft`.
+- Kleine, offline laufende Abhängigkeiten erlaubt (`minisearch`); kein Anthropic-SDK, `fetch` reicht.
+- Dexie-Schema Version 2 mit Migration; Phase-1-Daten bleiben erhalten (`src/db/migration.test.ts`).
 
 ## Technik
 
@@ -99,6 +114,129 @@ e2e/           Playwright-Tests
   in den Einstellungen erneut anforderbar.
 - `dauerMs` eines Lernereignisses wird auf 60 s gekappt (Pausen verfälschen sonst das Tagesziel).
 
+### Phase 2
+
+- **Schema v2 auf einmal** (Phase 2, entschieden): alle neuen Tabellen (`seitentexte`, `glossar`, `bilder`,
+  `pruefungen`, `probeklausuren`, `kiverbrauch`, `kieinstellungen`) kommen in einer Dexie-Version 2,
+  damit es nur eine Migration gibt. Neue Kartenfelder sind optional.
+- **Seitentexte** werden beim PDF-Import (Bibliothek, „PDF zuordnen“) ausgelesen; für PDFs aus einem
+  Lernstand-ZIP gibt es im Vorschlags-Bildschirm „Text auslesen“. `id = <dokumentId>#<seite>`.
+  Zeilen entstehen aus pdf.js-Textstücken nach Grundlinie (Toleranz: halbe kleinere Schrifthöhe).
+- **Bereinigung** (Phase 2, entschieden): „häufige Zeile“ erst ab mindestens 3 Seiten *und* > 30 %
+  (sonst verschwände bei kurzen PDFs jeder Text). Seitenzahl = „12“, „Seite 12“, „12 / 40“, „Folie 3 von 20“.
+- **Abschnitte** (Phase 2, entschieden): „inhaltsreich“ = mindestens 3 Zeilen nach Bereinigung; „taugt als
+  Titel“ = 2–80 Zeichen, enthält Buchstaben, endet nicht auf Satzzeichen. Erste Seite beginnt immer einen
+  Abschnitt. Der Nutzer verschiebt Grenzen (früher/später/entfernen/neu); Station „je Abschnitt“ ist Standard.
+- **Regeln** (Phase 2, entschieden): Begriffspaar-Richtung „A → B“ = deutsch → Fachbegriff. Klammer-Regel nur
+  für Listenpunkte oder Blöcke aus ≥ 2 solchen Zeilen; Klammern mit Ziffern oder „z. B./ca./vgl.“ zählen nicht.
+  Steckbrief braucht ≥ 2 Feld-Zeilen; Organ = Folientitel (ohne „Steckbrief“); Genitiv-Artikel per Faustregel
+  (weibliche Endungen/Wortliste → „der“, sonst „des“). Aufzählung entfällt, wenn alle Punkte Begriffspaare
+  sind (die Klammer-/Pfeil-Regel deckt sie ab) oder die Überschrift eine Reihenfolge nahelegt (dann nur
+  Reihenfolge-Karte). Nummerierte Liste ohne Reihenfolge-Wort → Aufzählung. Fragen-Karten: `hinten` leer,
+  Hinweis „Antwort ergänzen“ (Annehmen bleibt möglich, Bearbeiten verlangt eine Antwort).
+- **Gleicher Vorschlag auf mehreren Seiten** wird zu einer Karte zusammengeführt (Quelle nennt alle Seiten),
+  ebenso Dubletten-Seiten. Karten-ID `regel/<dokumentId>/<hash>` (stabil → erneutes Vorschlagen legt nichts
+  doppelt an), Widerspruch `regel/<dokumentId>/k/<hash>`.
+- **Glossar** bekommt nur Begriffspaare, deren Karten übernommen wurden (abgewählte Paare bleiben draußen).
+- **Testdaten:** `testdaten/beispiel-folien.json` beschreibt die erfundenen Folien; `npm run beispiel-pdf`
+  erzeugt daraus das PDF (31 Seiten; 1–20 wie Phase 1, 21–31 Regel-Muster, Fußzeile, Dublette S. 26 = S. 24,
+  Widerspruch Länge S. 24 ↔ S. 27).
+- **Navigation** (Phase 2, entschieden): untere Leiste Heute · Lernpfad · Prüfen · Bibliothek · Mehr.
+  „Einstellungen“ und alle neuen Bereiche (Karten, Glossar, Prüfungen, Probeklausur, Statistik, Tutor)
+  liegen unter „Mehr“, damit am iPhone jede Trefffläche groß bleibt. Lupe für die Suche oben (M10).
+- **Eigene Karten** (Phase 2, entschieden): Standard-Station „Eigene Karten › Allgemein“ (Lernpfad `eigene`,
+  entsteht bei Bedarf); neue Stationen in jedem Lernpfad anlegbar. Ohne Unterlage ist die Folienangabe
+  optional. Editor `#/karte/neu?dok=&seite=&station=&typ=&vorne=&hinten=` bzw. `#/karte/<id>`.
+- **Text von der Folie** (Phase 2, entschieden): pdf.js-Textebene über der Folie; die letzte Markierung wird
+  gemerkt (iOS hebt sie beim Tippen auf einen Knopf ggf. auf). „→ Rückseite“ hängt bei Auswahl/Reihenfolge/
+  Zuordnung eine Zeile an die Antwortliste an. Die gezeigte Folie wird automatisch als Quelle ergänzt.
+- **Lücke per Antippen:** Wort antippen → nächste Lücke `{{cN::…}}` (N = höchste + 1); Lücke antippen → wieder Text.
+- **Rückgängig** (Phase 2, entschieden): nur die letzte Bewertung der Sitzung (eine Stufe). Storno-Ereignis
+  übernimmt `bewertung` des Originals, `dauerMs = 0`. Lernzeit zählt die zurückgenommene Bewertung weiter (die
+  Zeit wurde gelernt); Zählungen (neue heute, Bewertungen, Serie, FSRS) nur wirksame Ereignisse. Fällt die
+  letzte wirksame Bewertung weg, wird der FSRS-Cache der Abfrage gelöscht (Abfrage gilt wieder als neu).
+- **Bild-Verdecken** (Phase 2, entschieden): Bild aus Folien-Ausschnitt (Rahmen auf der gerenderten Seite; ohne Rahmen
+  ganze Folie) oder Foto/Bild vom Gerät; lange Kante auf 1600 px verkleinert, WebP (Safari: JPEG-Fallback). Rechtecke
+  relativ (0–1), IDs `o1, o2 …`, Mindestgröße 1,5 % (Antippen erzeugt nichts). Abfrage-IDs `karteId#oN`. Modus „eins“
+  (Standard) / „alle“. Frage-Standard „Was ist hier verdeckt?“. Ersetztes Bild wird gelöscht, wenn keine Karte es nutzt.
+  Im Kartenpaket ist das Bild eine `data:`-URL (`bild`), gespeichert unter `<paket>/bild/<karte>` (Maße 0 = unbekannt).
+  Lernstand mit Bildern ist immer ein ZIP (`bilder/<id>.<endung>`), auch ohne PDFs. Bild-Verdecken kommt nicht in die
+  Probeklausur (dort nicht sinnvoll bewertbar ohne Selbstbewertung je Rechteck).
+- **Volltextsuche** (Phase 2, entschieden): minisearch-Index wird beim Öffnen von `#/suche?q=` aus allen Karten
+  (außer verworfenen), Folientexten und Glossar gebaut (kein dauerhafter Index – bleibt automatisch aktuell).
+  Mehrere Wörter = alle müssen vorkommen (AND). Tippfehler-Toleranz 1 erst ab 4 Zeichen (sonst zu viele Zufallstreffer).
+  Lupe oben rechts auf jedem Bildschirm (außer auf der Suche selbst). Folientreffer → `#/dokument/<id>?seite=n&suche=…`.
+- **Glossar-Bildschirm** (Phase 2, entschieden): unter „Mehr“; sortierbar nach Deutsch oder Fachbegriff; „als Karte“ öffnet
+  den Editor vorausgefüllt (vorne = deutsch, hinten = Fachbegriff, Quelle = Glossar-Seiten).
+- **Prüfungskalender** (Phase 2, entschieden): Countdown in Kalendertagen ab dem heutigen Lerntag (4-Uhr-Grenze).
+  „Stoff bereit“ = sichere / alle nicht verworfenen Karten der zugeordneten Stationen. Lernplan: Einführungstage =
+  heute bis einschließlich Termin − 2 (mindestens 1), empfohlen = ⌈neue Abfragen angenommener Stoffkarten / Tage⌉.
+  „übernehmen“ setzt `einstellungen.neuePlan {wert, bis, pruefungId}`; bis `bis` gilt dieser Wert statt „Neue pro Tag“,
+  danach automatisch wieder die Einstellung. Neue Karten der Stationen des nächsten Termins kommen zuerst (auch ohne
+  übernommenen Plan). Löschen = Markierung `geloescht` (übersteht den Abgleich), entfernt einen zugehörigen Plan.
+  .ics: mit Uhrzeit schwebende Ortszeit und 2 h Dauer, sonst ganztägig; Erinnerung 1 Tag vorher. Vergangene Termine
+  ohne Ergebnis erscheinen auf „Heute“ als Hinweis. Lernstand enthält `pruefungen` (jüngeres `geaendertAm` gewinnt).
+- **Probeklausur** (Phase 2, entschieden): eine Frage je Karte (Lückentext: alle Lücken als Eingabefelder; Vergleich
+  ohne Groß-/Kleinschreibung, Umlaut-Schreibweise und Satzzeichen). Kategorien: neu = keine Abfrage gelernt, sicher =
+  alle Abfragen sicher, sonst unsicher; fehlt eine Gruppe, füllen die anderen auf. Jede Frage 1 Punkt: richtig 1,
+  teilweise 0,5 (mindestens die Hälfte der Lücken/Positionen/Paare bzw. Selbstbewertung), falsch 0; unbeantwortet =
+  falsch; mc nur ganz oder gar nicht. Prozent auf eine Nachkommastelle. **Alle nicht ganz richtigen** Karten (auch
+  „teilweise“) bekommen `schwaeche` (sicherer fürs Lernen). Laufende Klausur nur im Arbeitsspeicher (Neuladen bricht
+  ab). Zeitablauf gibt automatisch ab. Notenschlüssel und „Prüfungs-Lernplan aufheben“ in den Einstellungen.
+- **Meine Schwächen** (Phase 2, entschieden): kein eigener gespeicherter Lernpfad, sondern Karten mit `schwaeche`;
+  Block oben auf „Lernpfad“ mit „Schwächen üben“ (`#/lernen?modus=schwaechen`, alle Abfragen dieser Karten, früheste
+  Fälligkeit zuerst, Bewertungen zählen normal für FSRS). Das Flag fällt nach zwei wirksamen Bewertungen Gut/Leicht in
+  Folge seit der Markierung (über alle Abfragen der Karte, in jeder Sitzungsart). Rückgängig setzt ein bereits
+  entferntes Flag nicht wieder. Lernstand enthält `probeklausuren`; das Flag reist mit der Karte (`geaendertAm`).
+- **Statistik** (Phase 2, entschieden): eigene SVG/HTML-Diagramme nach dem Daten-Visualisierungs-Leitfaden: einfarbige
+  Balken (Blau `#257de0`, dunkel `#338ced`), Kartenbestand als geordnete Blau-Rampe hell → dunkel (je Modus eigene,
+  geprüfte Stufen), Ziellinie gestrichelt, Tooltip bei Hover/Antippen, „Als Tabelle“ unter jedem Diagramm. Lernzeit zählt
+  wie „Heute“ auch zurückgenommene Bewertungen. Prognose: überfällige Abfragen zählen zu heute. Trefferquote: Wiederholung =
+  jede wirksame Bewertung einer Abfrage außer der ersten. Bestand in **Abfragen** angenommener Karten (FSRS-Stand gilt je
+  Abfrage): neu / Lernschritte (Learning, Relearning) / Wiederholung / sicher.
+- **KI-Funktionen** (Phase 2, entschieden): Standardmodell = kleinstes aktuelles Modell `claude-haiku-5-5`, wählbar auch
+  Sonnet 5.5 / Opus 5.5 (Tutor eigenes Modell). Preise in US-Dollar je 1 Mio. Token von der Anthropic-Preisliste (Stand 2026-11:
+  Haiku 0,10/0,50 $, Sonnet 2/10 $, Opus 4/20 $), Euro = Dollar × Kurs (Standard 0,86, änderbar); Haikus Aufpreis über 100 K Token
+  Eingabe ist nicht abgebildet (unsere Anfragen sind klein). Alles liegt nur in `kieinstellungen` (Schlüssel `ki`), nie im Lernstand;
+  `kiverbrauch` bleibt ebenfalls auf dem Gerät (Budget je Gerät – das Anbieter-Limit deckt den Rest). Kostenschätzung = Zeichen/4
+  **+ 25 % Aufschlag** (deutsche Fachsprache braucht mehr Token) + volle maximale Ausgabe; laufende Aufrufe werden vorgemerkt,
+  damit parallele Aufrufe den Deckel nicht gemeinsam reißen. Gesperrt, sobald Verbrauch ≥ Deckel (bis Monatserster, lokale Zeit).
+  Max. Ausgabe je Zweck: Vorschlagen 6000, Erklären 1500, Tutor 2000, Bewerten 800, Test 200 (inkl. Denkschritte; `effort` medium
+  beim Vorschlagen, sonst low). `anthropic-version: 2023-06-01`, kein SDK. Fehlgeschlagene Aufrufe kosten nichts und werden nicht verbucht.
+  Meldet die API eine längere Modellbezeichnung (Datumszusatz), gilt der Preis des Eintrags, mit dem sie beginnt, sonst der
+  des angefragten Modells. **„Alles löschen“ behält den KI-Verbrauch des laufenden Monats** (nur Zeit/Modell/Token/Betrag),
+  sonst ließe sich der Deckel durch Löschen umgehen; Schlüssel und Einstellungen werden gelöscht. (Sicherheitsprüfung 2026-12-09)
+- **Lernstand-Import Bilder:** nur `image/webp`, `image/jpeg`, `image/png` (mehr erzeugt die App nicht).
+- **KI-Vorschläge** (Phase 2, entschieden): bereinigter Seitentext, abschnittsweise in Paketen ≤ 5 Seiten; Antwort als JSON
+  `{karten:[…]}` (basic/cloze/mc/reihenfolge/zuordnung, `seiten` Pflicht und innerhalb des Pakets), zod-geprüft, ungültige verworfen.
+  Ziel = Lernpfad des Dokuments wie beim Regel-Import (`regel/<dokumentId>`), Station je Abschnitt. ID `ki/<dokumentId>/<hash>`
+  (erzwungenes Neuauswerten legt gleiche Karten nicht doppelt an). Merker `kiAusgewertet` je Seite erst nach erfolgreichem Aufruf.
+- **Erklär mir das / Antwort bewerten / Tutor** (Phase 2, entschieden): Erklären beim Lernen nach dem Aufdecken und im Karten-Editor.
+  Antwort bewerten nur bei basic: beim Lernen optionales Antwortfeld (Tastatur-Diktat genügt), KI-Ergebnis richtig/teilweise/falsch
+  → Vorschlag Gut/Schwer/Nochmal (änderbar); in der Probeklausur setzt es die Selbstbewertung vor (änderbar). Tutor unter „Mehr“:
+  Volltextsuche ohne Füllwörter (AND, sonst ODER) wählt 5 Folien als [Q1]–[Q5]; Belege werden zu Links `#/dokument/<id>?seite=n`;
+  Verlauf nur im Arbeitsspeicher, die letzten 6 Nachrichten gehen als Kontext mit. KI-Knöpfe erscheinen nur, wenn KI an + Schlüssel da.
+- **E2E mit KI:** Fixture-Option `erlaubteHosts` (nur `api.anthropic.com` in `ki.spec.ts`), Messages-API per `page.route` gemockt,
+  Service Worker dort blockiert. Alle anderen Specs bleiben bei „keine fremden Anfragen“.
+- **Erste Schritte** (Phase 2, entschieden): keine blockierende Einblendung, sondern eine blätterbare Karte (3 Schritte) oben auf
+  „Heute“ – erscheint beim ersten Start, solange keine Karten da sind, bis „Los geht’s“/„Überspringen“ (`meta.ersteSchritte =
+  'erledigt'`); „Erste Schritte erneut zeigen“ in den Einstellungen setzt `'zeigen'` (dann auch mit Karten sichtbar).
+- **Erinnerung** (Phase 2, entschieden): Zeile über dem Lernen-Knopf auf „Heute“ („Noch N Minuten bis zum Tagesziel.“ bzw. „Tagesziel
+  erreicht“), nur wenn es etwas zu lernen gibt. **Keine Benachrichtigungen:** Ohne Server/Push feuert die Notification-API nur bei
+  geöffneter App – das wäre keine echte Erinnerung, deshalb weggelassen (Bauauftrag erlaubt das).
+- **Sitzung** (Phase 2, entschieden): Fortschritt = bewertet / (bewertet + noch offene Abfragen inkl. vorgezogener Lernschritte), wird
+  nach jeder Bewertung neu berechnet (wiederkehrende Lernschritte verlängern die Sitzung ehrlich); im 5-Minuten-Modus läuft der Balken
+  mit der Zeit, im Schwächen-Modus gibt es keinen. Abschluss: Lernzeit (Summe der gekappten Dauern), Trefferquote (Gut/Leicht wie in
+  der Statistik), Verteilung der vier Bewertungen; Rückgängig nimmt die letzte Bewertung auch aus der Zusammenfassung.
+- **Schriftgröße** (Phase 2, entschieden): Grundschrift 17 / 19,5 / 22 px über `html[data-schrift]` (alles in rem skaliert mit).
+  Fokusrahmen 3 px in Akzentfarbe für alle fokussierbaren Elemente (`:focus-visible`, Segmente/Schalter per `:focus-within`).
+  E2E prüft auf allen Hauptseiten, dass jedes Bedienelement einen zugänglichen Namen hat.
+- **Leistung** (Phase 2, entschieden): Messdaten aus `src/test/leistungsdaten.ts` (erfunden); Unit-Test misst Filtern/Index/Suche,
+  E2E schreibt 5.000 Karten + 2.000 Folien direkt in die IndexedDB und misst Kartenbrowser (Laden < 3 s, Filtern < 1 s) und Suche
+  (Öffnen inkl. Indexaufbau < 5 s, neue Anfrage < 1,5 s). Gemessen (Chromium, Cloud-Container): ~0,5 s / 0,03 s / ~1 s / 0,04 s.
+- **Kartenbrowser:** 50 Karten je Seite („Weitere anzeigen“); Station ändern gilt als Bearbeitung
+  (`bearbeitet = true`, Paket-Re-Import überschreibt nicht).
+
 ## Meilensteine (Bauauftrag §9)
 
 | Nr. | Inhalt | Fertig, wenn | Stand |
@@ -109,6 +247,15 @@ e2e/           Playwright-Tests
 | M4 | Lernen mit FSRS, fünf Kartentypen, Melden, Tastenkürzel, 5-Minuten-Modus | Sitzung mit allen Typen läuft durch | erledigt |
 | M5 | Heute-Bildschirm, Tagesziel, Serie mit Jokern, neue pro Tag, Hinweise | Zahlen stimmen mit Testdatensatz | erledigt |
 | M6 | Lernstand-Export/-Import, Speicherstatus, Alles löschen | Abgleich zweier Browser ohne Verlust/Doppelungen | erledigt |
+| M7 | Seitentexte, Bereinigung, Dubletten, Regel-Import, Widersprüche, Glossar | erwartete Vorschläge je Regel, Fußzeile/Dublette weg, Widerspruch erkannt | erledigt |
+| M8 | Karten-Editor, Text von Folie, Lücke per Antippen, Kartenbrowser, Rückgängig | Karte aus Folientext, Bewertung zurückgenommen, Abgleich korrekt | erledigt |
+| M9 | Bild-Verdecken | 3 Verdeckungen = 3 Abfragen; Touch-E2E | erledigt |
+| M10 | Volltextsuche, Glossar-Bildschirm | „oesophagus“ findet „Ösophagus“ | erledigt |
+| M11 | Prüfungskalender, Countdown, Lernplan, .ics | Empfehlung stimmt, .ics importierbar | erledigt |
+| M12 | Probeklausur, Auswertung, Schwächen-Pfad | Zeitlimit, Note, Schwächen-Pfad | erledigt |
+| M13 | Statistik | Diagramme mit Testdatensatz korrekt | erledigt |
+| M14 | KI-Funktionen mit Budget | gemockte Aufrufe, Budgetsperre 5 €, ohne KI keine Netzaufrufe | erledigt |
+| M15 | Feinschliff | Erste Schritte, Sitzungsabschluss, Schriftgröße, Leistungstest | erledigt |
 
 Nach jedem Meilenstein: `npm run lint && npm run test && npm run test:e2e` grün, kurzer Bericht, Commit.
 
@@ -123,6 +270,9 @@ Nach jedem Meilenstein: `npm run lint && npm run test && npm run test:e2e` grün
 7. Alle Playwright-Tests in Chromium und WebKit
 8. Keine Netzwerkaufrufe außer eigenem Hosting → E2E mit Request-Abfangen
 9. Einhandbedienung iPhone 14 → E2E prüft Lage der Hauptknöpfe
+
+Phase 2 (§6): 2. Migration → `src/db/migration.test.ts` · 3. Regel-Vorschläge mit Seitenangaben →
+`regelimport.test.ts`, E2E `regelimport.spec.ts` · M8 → `karten.test.ts`, `rueckgaengig.test.ts`, E2E `editor.spec.ts` · M9 → `bilder.test.ts`, E2E `bildverdecken.spec.ts` · M10 → `suche.test.ts`, E2E `suche.spec.ts` · M11 → `pruefungen.test.ts`, E2E `pruefungen.spec.ts` · M12 → `probeklausur.test.ts`, E2E `probeklausur.spec.ts` · M13 → `statistik.test.ts`, E2E `statistik.spec.ts` · M14 → `ki.test.ts` (Kosten, Budgetgrenze, Monatswechsel, Schema, Schlüssel nicht im Export), E2E `ki.spec.ts` · M15 → `sitzung.test.ts`, `leistung.test.ts`, E2E `feinschliff.spec.ts`
 
 ## Konventionen
 

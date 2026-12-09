@@ -2,7 +2,9 @@ import type { Card } from 'ts-fsrs';
 import type { LernDb } from '../db/db';
 import type { Bewertung, Karte, Lernereignis, Lernpfad } from '../db/typen';
 import { abfragenFuerKarte, type Abfrage } from './abfragen';
-import { bewerte, normalisiereCard, speicherbar } from './fsrs';
+import { bewerte, normalisiereCard, speicherbar, spieleAb, wirksameEreignisse } from './fsrs';
+import { aktualisiereSchwaeche } from './probeklausur';
+import { vorrangStationen } from './pruefungen';
 import { lerntagBeginn, naechsterLerntagBeginn } from './zeit';
 
 /** Lernkarten mit Kurzzeit-Schritten dürfen bis zu 20 Minuten vorgezogen werden (wie Anki). */
@@ -20,6 +22,8 @@ export interface WarteschlangenEingabe {
   jetzt: Date;
   /** Zuletzt gezeigte Abfrage – wird nicht sofort wiederholt, wenn es Alternativen gibt. */
   zuletzt?: string;
+  /** Stationen (`lernpfadId/stationId`), deren neue Karten zuerst kommen (Stoff der nächsten Prüfung). */
+  vorrang?: Set<string>;
 }
 
 export interface Warteschlange {
@@ -62,6 +66,12 @@ export function baueWarteschlange(e: WarteschlangenEingabe): Warteschlange {
     }
   }
   faellig.sort((x, y) => x.due - y.due);
+  if (e.vorrang?.size) {
+    const v = e.vorrang;
+    const station = new Map(aktiv.map((k) => [k.id, `${k.lernpfadId}/${k.stationId}`]));
+    const prio = (a: Abfrage) => (v.has(station.get(a.karteId) ?? '') ? 0 : 1);
+    neuAlle.sort((x, y) => prio(x) - prio(y)); // stabil: innerhalb der Gruppen bleibt die Stationsreihenfolge
+  }
   bald.sort((x, y) => x.due - y.due);
   const neuVerfuegbar = Math.max(0, e.neueProTag - e.neueHeute);
   return {
@@ -81,10 +91,11 @@ export function naechsteAbfrage(e: WarteschlangenEingabe): Abfrage | null {
 }
 
 /** Abfragen, die heute erstmals gelernt wurden (erstes Ereignis liegt im heutigen Lerntag). */
-export function neueAbfragenHeute(ereignisse: Pick<Lernereignis, 'abfrageId' | 'zeitpunkt'>[], jetzt: Date): Set<string> {
+export function neueAbfragenHeute(ereignisse: (Pick<Lernereignis, 'abfrageId' | 'zeitpunkt'> & { id?: string; storniert?: string })[], jetzt: Date): Set<string> {
   const beginn = lerntagBeginn(jetzt).toISOString();
   const erstes = new Map<string, string>();
-  for (const ev of ereignisse) {
+  const wirksam = ereignisse.some((e) => e.storniert) ? wirksameEreignisse(ereignisse.map((e, i) => ({ ...e, id: e.id ?? `#${i}` }))) : ereignisse;
+  for (const ev of wirksam) {
     const alt = erstes.get(ev.abfrageId);
     if (!alt || ev.zeitpunkt < alt) erstes.set(ev.abfrageId, ev.zeitpunkt);
   }
@@ -93,10 +104,11 @@ export function neueAbfragenHeute(ereignisse: Pick<Lernereignis, 'abfrageId' | '
 
 /** Liest alles, was für die Warteschlange nötig ist, frisch aus der Datenbank. */
 export async function ladeWarteschlangenEingabe(d: LernDb, neueProTag: number, jetzt: Date, zuletzt?: string): Promise<WarteschlangenEingabe> {
-  const [karten, lernpfade, fsrs] = await Promise.all([
+  const [karten, lernpfade, fsrs, pruefungen] = await Promise.all([
     d.karten.where('status').equals('geprueft').toArray(),
     d.lernpfade.toArray(),
     d.fsrs.toArray(),
+    d.pruefungen.toArray(),
   ]);
   const heute = await d.lernereignisse.where('zeitpunkt').aboveOrEqual(lerntagBeginn(jetzt).toISOString()).toArray();
   const kandidaten = [...new Set(heute.map((e) => e.abfrageId))];
@@ -105,7 +117,7 @@ export async function ladeWarteschlangenEingabe(d: LernDb, neueProTag: number, j
     : [];
   const neueHeute = neueAbfragenHeute([...heute, ...fruehere], jetzt).size;
   return {
-    karten, lernpfade, neueProTag, neueHeute, jetzt, zuletzt,
+    karten, lernpfade, neueProTag, neueHeute, jetzt, zuletzt, vorrang: vorrangStationen(pruefungen, jetzt),
     zustaende: new Map(fsrs.map((z) => [z.abfrageId, normalisiereCard(z.card)])),
   };
 }
@@ -136,7 +148,31 @@ export async function bewerteAbfrage(d: LernDb, e: BewertungsEingabe): Promise<{
     await d.lernereignisse.add(ereignis);
     await d.fsrs.put({ abfrageId: e.abfrage.abfrageId, karteId: e.abfrage.karteId, card: speicherbar(card) });
   });
+  await aktualisiereSchwaeche(d, e.abfrage.karteId, e.jetzt);
   return { ereignis, card };
+}
+
+/**
+ * Rückgängig: neutralisiert ein Lernereignis durch ein Storno-Ereignis (nur anhängen, kein Löschen) und
+ * berechnet den FSRS-Zustand der Abfrage aus den verbleibenden Ereignissen neu.
+ */
+export async function storniereEreignis(d: LernDb, ereignisId: string, geraet: string, jetzt: Date): Promise<Lernereignis | null> {
+  let storno: Lernereignis | null = null;
+  await d.transaction('rw', d.lernereignisse, d.fsrs, async () => {
+    const alt = await d.lernereignisse.get(ereignisId);
+    if (!alt || alt.storniert) return;
+    const alle = await d.lernereignisse.where('abfrageId').equals(alt.abfrageId).toArray();
+    if (alle.some((e) => e.storniert === ereignisId)) return;
+    storno = {
+      id: crypto.randomUUID(), karteId: alt.karteId, abfrageId: alt.abfrageId, zeitpunkt: jetzt.toISOString(),
+      bewertung: alt.bewertung, dauerMs: 0, geraet: geraet || 'unbekannt', storniert: ereignisId,
+    };
+    await d.lernereignisse.add(storno);
+    const card = spieleAb([...alle, storno]);
+    if (card) await d.fsrs.put({ abfrageId: alt.abfrageId, karteId: alt.karteId, card: speicherbar(card) });
+    else await d.fsrs.delete(alt.abfrageId);
+  });
+  return storno;
 }
 
 /** Kurzform eines Intervalls für die Anzeige unter den Bewertungsknöpfen. */

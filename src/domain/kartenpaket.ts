@@ -2,6 +2,7 @@ import { z } from 'zod';
 import type { LernDb } from '../db/db';
 import type { Karte, Konflikt, Lernpfad, Paket } from '../db/typen';
 import { lueckenNummern } from './cloze';
+import { ausDatenUrl } from './bilder';
 
 // Schema für *.kartenpaket.json (Bauauftrag §5).
 
@@ -23,6 +24,9 @@ const basisKarte = {
   konflikte: z.array(text).optional(),
 };
 
+const anteil = z.number().min(0).max(1);
+export const verdeckungSchema = z.object({ id: z.string().regex(/^o\d+$/), x: anteil, y: anteil, b: anteil, h: anteil, text: z.string().optional() });
+
 const karteSchema = z.discriminatedUnion('typ', [
   z.object({ ...basisKarte, typ: z.literal('basic'), hinten: text }),
   z.object({ ...basisKarte, typ: z.literal('cloze') }),
@@ -34,6 +38,13 @@ const karteSchema = z.discriminatedUnion('typ', [
   z.object({
     ...basisKarte, typ: z.literal('zuordnung'),
     paare: z.array(z.object({ element: text, gruppe: text })).min(2),
+  }),
+  z.object({
+    ...basisKarte, typ: z.literal('bildverdecken'),
+    /** Bild als data:-URL (image/webp, image/jpeg oder image/png, Base64) */
+    bild: z.string().startsWith('data:image/'),
+    verdeckungen: z.array(verdeckungSchema).min(1),
+    modus: z.enum(['eins', 'alle']).default('eins'),
   }),
 ]);
 
@@ -76,6 +87,12 @@ export const kartenpaketSchema = z.object({
     if (k.typ === 'mc' && k.richtig.some((r) => r >= k.optionen.length)) {
       ctx.addIssue({ code: 'custom', path: [...pfad, 'richtig'], message: 'Richtige Antwort verweist auf eine Option, die es nicht gibt' });
     }
+    if (k.typ === 'bildverdecken' && !ausDatenUrl(k.bild)) {
+      ctx.addIssue({ code: 'custom', path: [...pfad, 'bild'], message: 'Bild ist keine gültige data:-URL (WebP, JPEG oder PNG, Base64)' });
+    }
+    if (k.typ === 'bildverdecken' && new Set(k.verdeckungen.map((v) => v.id)).size !== k.verdeckungen.length) {
+      ctx.addIssue({ code: 'custom', path: [...pfad, 'verdeckungen'], message: 'Rechteck-IDs kommen doppelt vor' });
+    }
     if (k.typ === 'zuordnung' && new Set(k.paare.map((x) => x.gruppe)).size < 2) {
       ctx.addIssue({ code: 'custom', path: [...pfad, 'paare'], message: 'Zuordnung braucht mindestens zwei Gruppen' });
     }
@@ -108,7 +125,7 @@ function meldung(issue: z.core.$ZodIssue): string {
     case 'invalid_value':
       return `hat einen ungültigen Wert (erlaubt: ${issue.values.map((v) => JSON.stringify(v)).join(', ')})`;
     case 'invalid_union':
-      return 'hat einen unbekannten Kartentyp (erlaubt: basic, cloze, mc, reihenfolge, zuordnung)';
+      return 'hat einen unbekannten Kartentyp (erlaubt: basic, cloze, mc, reihenfolge, zuordnung, bildverdecken)';
     case 'too_small':
       return issue.origin === 'array' ? `braucht mindestens ${issue.minimum} Einträge` : 'ist leer oder zu klein';
     case 'custom':
@@ -163,11 +180,14 @@ function inhaltAusPaket(p: Kartenpaket, k: Kartenpaket['karten'][number]): Karte
   if (k.typ === 'mc') { basis.optionen = k.optionen; basis.richtig = [...k.richtig].sort((a, b) => a - b); }
   if (k.typ === 'reihenfolge') basis.elemente = k.elemente;
   if (k.typ === 'zuordnung') basis.paare = k.paare;
+  if (k.typ === 'bildverdecken') { basis.bildId = paketBildId(p.paket.id, k.id); basis.verdeckungen = k.verdeckungen; basis.modus = k.modus; }
   return basis;
 }
 
+export const paketBildId = (paketId: string, karteId: string) => `${paketId}/bild/${karteId}`;
+
 const INHALTSFELDER = ['lernpfadId', 'stationId', 'typ', 'vorne', 'hinten', 'optionen', 'richtig', 'elemente',
-  'paare', 'quelle', 'hinweis', 'konfliktIds'] as const;
+  'paare', 'quelle', 'hinweis', 'konfliktIds', 'bildId', 'verdeckungen', 'modus'] as const;
 
 export function gleicherInhalt(a: Partial<Karte>, b: Partial<Karte>): boolean {
   return INHALTSFELDER.every((f) => JSON.stringify(a[f] ?? null) === JSON.stringify(b[f] ?? null));
@@ -189,7 +209,7 @@ export async function uebernehmeKartenpaket(p: Kartenpaket, d: LernDb, jetzt: Da
   const zeit = jetzt.toISOString();
   const bericht: ImportBericht = { paketTitel: p.paket.titel, neu: 0, aktualisiert: 0, uebersprungen: 0 };
 
-  await d.transaction('rw', [d.karten, d.lernpfade, d.konflikte, d.pakete], async () => {
+  await d.transaction('rw', [d.karten, d.lernpfade, d.konflikte, d.pakete, d.bilder], async () => {
     const lernpfad: Lernpfad = {
       id: p.lernpfad.id, titel: p.lernpfad.titel, schwerpunkte: p.lernpfad.schwerpunkte,
       stationen: [...p.lernpfad.stationen].sort((a, b) => a.reihenfolge - b.reihenfolge),
@@ -213,6 +233,10 @@ export async function uebernehmeKartenpaket(p: Kartenpaket, d: LernDb, jetzt: Da
 
     for (const k of p.karten) {
       const inhalt = inhaltAusPaket(p, k);
+      if (k.typ === 'bildverdecken') {
+        const bild = ausDatenUrl(k.bild)!;
+        await d.bilder.put({ id: inhalt.bildId!, daten: bild.daten, mime: bild.mime, breite: 0, hoehe: 0, erstelltAm: zeit });
+      }
       const alt = await d.karten.get(inhalt.id);
       if (!alt) {
         await d.karten.add({ ...inhalt, herkunft: 'kartenpaket', status: 'vorgeschlagen', geaendertAm: zeit });
