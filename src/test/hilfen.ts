@@ -22,3 +22,9 @@ export function testFolien(): SeitenInhalt[] {
   const { seiten } = JSON.parse(readFileSync(resolve(__dirname, '../../testdaten/beispiel-folien.json'), 'utf8')) as { seiten: string[][] };
   return seiten.map((zeilen, i) => ({ seite: i + 1, zeilen: [...zeilen, String(i + 1)] }));
 }
+
+/** Phase 3: erfundene Folienstruktur (testdaten/folien-struktur.json) für Regressionstests des Regel-Imports. */
+export function strukturFolien(): SeitenInhalt[] {
+  const { seiten } = JSON.parse(readFileSync(resolve(__dirname, '../../testdaten/folien-struktur.json'), 'utf8')) as { seiten: string[][] };
+  return seiten.map((zeilen, i) => ({ seite: i + 1, zeilen }));
+}

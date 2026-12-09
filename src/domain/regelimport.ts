@@ -1,9 +1,18 @@
-// Regel-Import aus PDF-Text (Bauauftrag Phase 2, §3.1): ohne KI aus Folientext Kartenvorschläge erzeugen.
-// Alles hier ist rein (keine Datenbank, keine Zeit); jede Regel ist eine eigene, getestete Funktion.
+// Regel-Import aus PDF-Text (Bauauftrag Phase 2 §3.1, überarbeitet in Phase 3 §3.1 „Regel-Import 2.0“):
+// ohne KI aus Folientext Kartenvorschläge erzeugen. Alles hier ist rein (keine Datenbank, keine Zeit);
+// jede Regel ist eine eigene, getestete Funktion. Befund-Nummern (B1 …) beziehen sich auf Phase 3 §3.1.
+
+/** Lage einer Zeile auf der Folie (aus pdf.js; fehlt bei Seiten, die vor Phase 3 ausgelesen wurden). */
+export interface ZeilenLayout {
+  x: number;
+  h: number;
+}
 
 export interface SeitenInhalt {
   seite: number;
   zeilen: string[];
+  /** parallel zu `zeilen` */
+  layout?: (ZeilenLayout | null)[];
 }
 
 export type RegelName = 'pfeil' | 'klammer' | 'steckbrief' | 'aufzaehlung' | 'reihenfolge' | 'frage';
@@ -30,10 +39,16 @@ export interface Vorschlag {
   abschnitt?: string;
   /** Begriffspaar (Regeln pfeil und klammer) → Glossar */
   begriff?: { deutsch: string; fachbegriff: string };
-  /** Steckbrief-Angabe (für Widersprüche) */
-  steckbrief?: { organ: string; feld: string; wert: string };
+  /** Steckbrief-Angabe (für Widersprüche); `teil` z. B. „Pars cervicalis“ oder „Arteriell“ */
+  steckbrief?: { organ: string; teil?: string; feld: string; wert: string };
   /** Schlüssel des Widerspruchs, falls diese Angabe einer anderen Seite widerspricht */
   konflikt?: string;
+  /** Phase 3: Quellzeilen für „Warum?“ */
+  quellzeilen: string[];
+  /** Phase 3: normalisierte Überschrift (für Regel-Feedback) */
+  muster: string;
+  /** Phase 3: Kennzeichen wie „Beziehung“ */
+  kennzeichen?: string;
 }
 
 export interface KonfliktVorschlag {
@@ -53,6 +68,20 @@ export interface Abschnitt {
   start: number;
   ende: number;
   titel: string;
+  /** Phase 3 (B3): Index in `foliensaetze` */
+  foliensatz?: number;
+}
+
+export interface Foliensatz {
+  start: number;
+  ende: number;
+  titel: string;
+}
+
+/** B12: Seite mit Beschriftungs-Aufgabe → Vorschlag „Bild-Verdecken anlegen“ */
+export interface BildKandidat {
+  seite: number;
+  text: string;
 }
 
 // ---------- Hilfen ----------
@@ -83,16 +112,26 @@ export function jaccard(a: Set<string>, b: Set<string>): number {
   return schnitt / (a.size + b.size - schnitt);
 }
 
-const LISTEN_MARKER = /^\s*(?:[•\-–▪◦○●*·►]|\d{1,2}[.)])\s+/;
+/** Anteil der kleineren Wortmenge, der in der größeren enthalten ist. */
+export function containment(a: Set<string>, b: Set<string>): number {
+  const [klein, gross] = a.size <= b.size ? [a, b] : [b, a];
+  if (!klein.size) return 0;
+  let schnitt = 0;
+  for (const w of klein) if (gross.has(w)) schnitt++;
+  return schnitt / klein.size;
+}
+
+const LISTEN_MARKER = /^\s*(?:[•\-–▪◦○●*·►✓➢→]|\d{1,2}[.)])\s+/;
 const NUMMER_MARKER = /^\s*\d{1,2}[.)]\s+/;
 
 export const istListenpunkt = (z: string) => LISTEN_MARKER.test(z);
 export const ohneMarker = (z: string) => z.replace(LISTEN_MARKER, '').trim();
 
-const FELD = /^([\p{Lu}][\p{L}\-/]*(?:\s[\p{L}\-/]+){0,2})\s*:\s*(\S.*)$/u;
+const FELD = /^([\p{Lu}][\p{L}\-/]*(?:\s[\p{L}\-/.]+){0,2})\s*:\s*(\S.*)$/u;
 const PFEIL = /^(.+?)\s*(?:→|->|=>|⇒)\s*(.+)$/;
+const wortZahl = (t: string) => t.split(/\s+/).filter(Boolean).length;
 
-// ---------- Bereinigung ----------
+// ---------- Bereinigung (B1) ----------
 
 export const HAEUFIG_AB = 0.3;
 
@@ -100,231 +139,623 @@ function zeileNorm(z: string): string {
   return z.replace(/\s+/g, ' ').trim();
 }
 
+/** B1: Zeile ohne Zahlen (und Trennzeichen) am Anfang und Ende – Fußzeilen mit wechselnder Seitenzahl gleichen sich dann. */
+export function zeilenKern(z: string): string {
+  return z.replace(/^[\d\s/|.,:;\-–]+/, '').replace(/[\s/|.,:;\-–\d]+$/, '').toLowerCase().replace(/\s+/g, ' ');
+}
+
 /** Reine Seitenzahl („12“, „Seite 12“, „12 / 40“, „Folie 3 von 20“). */
 export function istSeitenzahl(z: string): boolean {
   return /^(?:(?:seite|folie|s\.)\s*)?\d{1,4}(?:\s*(?:\/|von)\s*\d{1,4})?$/i.test(z.trim());
 }
 
-/** Zeilen mit Quellenangabe oder nur einer URL. */
+/** Zeilen mit Quellenangabe, nur einer URL oder Browser-Resten („… – Google Suche“). */
 export function istQuelleOderUrl(z: string): boolean {
   const t = z.trim();
-  return /^quelle\s*:/i.test(t) || /^(?:https?:\/\/|www\.)\S+$/i.test(t);
+  return /^quelle\s*:/i.test(t) || /^(?:https?:\/\/|www\.)\S+$/i.test(t) || /[-–—]\s*google[- ]suche$/i.test(t);
 }
 
 /**
- * Entfernt Zeilen, die auf mehr als 30 % der Seiten gleich vorkommen (Fußzeilen), reine Seitenzahlen,
- * Quellenangaben und reine URLs. Häufigkeit zählt erst ab drei Seiten (sonst verschwände bei kurzen
- * Dokumenten jeder Text).
+ * Häufig = auf mindestens 3 Seiten und auf mehr als 30 % aller Seiten. Bei zusammengefügten Foliensätzen hat
+ * jeder Satz seine eigene Fußzeile: dann reicht es, wenn die Zeile auf mindestens 8 Seiten und auf mehr als
+ * der Hälfte der Seiten zwischen ihrem ersten und letzten Vorkommen steht.
  */
-export function bereinigeSeiten(seiten: SeitenInhalt[]): SeitenInhalt[] {
-  const zaehler = new Map<string, number>();
-  for (const s of seiten) {
-    for (const z of new Set(s.zeilen.map(zeileNorm))) zaehler.set(z, (zaehler.get(z) ?? 0) + 1);
-  }
-  const grenze = seiten.length * HAEUFIG_AB;
-  const haeufig = new Set([...zaehler].filter(([, n]) => n >= 3 && n > grenze).map(([z]) => z));
-  return seiten.map((s) => ({
-    seite: s.seite,
-    zeilen: s.zeilen.map(zeileNorm).filter((z) => z && !haeufig.has(z) && !istSeitenzahl(z) && !istQuelleOderUrl(z)),
-  }));
+function istHaeufig(seitenIdx: number[], gesamt: number): boolean {
+  const n = seitenIdx.length;
+  if (n < 3) return false;
+  if (n > gesamt * HAEUFIG_AB) return true;
+  const spanne = seitenIdx[n - 1]! - seitenIdx[0]! + 1;
+  return n >= 8 && n > spanne * 0.5;
 }
 
-// ---------- Abschnitte (Foliensätze) ----------
+export interface Fusszeilen {
+  /** häufige Zeilenkerne (ganze Zeile) */
+  kerne: Set<string>;
+  /** häufige Wort-Präfixe (mindestens 3 Wörter) */
+  praefixe: string[];
+}
+
+/** B1: Fußzeilen finden – gleiche Zeilenkerne oder gleiche Anfänge (≥ 3 Wörter) auf vielen Seiten. */
+export function findeFusszeilen(seiten: SeitenInhalt[]): Fusszeilen {
+  const kernSeiten = new Map<string, number[]>();
+  const praefixSeiten = new Map<string, number[]>();
+  seiten.forEach((s, i) => {
+    const kerne = new Set(s.zeilen.map(zeilenKern).filter((k) => k.length >= 3 && /\p{L}/u.test(k)));
+    const praefixe = new Set<string>();
+    for (const k of kerne) {
+      const w = k.split(' ');
+      for (let n = 3; n <= Math.min(6, w.length); n++) praefixe.add(w.slice(0, n).join(' '));
+    }
+    for (const k of kerne) kernSeiten.set(k, [...(kernSeiten.get(k) ?? []), i]);
+    for (const p of praefixe) praefixSeiten.set(p, [...(praefixSeiten.get(p) ?? []), i]);
+  });
+  const kerne = new Set([...kernSeiten].filter(([, l]) => istHaeufig(l, seiten.length)).map(([k]) => k));
+  const praefixe = [...praefixSeiten].filter(([p, l]) => p.length >= 8 && istHaeufig(l, seiten.length)).map(([p]) => p)
+    // nur die kürzesten (ein längeres häufiges Präfix ist im kürzeren enthalten)
+    .sort((a, b) => a.length - b.length)
+    .filter((p, i, alle) => !alle.slice(0, i).some((q) => p.startsWith(q + ' ')));
+  return { kerne, praefixe };
+}
+
+export function istFusszeile(z: string, f: Fusszeilen): boolean {
+  const k = zeilenKern(z);
+  return f.kerne.has(k) || f.praefixe.some((p) => k === p || k.startsWith(p + ' '));
+}
+
+function filtereSeite(s: SeitenInhalt, behalten: (z: string, i: number) => boolean): SeitenInhalt {
+  const zeilen: string[] = [];
+  const layout: (ZeilenLayout | null)[] = [];
+  s.zeilen.forEach((z, i) => {
+    const n = zeileNorm(z);
+    if (n && behalten(n, i)) { zeilen.push(n); layout.push(s.layout?.[i] ?? null); }
+  });
+  return s.layout ? { seite: s.seite, zeilen, layout } : { seite: s.seite, zeilen };
+}
+
+/**
+ * Entfernt Fußzeilen (B1, auch mit wechselnder Seitenzahl und als gemeinsamer Anfang), reine Seitenzahlen,
+ * Quellenangaben, URLs und Browser-Reste. Häufigkeit zählt erst ab drei Seiten.
+ */
+export function bereinigeSeiten(seiten: SeitenInhalt[], fuss = findeFusszeilen(seiten)): SeitenInhalt[] {
+  return seiten.map((s) => filtereSeite(s, (z) => !istFusszeile(z, fuss) && !istSeitenzahl(z) && !istQuelleOderUrl(z)));
+}
+
+// ---------- Folgezeilen (B8) ----------
+
+const ENDET_OFFEN = /(?:,|\bund|\boder|&|-|\bdie|\bder|\bdas|\bin|\bmit|\bzur?|\bvon)$/i;
+
+/**
+ * B8: Umbrochene Folgezeilen gehören zum vorigen Aufzählungspunkt bzw. Feld-Wert: Zeilen ohne
+ * Aufzählungszeichen, die eingerückt sind (x größer als beim Punkt) oder klein beginnen,
+ * oder deren Vorgänger offen endet (Komma, „und“ …).
+ */
+export function fuegeFolgezeilenZusammen(s: SeitenInhalt): SeitenInhalt {
+  const zeilen: string[] = [];
+  const layout: (ZeilenLayout | null)[] = [];
+  let vorigerPunkt = -1; // Index in `zeilen` des letzten Punkts/Felds, an den angehängt werden darf
+  s.zeilen.forEach((z, i) => {
+    const l = s.layout?.[i] ?? null;
+    const punkt = istListenpunkt(z);
+    const feld = !punkt && FELD.test(z);
+    if (!punkt && !feld && vorigerPunkt >= 0 && vorigerPunkt === zeilen.length - 1 && !PFEIL.test(z)) {
+      const vorher = zeilen[vorigerPunkt]!;
+      const lv = layout[vorigerPunkt];
+      const eingerueckt = !!(l && lv && l.x > lv.x + 2);
+      const kleinOderVerbinder = /^\p{Ll}/u.test(z);
+      if (eingerueckt || kleinOderVerbinder || ENDET_OFFEN.test(vorher)) {
+        zeilen[vorigerPunkt] = `${vorher} ${z}`;
+        return;
+      }
+    }
+    zeilen.push(z);
+    layout.push(l);
+    vorigerPunkt = punkt || feld ? zeilen.length - 1 : -1;
+  });
+  return s.layout ? { seite: s.seite, zeilen, layout } : { seite: s.seite, zeilen };
+}
+
+// ---------- Abschnitte (B2) und Foliensätze (B3) ----------
 
 export function taugtAlsTitel(text: string): boolean {
   const t = text.trim();
   return t.length >= 2 && t.length <= 80 && /\p{L}/u.test(t) && !/[.?!:;,]$/.test(t);
 }
 
-/**
- * Eine Seite mit höchstens 2 Zeilen nach einer inhaltsreichen Seite (≥ 3 Zeilen), deren Text als Titel
- * taugt, beginnt einen neuen Abschnitt. Die erste Seite beginnt immer einen Abschnitt.
- */
-export function erkenneAbschnittStarts(seiten: SeitenInhalt[]): number[] {
-  const starts: number[] = [];
-  seiten.forEach((s, i) => {
-    if (i === 0) { starts.push(s.seite); return; }
-    const vorher = seiten[i - 1]!;
-    if (s.zeilen.length >= 1 && s.zeilen.length <= 2 && vorher.zeilen.length >= 3 && taugtAlsTitel(s.zeilen.join(' '))) {
-      starts.push(s.seite);
-    }
-  });
-  return starts;
+const KEIN_TITEL = /^(?:fragen\??|wiederholungs?fragen|kontrollfragen|lernfragen|übungsfragen|noch fragen\??|agenda|inhalt|inhaltsverzeichnis|gliederung|vielen dank\b.*|danke\b.*|lernziele|überblick|übersicht|wiederholung|zu frage\b.*|pause|literatur(?:verzeichnis)?|quellen(?:angaben)?|ende|bitte beschriften\b.*)$/i;
+
+/** B2: kein Abschnittstitel – Agenda, „Fragen?“, Danke, Browser-Reste, URLs. */
+export function istAusgeschlossenerTitel(text: string): boolean {
+  const t = text.trim();
+  return KEIN_TITEL.test(t) || /google[- ]suche/i.test(t) || /(?:https?:\/\/|www\.)/i.test(t);
 }
 
-/** Baut Abschnitte aus (ggf. vom Nutzer verschobenen) Startseiten. */
-export function abschnitteAus(seiten: SeitenInhalt[], starts: number[]): Abschnitt[] {
+function median(werte: number[]): number {
+  if (!werte.length) return 0;
+  const s = [...werte].sort((a, b) => a - b);
+  return s[Math.floor(s.length / 2)]!;
+}
+
+/** Titel einer Titelfolie: wenig Text (≤ 3 Zeilen, ≤ 12 Wörter), großer Schriftgrad, falls Höhen bekannt. */
+export function titelfolienTitel(s: SeitenInhalt, mittlereHoehe = 0): string | null {
+  const z = s.zeilen;
+  if (!z.length || z.length > 3 || wortZahl(z.join(' ')) > 12) return null;
+  if (z.some((x) => istListenpunkt(x) || FELD.test(x) || PFEIL.test(x) || (!taugtAlsTitel(x) && !istAusgeschlossenerTitel(x)))) return null;
+  if (mittlereHoehe > 0 && s.layout?.some((l) => l)) {
+    const groesste = Math.max(...s.layout.map((l) => l?.h ?? 0));
+    if (groesste < 1.2 * mittlereHoehe) return null;
+  }
+  const brauchbar = z.filter((x) => taugtAlsTitel(x) && !istAusgeschlossenerTitel(x));
+  if (!brauchbar.length || istAusgeschlossenerTitel(z[0]!)) return null;
+  const ganz = brauchbar.slice(0, 2).join(' – ');
+  return ganz.length <= 80 ? ganz : brauchbar[0]!;
+}
+
+const KURSANGABE = /\b(?:kurs|lehrgang|modul|teil\s+(?:[ivx]+|\d+)|semester|block)\b/i;
+
+/**
+ * B3: Foliensatz-Grenzen in zusammengefügten PDFs: Titelfolie mit Kursangabe (Rohtext) oder Wechsel der
+ * Fußzeile. Bei einem Fußzeilenwechsel rückt die Grenze über vorangehende Seiten ohne Fußzeile (Titelfolien).
+ */
+export function erkenneFoliensaetze(roh: SeitenInhalt[], bereinigt: SeitenInhalt[], fuss: Fusszeilen): Foliensatz[] {
+  if (!roh.length) return [];
+  // Kennung eines Satzes = vollständiger häufiger Fußzeilenkern (gemeinsame Anfänge trennen Sätze nicht)
+  // nur die beiden untersten Zeilen (ohne Seitenzahl) zählen – Kopfzeilen sind keine Fußzeilen
+  const kennung = roh.map((s) => s.zeilen.filter((z) => !istSeitenzahl(z)).slice(-2).map(zeilenKern).find((k) => fuss.kerne.has(k)) ?? null);
+  const hatFuss = (s: SeitenInhalt) => s.zeilen.some((z) => istFusszeile(z, fuss));
+  const starts = new Set<number>([0]);
+  roh.forEach((s, i) => {
+    if (i === 0) return;
+    const titel = titelfolienTitel({ ...s, zeilen: s.zeilen.filter((z) => !istSeitenzahl(z)) }, 0);
+    if (titel !== null || s.zeilen.length <= 4) {
+      if (s.zeilen.some((z) => KURSANGABE.test(z) && !istFusszeile(z, fuss) || KURSANGABE.test(z) && !hatFuss(s))) starts.add(i);
+    }
+  });
+  let letzte: string | null = null;
+  kennung.forEach((k, i) => {
+    if (!k) return;
+    if (letzte && k !== letzte) {
+      let start = i;
+      while (start - 1 > 0 && !kennung[start - 1] && ![...starts].some((x) => x === start)) start--;
+      if (![...starts].some((x) => x <= i && x >= start)) starts.add(start);
+    }
+    letzte = k;
+  });
+  const sortiert = [...starts].sort((a, b) => a - b);
+  return sortiert.map((startIdx, n) => {
+    const endeIdx = (sortiert[n + 1] ?? roh.length) - 1;
+    const erste = bereinigt[startIdx]!;
+    const titel = titelfolienTitel(erste) ?? erste.zeilen.find((z) => taugtAlsTitel(z) && !istAusgeschlossenerTitel(z)) ?? `Foliensatz ${n + 1}`;
+    return { start: roh[startIdx]!.seite, ende: roh[endeIdx]!.seite, titel: titel.slice(0, 80) };
+  });
+}
+
+/** Titel ohne „Teil II“, „(Fortsetzung)“ … – gleichnamige Abschnitte verschiedener Sätze landen in derselben Station. */
+export function stationsTitel(titel: string): string {
+  return titel.replace(/\s*[-–:(]?\s*\b(?:teil\s+(?:[ivx]+|\d+)|fortsetzung|forts\.)\)?\s*$/i, '').replace(/\s+[ivx]+$/i, '').trim() || titel;
+}
+
+/**
+ * B2: Titelfolien beginnen Abschnitte (ausgenommen Agenda, „Fragen?“ …); ein Foliensatz beginnt immer einen
+ * Abschnitt; gleiche Titel in Folge werden zusammengelegt; folgt einer Titelfolie direkt eine weitere, gilt
+ * der spätere Titel. Mit Schrifthöhen muss der Titel deutlich größer sein als der übliche Text.
+ */
+export function erkenneAbschnitte(seiten: SeitenInhalt[], foliensaetze: Foliensatz[] = []): Abschnitt[] {
+  if (!seiten.length) return [];
+  const hoehen = seiten.flatMap((s) => (s.layout ?? []).map((l) => l?.h ?? 0)).filter((h) => h > 0);
+  const mittel = median(hoehen);
+  const satzStart = new Set(foliensaetze.map((f) => f.start));
+  const satzVon = (seite: number) => {
+    const i = foliensaetze.findIndex((f) => seite >= f.start && seite <= f.ende);
+    return i >= 0 ? i : undefined;
+  };
+  const abschnitte: Abschnitt[] = [];
+  let vorherTitel = false;
+  seiten.forEach((s, i) => {
+    const titel = titelfolienTitel(s, mittel);
+    const neuerSatz = i === 0 || satzStart.has(s.seite);
+    const aktuell = abschnitte[abschnitte.length - 1];
+    if (neuerSatz) {
+      const ersatz = s.zeilen.find((z) => taugtAlsTitel(z) && !istAusgeschlossenerTitel(z) && !istListenpunkt(z) && !FELD.test(z) && !PFEIL.test(z));
+      abschnitte.push({ start: s.seite, ende: s.seite, titel: titel ?? ersatz ?? `Ab Seite ${s.seite}`, foliensatz: satzVon(s.seite) });
+      vorherTitel = titel !== null;
+      return;
+    }
+    const vorher = seiten[i - 1]!;
+    const darf = titel !== null;
+    if (darf && aktuell) {
+      if (normalisiere(stationsTitel(titel)) === normalisiere(stationsTitel(aktuell.titel))) {
+        aktuell.ende = s.seite; // gleicher Titel in Folge
+      } else if (vorherTitel && aktuell.start === vorher.seite && aktuell.ende === vorher.seite) {
+        aktuell.titel = titel; // Titelfolie direkt nach Titelfolie: späterer Titel gilt
+        aktuell.ende = s.seite;
+      } else {
+        abschnitte.push({ start: s.seite, ende: s.seite, titel, foliensatz: satzVon(s.seite) });
+      }
+      vorherTitel = true;
+      return;
+    }
+    if (aktuell) aktuell.ende = s.seite;
+    vorherTitel = false;
+  });
+  return abschnitte.map((a) => ({ ...a, titel: a.titel.slice(0, 80) }));
+}
+
+/** Phase-2-Schnittstelle: Startseiten der erkannten Abschnitte. */
+export function erkenneAbschnittStarts(seiten: SeitenInhalt[], foliensaetze: Foliensatz[] = []): number[] {
+  return erkenneAbschnitte(seiten, foliensaetze).map((a) => a.start);
+}
+
+/** Baut Abschnitte aus (ggf. vom Nutzer verschobenen) Startseiten; Titel aus der erkannten Gliederung. */
+export function abschnitteAus(seiten: SeitenInhalt[], starts: number[], erkannt: Abschnitt[] = [], foliensaetze: Foliensatz[] = []): Abschnitt[] {
   if (!seiten.length) return [];
   const sortiert = [...new Set(starts)].filter((s) => seiten.some((x) => x.seite === s)).sort((a, b) => a - b);
   if (!sortiert.length || sortiert[0] !== seiten[0]!.seite) sortiert.unshift(seiten[0]!.seite);
   const letzte = seiten[seiten.length - 1]!.seite;
   return sortiert.map((start, i) => {
+    const bekannt = erkannt.find((a) => a.start === start);
     const s = seiten.find((x) => x.seite === start)!;
-    const ganz = s.zeilen.join(' – ');
-    const titel = s.zeilen.length && s.zeilen.length <= 2 && taugtAlsTitel(ganz) ? ganz : (s.zeilen[0] ?? `Ab Seite ${start}`);
-    return { start, ende: (sortiert[i + 1] ?? letzte + 1) - 1, titel: titel.slice(0, 80) };
+    const titel = bekannt?.titel ?? titelfolienTitel(s) ?? s.zeilen.find((z) => !istAusgeschlossenerTitel(z)) ?? `Ab Seite ${start}`;
+    const satz = foliensaetze.findIndex((f) => start >= f.start && start <= f.ende);
+    return { start, ende: (sortiert[i + 1] ?? letzte + 1) - 1, titel: titel.slice(0, 80), foliensatz: satz >= 0 ? satz : undefined };
   });
 }
 
-// ---------- Dubletten ----------
+// ---------- Dubletten (B13) ----------
 
 export const DUBLETTE_AB = 0.85;
+export const ENTHALTEN_AB = 0.9;
 
 /**
- * Seiten mit gleichem normalisiertem Text oder Jaccard-Ähnlichkeit der Wortmengen ≥ 0,85 sind Dubletten.
- * Ergebnis: Seite → erste gleichartige Seite (nur für Dubletten).
+ * Seiten mit gleichem normalisiertem Text, Jaccard-Ähnlichkeit ≥ 0,85 oder Containment ≥ 0,9 (kleine
+ * Wortmenge fast ganz in der größeren, mindestens 8 Wörter) sind Dubletten – nach der Bereinigung, also
+ * ohne Fußzeilen. Ergebnis: Seite → Original. Original ist die Seite mit mehr Text (bei Gleichstand die frühere),
+ * damit beim Containment nichts verloren geht.
  */
 export function findeDubletten(seiten: SeitenInhalt[]): Map<number, number> {
   const ergebnis = new Map<number, number>();
-  const exakt = new Map<string, number>();
-  const originale: { seite: number; w: Set<string> }[] = [];
+  const originale: { seite: number; w: Set<string>; text: string; zeilen: Set<string> }[] = [];
+  // Weicht eine Zeile mit Zahl ab („Länge: 30 cm“ statt „25 cm“), ist das eine andere Aussage, keine Dublette.
+  const zahlZeilenFehlen = (von: Set<string>, in_: Set<string>) => [...von].some((z) => /\d/.test(z) && !in_.has(z));
   for (const s of seiten) {
     const text = normalisiere(s.zeilen.join(' '));
     if (!text) continue;
-    const gleich = exakt.get(text);
-    if (gleich !== undefined) { ergebnis.set(s.seite, gleich); continue; }
     const w = woerter(text);
-    // Jaccard ≥ 0,85 setzt voraus, dass die kleinere Menge ≥ 85 % der größeren hat.
-    const treffer = originale.find((o) => Math.min(o.w.size, w.size) / Math.max(o.w.size, w.size) >= DUBLETTE_AB
-      && jaccard(o.w, w) >= DUBLETTE_AB);
-    if (treffer) { ergebnis.set(s.seite, treffer.seite); continue; }
-    exakt.set(text, s.seite);
-    originale.push({ seite: s.seite, w });
+    if (w.size < 5) continue; // Titelfolien („Magen“, „Vielen Dank“) sind keine Dubletten
+    const zeilen = new Set(s.zeilen.map(normalisiere));
+    const treffer = originale.find((o) => {
+      if (o.text === text) return true;
+      const [klein, gross] = w.size <= o.w.size ? [zeilen, o.zeilen] : [o.zeilen, zeilen];
+      const aehnlich = Math.min(o.w.size, w.size) / Math.max(o.w.size, w.size) >= DUBLETTE_AB && jaccard(o.w, w) >= DUBLETTE_AB
+        && !zahlZeilenFehlen(zeilen, o.zeilen) && !zahlZeilenFehlen(o.zeilen, zeilen);
+      const enthalten = Math.min(o.w.size, w.size) >= 8 && containment(o.w, w) >= ENTHALTEN_AB && !zahlZeilenFehlen(klein, gross);
+      return aehnlich || enthalten;
+    });
+    if (!treffer) { originale.push({ seite: s.seite, w, text, zeilen }); continue; }
+    if (w.size > treffer.w.size) {
+      // neue Seite enthält mehr → sie wird Original, alle Kopien der alten zeigen auf sie
+      const alt = treffer.seite;
+      ergebnis.set(alt, s.seite);
+      for (const [k, v] of ergebnis) if (v === alt) ergebnis.set(k, s.seite);
+      Object.assign(treffer, { seite: s.seite, w, text, zeilen });
+    } else {
+      ergebnis.set(s.seite, treffer.seite);
+    }
   }
-  return ergebnis;
+  return new Map([...ergebnis].sort((a, b) => a[0] - b[0]));
 }
+
+// ---------- Fachbegriffe (B4) ----------
+
+const FACH_ABKUERZUNG = /^(?:A|V|N|M|R|Aa|Vv|Nn|Mm|Rr|Lig|Ligg|Lnn?|Nl|Gl|Gll|Proc|For|Tr|Plex)\.\s/;
+const FACH_ENDUNG = /(?:us|um|ae|is|on|ia|a|x|as|ix|ex|en)$/i;
+const DEUTSCH_AUSNAHME = /(?:nis|eis|ion|raum|baum|saum|schaum|tum|haus|maus|laus|kus|bus|thema|firma|klima|sofa|kamera|aroma|extra|prima|ton|person|telefon|balkon|chen|lein|ungen|eien|en)$/i;
+const BEKANNTE_FACHBEGRIFFE = new Set(['gaster', 'hepar', 'ren', 'cor', 'pulmo', 'lien', 'os', 'oris', 'cutis', 'pankreas', 'pancreas',
+  'abdomen', 'lumen', 'foramen', 'omentum', 'peritoneum', 'pylorus', 'cardia', 'fundus', 'corpus', 'antrum', 'caecum', 'zäkum', 'colon', 'kolon',
+  'rektum', 'rectum', 'anus', 'ileum', 'jejunum', 'duodenum', 'ösophagus', 'oesophagus', 'pharynx', 'larynx', 'trachea', 'uvula', 'appendix']);
+const DEUTSCHE_WOERTER = new Set(['magen', 'darm', 'leber', 'galle', 'gallenblase', 'milz', 'niere', 'zunge', 'rachen', 'kehlkopf', 'speiseröhre',
+  'dünndarm', 'dickdarm', 'mastdarm', 'blinddarm', 'wurmfortsatz', 'zwölffingerdarm', 'leerdarm', 'krummdarm', 'bauchspeicheldrüse', 'mund',
+  'mundhöhle', 'zahn', 'zähne', 'lippe', 'wange', 'gaumen', 'zäpfchen', 'kehldeckel', 'luftröhre', 'herz', 'lunge', 'bauchfell', 'pfortader', 'after']);
+
+/**
+ * B4: Ist dieser Ausdruck ein Fachbegriff? Lateinische/griechische Endungen (-us, -um, -a, -ae, -is, -on, -ia, -x …),
+ * Abkürzungen wie „A./V./N./M./Lig.“, eine kleine Liste bekannter Begriffe und das Glossar. Bekannte deutsche
+ * Wörter und typisch deutsche Endungen (-nis, -ion, -raum …) zählen nicht.
+ */
+export function istFachbegriff(text: string, glossar?: { fach: Set<string>; deutsch: Set<string> }): boolean {
+  const t = text.trim();
+  const n = normalisiere(t);
+  if (glossar?.fach.has(n)) return true;
+  if (glossar?.deutsch.has(n) || DEUTSCHE_WOERTER.has(n)) return false;
+  if (FACH_ABKUERZUNG.test(t)) return true;
+  const w = n.split(' ').filter((x) => x.length >= 3);
+  if (!w.length) return false;
+  if (w.some((x) => BEKANNTE_FACHBEGRIFFE.has(x))) return true;
+  if (w.some((x) => DEUTSCHE_WOERTER.has(x))) return false;
+  return w.every((x) => FACH_ENDUNG.test(x) && !DEUTSCH_AUSNAHME.test(x)) || (w.length > 1 && FACH_ENDUNG.test(w[0]!) && !DEUTSCH_AUSNAHME.test(w[0]!) && FACH_ENDUNG.test(w[w.length - 1]!) && !DEUTSCH_AUSNAHME.test(w[w.length - 1]!));
+}
+
+export type GlossarWissen = { fach: Set<string>; deutsch: Set<string> };
 
 // ---------- Regeln ----------
 
-type Roh = Omit<Vorschlag, 'schluessel' | 'seiten' | 'abschnitt' | 'konflikt'>;
+type Roh = Omit<Vorschlag, 'schluessel' | 'seiten' | 'abschnitt' | 'konflikt' | 'muster'> & { muster?: string };
 
-function begriffsKarten(deutsch: string, fachbegriff: string, regel: 'pfeil' | 'klammer', umgekehrt: boolean): Roh[] {
+function begriffsKarten(deutsch: string, fachbegriff: string, regel: 'pfeil' | 'klammer', umgekehrt: boolean, quelle: string): Roh[] {
   const begriff = { deutsch, fachbegriff };
-  const k: Roh[] = [{ regel, typ: 'basic', vorne: `Fachbegriff für ${deutsch}?`, hinten: fachbegriff, begriff }];
-  if (umgekehrt) k.push({ regel, typ: 'basic', vorne: `Was bedeutet ${fachbegriff}?`, hinten: deutsch, begriff });
+  const k: Roh[] = [{ regel, typ: 'basic', vorne: `Fachbegriff für ${deutsch}?`, hinten: fachbegriff, begriff, quellzeilen: [quelle] }];
+  if (umgekehrt) k.push({ regel, typ: 'basic', vorne: `Was bedeutet ${fachbegriff}?`, hinten: deutsch, begriff, quellzeilen: [quelle] });
   return k;
 }
 
-const kurzerBegriff = (t: string) => t.length >= 2 && t.length <= 60 && /\p{L}/u.test(t) && !/[→>]/.test(t);
+const PLATZHALTER = /^(?:…|\.{2,}|\?+|-+|x)$/i;
+const KEIN_BEGRIFF = /\d|…|\.{3}|,|\s(?:und|oder|bzw\.?)\s/;
 
-/** Regel 1: „A → B“ oder „A -> B“ → „Fachbegriff für A?“ → B (und umgekehrt). */
-export function regelPfeil(zeilen: string[], umgekehrt = true): Roh[] {
+/**
+ * Regel 1 (B4/B5): „A → B“. Begriffspaar nur, wenn beide Seiten ≤ 4 Wörter haben, keine Zahl/Platzhalter/Aufzählung
+ * enthalten und genau eine Seite als Fachbegriff gilt – die Richtung folgt dem Fachbegriff, nicht der Pfeilseite.
+ * Keine Seite oder beide Fachbegriff → eine neutrale Karte „A → ?“. Längere Seiten, Zahlen, „…“ oder Aufzählungen
+ * sind Beziehungen (Versorgung, Verlauf) → „Wohin/wozu führt A?“ mit Kennzeichen „Beziehung“, ohne Glossar.
+ */
+export function regelPfeil(zeilen: string[], umgekehrt = true, glossar?: GlossarWissen): Roh[] {
   const k: Roh[] = [];
   for (const z of zeilen) {
     const m = PFEIL.exec(ohneMarker(z));
     if (!m) continue;
     const a = m[1]!.trim().replace(/[:;,]$/, '');
     const b = m[2]!.trim().replace(/[.;,]$/, '');
-    if (kurzerBegriff(a) && kurzerBegriff(b)) k.push(...begriffsKarten(a, b, 'pfeil', umgekehrt));
+    if (!/\p{L}/u.test(a) || !/\p{L}/u.test(b) || PLATZHALTER.test(b) || PLATZHALTER.test(a)) continue;
+    if (/(?:→|->|=>|⇒)/.test(b) || a.length > 60 || b.length > 80) continue; // Ketten und Sätze
+    if (wortZahl(a) > 4 || wortZahl(b) > 4 || KEIN_BEGRIFF.test(a) || KEIN_BEGRIFF.test(b)) {
+      if (/\d/.test(a)) continue; // „Paar 1 → …“: kein sinnvolles Subjekt
+      k.push({ regel: 'pfeil', typ: 'basic', vorne: `Wohin/wozu führt ${a}?`, hinten: b, kennzeichen: 'Beziehung', quellzeilen: [z] });
+      continue;
+    }
+    const fa = istFachbegriff(a, glossar);
+    const fb = istFachbegriff(b, glossar);
+    if (fa !== fb) {
+      k.push(...begriffsKarten(fa ? b : a, fa ? a : b, 'pfeil', umgekehrt, z));
+    } else {
+      k.push({ regel: 'pfeil', typ: 'basic', vorne: `${a} → ?`, hinten: b, kennzeichen: 'Richtung unklar', quellzeilen: [z] });
+    }
   }
   return k;
 }
 
-const KLAMMER = /^([\p{L}][\p{L}\-\s]{0,40}?)\s*\(([\p{L}][\p{L}\-\s.]{0,40})\)$/u;
+const KLAMMER = /^([\p{L}][\p{L}\-\s.]{0,40}?)\s*\(([\p{L}][\p{L}\-\s.]{0,40})\)$/u;
 
 /**
- * Regel 2: „Wort (Fachbegriff)“ in einer Aufzählung → wie Regel 1. Gilt für Listenpunkte und für
- * Blöcke aus mindestens zwei aufeinanderfolgenden Zeilen dieser Form. Klammern mit Zahlen oder
- * Abkürzungen wie „z. B.“ sind keine Fachbegriffe.
+ * Regel 2: „Wort (Fachbegriff)“ in einer Aufzählung. Gilt für Listenpunkte und für Blöcke aus mindestens zwei
+ * aufeinanderfolgenden Zeilen dieser Form. Klammern mit Zahlen oder „z. B.“ zählen nicht. Richtung (B4): steht
+ * der Fachbegriff außen („Pharynx (Rachen)“), wird getauscht; ist es unklar, gilt die Klammer als Fachbegriff.
  */
-export function regelKlammer(zeilen: string[], umgekehrt = true): Roh[] {
+export function regelKlammer(zeilen: string[], umgekehrt = true, glossar?: GlossarWissen): Roh[] {
   const passt = zeilen.map((z) => {
     const m = KLAMMER.exec(ohneMarker(z));
     if (!m) return null;
-    const deutsch = m[1]!.trim();
-    const fach = m[2]!.trim();
-    if (/^(z\s?\.?\s?b|ca|vgl|s|bzw|evtl|u\s?\.?\s?a)\b/i.test(fach) || normalisiere(deutsch) === normalisiere(fach)) return null;
-    return { deutsch, fach };
+    const aussen = m[1]!.trim();
+    const innen = m[2]!.trim();
+    if (/^(z\s?\.?\s?b|ca|vgl|s|bzw|evtl|u\s?\.?\s?a)\b/i.test(innen) || normalisiere(aussen) === normalisiere(innen)) return null;
+    const umdrehen = istFachbegriff(aussen, glossar) && !istFachbegriff(innen, glossar);
+    return umdrehen ? { deutsch: innen, fach: aussen } : { deutsch: aussen, fach: innen };
   });
   const k: Roh[] = [];
   passt.forEach((p, i) => {
     if (!p) return;
     const imBlock = !!passt[i - 1] || !!passt[i + 1];
-    if (istListenpunkt(zeilen[i]!) || imBlock) k.push(...begriffsKarten(p.deutsch, p.fach, 'klammer', umgekehrt));
+    if (istListenpunkt(zeilen[i]!) || imBlock) k.push(...begriffsKarten(p.deutsch, p.fach, 'klammer', umgekehrt, zeilen[i]!));
   });
   return k;
 }
 
-const WEIBLICH = /(e|ung|heit|keit|ion|ik|ur|in|schaft|tät|ei)$/i;
-const WEIBLICH_WOERTER = new Set(['leber', 'galle', 'gallenblase', 'milz', 'niere', 'blase', 'speiseröhre', 'zunge', 'luftröhre', 'haut', 'wand', 'schleimhaut']);
-/** Genitiv-Artikel (Faustregel): „Länge des Ösophagus“, „Länge der Speiseröhre“. */
+const WEIBLICH = /(e|ung|heit|keit|ion|ik|ur|in|schaft|tät|ei|ia|a|is)$/i;
+const BEKANNTE_ARTIKEL: Record<string, 'des' | 'der'> = {
+  magen: 'des', darm: 'des', dünndarm: 'des', dickdarm: 'des', mastdarm: 'des', blinddarm: 'des', zwölffingerdarm: 'des',
+  leerdarm: 'des', krummdarm: 'des', ösophagus: 'des', oesophagus: 'des', pharynx: 'des', larynx: 'des', rachen: 'des',
+  kehlkopf: 'des', mund: 'des', anus: 'des', after: 'des', pankreas: 'des', duodenum: 'des', jejunum: 'des', ileum: 'des',
+  kolon: 'des', colon: 'des', rektum: 'des', rectum: 'des', caecum: 'des', zäkum: 'des', peritoneum: 'des', bauchfell: 'des',
+  wurmfortsatz: 'des', gaumen: 'des', pylorus: 'des', fundus: 'des', corpus: 'des', antrum: 'des', omentum: 'des', zahn: 'des',
+  speiseröhre: 'der', leber: 'der', galle: 'der', gallenblase: 'der', milz: 'der', niere: 'der', zunge: 'der', mundhöhle: 'der',
+  bauchspeicheldrüse: 'der', appendix: 'der', pars: 'der', aorta: 'der', vena: 'der', arteria: 'der', cardia: 'der', kardia: 'der',
+  pfortader: 'der', wand: 'der', schleimhaut: 'der', haut: 'der', lippe: 'der', wange: 'der', trachea: 'der', luftröhre: 'der',
+  nervus: 'des', plexus: 'des', truncus: 'des', ductus: 'des', musculus: 'des', abschnitt: 'des', teil: 'des',
+};
+/** Genitiv-Artikel: bekannte Organe aus einer Liste (B7), sonst Faustregel nach der Endung. */
 export function genitivArtikel(organ: string): 'des' | 'der' {
-  const letztes = organ.trim().split(/\s+/).pop()!.toLowerCase();
-  return WEIBLICH_WOERTER.has(letztes) || WEIBLICH.test(letztes) ? 'der' : 'des';
+  const woerter = organ.trim().split(/\s+/);
+  const erstes = woerter[0]!.toLowerCase().replace(/\.$/, '');
+  if (/^(a|v|aa|vv)$/.test(erstes)) return 'der';
+  if (/^(n|m|nn|mm|lig|r|rr)$/.test(erstes)) return 'des';
+  if (BEKANNTE_ARTIKEL[erstes] && woerter.length > 1 && /^(pars|vena|arteria|nervus|plexus|truncus|ductus|musculus)$/.test(erstes)) return BEKANNTE_ARTIKEL[erstes]!;
+  const letztes = woerter[woerter.length - 1]!.toLowerCase();
+  if (BEKANNTE_ARTIKEL[letztes]) return BEKANNTE_ARTIKEL[letztes]!;
+  return WEIBLICH.test(letztes) ? 'der' : 'des';
 }
 
+const GENITIV_ES = new Set(['mund', 'darm', 'zahn', 'wurmfortsatz']);
+const GENITIV_S = new Set(['magen', 'dünndarm', 'dickdarm', 'mastdarm', 'blinddarm', 'zwölffingerdarm', 'leerdarm', 'krummdarm', 'rachen',
+  'kehlkopf', 'after', 'gaumen', 'bauchfell', 'abschnitt', 'teil', 'kehldeckel', 'schlund', 'pförtner', 'magenmund', 'magenausgang']);
+/** Genitivform deutscher männlicher/sächlicher Organnamen („des Magens“, „des Darmes“); Fachbegriffe bleiben. */
+export function genitivForm(organ: string): string {
+  const w = organ.trim().split(/\s+/);
+  const letztes = w[w.length - 1]!;
+  const k = letztes.toLowerCase();
+  if (w.length > 1 && /^(pars|vena|arteria|a\.|v\.)$/i.test(w[0]!)) return organ;
+  const endung = GENITIV_ES.has(k) || [...GENITIV_ES].some((g) => k.endsWith(g) && k.length > g.length) ? 'es'
+    : GENITIV_S.has(k) || [...GENITIV_S].some((g) => k.endsWith(g) && k.length > g.length) ? 's' : '';
+  return endung ? [...w.slice(0, -1), letztes + endung].join(' ') : organ;
+}
+
+const TITEL_ZUSATZ = /\b(?:steckbrief|überblick|übersicht|abschnitte|aufbau|gefäße|gefäßversorgung|versorgung|anatomie|allgemein|lage|zusammenfassung)\b/gi;
+
+/** B7: Organ aus dem Folientitel – ohne Zusätze nach „ - “, „ – “, „:“, Klammern und Wörter wie Steckbrief/Überblick. */
 export function organAusTitel(titel: string): string | null {
-  const t = titel.replace(/^steckbrief\s*[:\-–]?\s*/i, '').replace(/[:]$/, '').trim();
-  if (!t || t.length > 40 || FELD.test(t) || istListenpunkt(titel) || /[?]$/.test(t)) return null;
+  if (istListenpunkt(titel) || /[?]$/.test(titel.trim())) return null;
+  let t = titel.replace(/\([^)]*\)/g, ' ').split(/\s[-–—]\s|:/)[0]!;
+  if (/^\s*steckbrief\b/i.test(titel)) t = titel.replace(/^\s*steckbrief\s*[:\-–]?\s*/i, '').split(/\s[-–—]\s|:/)[0]!;
+  t = t.replace(TITEL_ZUSATZ, ' ').replace(/\b(?:des|der|die|das)\s*$/i, '').replace(/\s+/g, ' ').trim();
+  if (!t || t.length > 40 || FELD.test(t) || !/\p{L}/u.test(t)) return null;
   return t;
+}
+
+const ADJEKTIV_TEIL = /^(?:arteriell|venös|lymphatisch|nerval|innervation|lymphabfluss)$/i;
+const TEIL_NAME = /^(?:pars\b|abschnitt\b|teil\b|\d+\.\s|arteriell|venös|lymph|innervation)/i;
+const AUSGENOMMENE_FELDER = /^(quelle|hinweis|merke|achtung|beispiel|abb|abbildung)\.?$/i;
+
+/** B6: Unter-Überschrift eines Steckbriefs („Pars cervicalis“, „Arteriell“, „1. Abschnitt“) vor einem Feld-Block. */
+function istTeilUeberschrift(z: string, naechste: string | undefined): boolean {
+  const t = ohneMarker(z).replace(/:$/, '').trim();
+  if (!t || t.length > 40 || wortZahl(t) > 5 || /[.?!]$/.test(t) || (FELD.test(ohneMarker(z)) && !/:$/.test(z.trim()))) return false;
+  return TEIL_NAME.test(t) || (!!naechste && FELD.test(ohneMarker(naechste)));
+}
+
+function teilText(z: string): string {
+  const t = ohneMarker(z).replace(/:$/, '').trim();
+  return ADJEKTIV_TEIL.test(t) ? t.toLowerCase() : t;
+}
+
+/** Kartentext „Länge der Pars cervicalis des Ösophagus“ bzw. „Pars thoracalis des Ösophagus (arteriell)“. */
+export function steckbriefThema(organ: string, feld: string, teil?: string): string {
+  const o = `${genitivArtikel(organ)} ${genitivArtikel(organ) === 'des' ? genitivForm(organ) : organ}`;
+  if (!teil) return `${feld} ${o}`;
+  if (ADJEKTIV_TEIL.test(teil)) return `${feld} ${o} (${teil})`;
+  return `${feld} ${genitivArtikel(teil)} ${genitivArtikel(teil) === 'des' ? genitivForm(teil) : teil} ${o}`;
 }
 
 /**
  * Regel 3: Steckbrief „Feld: Wert“ unter einer Organ-Überschrift (Folientitel) → Lückentext
- * „Länge des Ösophagus: {{c1::25–30 cm}}“. Ein Steckbrief hat mindestens zwei Feld-Zeilen.
+ * „Länge des Ösophagus: {{c1::25–30 cm}}“. Mindestens zwei Feld-Zeilen. B6: Unter-Überschriften (Teile wie
+ * „Pars cervicalis“, „Arteriell“) gehören zum Schlüssel Organ + Teil + Feld.
  */
 export function regelSteckbrief(zeilen: string[]): Roh[] {
   const [titel, ...rest] = zeilen;
   if (!titel) return [];
   const organ = organAusTitel(titel);
   if (!organ) return [];
-  const felder = rest.map((z) => FELD.exec(ohneMarker(z))).filter((m): m is RegExpExecArray => !!m)
-    .map((m) => ({ feld: m[1]!.trim(), wert: m[2]!.trim().replace(/[.;]$/, '') }))
-    .filter((f) => !/^(quelle|hinweis|merke|achtung|beispiel)$/i.test(f.feld));
+  let teil: string | undefined;
+  const felder: { feld: string; wert: string; teil?: string; zeile: string; teilZeile?: string }[] = [];
+  let teilZeile: string | undefined;
+  rest.forEach((z, i) => {
+    const m = FELD.exec(ohneMarker(z));
+    if (m && !/:$/.test(z.trim())) {
+      const feld = m[1]!.trim();
+      if (!AUSGENOMMENE_FELDER.test(feld)) felder.push({ feld, wert: m[2]!.trim().replace(/[.;]$/, ''), teil, zeile: z, teilZeile });
+      return;
+    }
+    if (istTeilUeberschrift(z, rest[i + 1])) { teil = teilText(z); teilZeile = z; }
+  });
   if (felder.length < 2) return [];
   return felder.map((f) => ({
     regel: 'steckbrief' as const, typ: 'cloze' as const,
-    vorne: `${f.feld} ${genitivArtikel(organ)} ${organ}: {{c1::${f.wert}}}`,
-    steckbrief: { organ, feld: f.feld, wert: f.wert },
+    vorne: `${steckbriefThema(organ, f.feld, f.teil)}: {{c1::${f.wert}}}`,
+    steckbrief: { organ, feld: f.feld, wert: f.wert, ...(f.teil ? { teil: f.teil } : {}) },
+    quellzeilen: [titel, ...(f.teilZeile ? [f.teilZeile] : []), f.zeile],
   }));
 }
 
-const REIHENFOLGE_WORT = /(abschnitt|enge\b|engen\b|engstelle|schicht|ablauf|reihenfolge|phase|schritt|von oben nach unten|von unten nach oben|von innen nach au(?:ß|ss)en|von au(?:ß|ss)en nach innen|von oral nach aboral|von proximal nach distal|von kranial nach kaudal)/i;
-export const legtReihenfolgeNahe = (ueberschrift: string) => REIHENFOLGE_WORT.test(ueberschrift);
+const REIHENFOLGE_WORT = /(abschnitt|enge\b|engen\b|engstelle|schicht|ablauf|reihenfolge|phase|schritt|von oben nach unten|von unten nach oben|von innen nach au(?:ß|ss)en|von au(?:ß|ss)en nach innen|von oral nach aboral|von proximal nach distal|von distal nach proximal|von kranial nach kaudal|von kaudal nach kranial)/i;
+export const legtReihenfolgeNahe = (text: string) => REIHENFOLGE_WORT.test(text);
+
+const KEINE_LISTENKARTEN = /^(?:agenda|inhalt|inhaltsverzeichnis|gliederung|lernziele|ziele|überblick|übersicht|themen|heute)\b/i;
 
 interface ListenBlock {
   ueberschrift: string;
   punkte: string[];
   nummeriert: boolean;
+  /** Signalwort für eine Reihenfolge in Überschrift, Block oder Seite */
+  reihenfolge: boolean;
+  quellzeilen: string[];
 }
 
-/** Überschrift (kein Listenpunkt, keine Feld-Zeile) gefolgt von 2 bis 8 Listenpunkten. */
+/** B9: taugt die Zeile als Überschrift eines Blocks (kein umbrochener Satzrest)? */
+export function taugtAlsUeberschrift(z: string | undefined): z is string {
+  if (!z) return false;
+  const t = z.trim();
+  return !istListenpunkt(t) && !FELD.test(t) && !PFEIL.test(t) && !/[?]$/.test(t) && !/(?:,|\bund|&)$/i.test(t)
+    && !/^[\p{Ll}(&]/u.test(t) && /\p{L}/u.test(t) && t.length <= 100;
+}
+
+/**
+ * Blöcke aus 2 bis 8 Listenpunkten. Überschrift = Zeile direkt davor, sonst die erste Zeile der Seite (B9).
+ * Keine Blöcke auf Agenda-, Inhalts-, Lernziel- und Überblicksfolien.
+ */
 export function findeListenBloecke(zeilen: string[]): ListenBlock[] {
+  if (zeilen[0] && KEINE_LISTENKARTEN.test(zeilen[0].trim())) return [];
+  const seitenSignal = zeilen.some((z) => !istListenpunkt(z) && REIHENFOLGE_WORT.test(z) && /\bvon\b.*\bnach\b/i.test(z));
   const bloecke: ListenBlock[] = [];
   for (let i = 0; i < zeilen.length; i++) {
-    const kopf = zeilen[i]!;
-    if (istListenpunkt(kopf) || FELD.test(kopf) || PFEIL.test(kopf) || /[?]$/.test(kopf)) continue;
-    let j = i + 1;
+    if (!istListenpunkt(zeilen[i]!)) continue;
+    let j = i;
     while (j < zeilen.length && istListenpunkt(zeilen[j]!)) j++;
-    const punkte = zeilen.slice(i + 1, j);
+    const punkte = zeilen.slice(i, j);
     if (punkte.length >= 2 && punkte.length <= 8) {
-      bloecke.push({ ueberschrift: kopf.replace(/[:]$/, '').trim(), punkte: punkte.map(ohneMarker), nummeriert: punkte.every((p) => NUMMER_MARKER.test(p)) });
-      i = j - 1;
+      const kopf = taugtAlsUeberschrift(zeilen[i - 1]) ? zeilen[i - 1]! : taugtAlsUeberschrift(zeilen[0]) && i > 0 ? zeilen[0]! : null;
+      if (kopf && !KEINE_LISTENKARTEN.test(kopf.trim())) {
+        const ueberschrift = kopf.replace(/[:]$/, '').trim();
+        const nummeriert = punkte.every((p) => NUMMER_MARKER.test(p));
+        const reihenfolge = nummeriert || legtReihenfolgeNahe(ueberschrift) || seitenSignal
+          || punkte.some((p) => /\bvon\b.*\bnach\b/i.test(p) && REIHENFOLGE_WORT.test(p));
+        bloecke.push({ ueberschrift, punkte: punkte.map(ohneMarker), nummeriert, reihenfolge, quellzeilen: [kopf, ...punkte] });
+      }
     }
+    i = j - 1;
   }
   return bloecke;
 }
 
-/** Regel 4: Überschrift + 2 bis 8 Aufzählungspunkte → „Nenne: …“. Reihenfolgen und Begriffslisten übernehmen andere Regeln. */
+/** B11: Tabellenzeilen mit nummerierten Teilen („1 Pars superior“, „2 Pars descendens“ …), mindestens drei. */
+export function findeNummerierteZeilen(zeilen: string[]): ListenBlock[] {
+  const bloecke: ListenBlock[] = [];
+  for (let i = 0; i < zeilen.length; i++) {
+    const nr = (z: string | undefined) => { const m = z ? /^(\d{1,2})\s+(\p{L}.*)$/u.exec(z.trim()) : null; return m ? { n: Number(m[1]), text: m[2]! } : null; };
+    const erste = nr(zeilen[i]);
+    if (!erste || erste.n !== 1) continue;
+    const teile = [erste];
+    let j = i + 1;
+    for (let next = nr(zeilen[j]); next && next.n === teile.length + 1; next = nr(zeilen[++j])) teile.push(next);
+    if (teile.length >= 3) {
+      const kopf = taugtAlsUeberschrift(zeilen[i - 1]) ? zeilen[i - 1]! : zeilen[0] ?? '';
+      bloecke.push({ ueberschrift: kopf.replace(/:$/, '').trim(), punkte: teile.map((t) => t.text), nummeriert: true, reihenfolge: true, quellzeilen: [kopf, ...zeilen.slice(i, j)] });
+    }
+    i = j - 1;
+  }
+  return bloecke;
+}
+
+const LANGER_PUNKT = 25;
+
+/** Regel 4: Überschrift + 2 bis 8 Punkte → „Nenne: …“. Reihenfolgen und Begriffslisten übernehmen andere Regeln. */
 export function regelAufzaehlung(zeilen: string[]): Roh[] {
   return findeListenBloecke(zeilen)
-    .filter((b) => !legtReihenfolgeNahe(b.ueberschrift))
+    .filter((b) => !b.reihenfolge)
     .filter((b) => !b.punkte.every((p) => KLAMMER.test(p) || PFEIL.test(p)))
-    .map((b) => ({ regel: 'aufzaehlung' as const, typ: 'basic' as const, vorne: `Nenne: ${b.ueberschrift}`, hinten: b.punkte.join('\n') }));
+    .map((b) => ({
+      regel: 'aufzaehlung' as const, typ: 'basic' as const, vorne: `Nenne: ${b.ueberschrift}`, hinten: b.punkte.join('\n'),
+      quellzeilen: b.quellzeilen, muster: normalisiere(b.ueberschrift),
+      ...(b.punkte.some((p) => wortZahl(p) > LANGER_PUNKT) ? { kennzeichen: 'Langer Punkt – besser als Lückentext' } : {}),
+    }));
 }
 
-/** Regel 5: nummerierte oder „von oben nach unten“-Liste mit passender Überschrift → Reihenfolge. */
+/** Regel 5 (B11): Reihenfolge bei Signalwort in Überschrift, Block oder Seite, nummerierten Punkten oder Tabellenzeilen. */
 export function regelReihenfolge(zeilen: string[]): Roh[] {
-  return findeListenBloecke(zeilen)
-    .filter((b) => legtReihenfolgeNahe(b.ueberschrift))
-    .map((b) => ({ regel: 'reihenfolge' as const, typ: 'reihenfolge' as const, vorne: `Bringe in die richtige Reihenfolge: ${b.ueberschrift}`, elemente: b.punkte }));
+  return [...findeListenBloecke(zeilen).filter((b) => b.reihenfolge), ...findeNummerierteZeilen(zeilen)]
+    .map((b) => ({
+      regel: 'reihenfolge' as const, typ: 'reihenfolge' as const, vorne: `Bringe in die richtige Reihenfolge: ${b.ueberschrift}`,
+      elemente: b.punkte, quellzeilen: b.quellzeilen, muster: normalisiere(b.ueberschrift),
+    }));
 }
 
-/** Regel 6: Zeile endet mit „?“ auf einer Folie „Wiederholungsfragen“ → Frage mit leerer Rückseite. */
+const FRAGEN_FOLIE = /wiederholung|kontrollfragen|lernfragen|übungsfragen|fragen zu\b|zu frage\s*\d/i;
+
+/** Regel 6 (B11): Zeile endet mit „?“ auf einer Folie „Wiederholung(sfragen)“, „Fragen zu …“, „Zu Frage n“. */
 export function regelFragen(zeilen: string[]): Roh[] {
-  if (!zeilen.some((z) => /wiederholungsfragen|kontrollfragen|lernfragen/i.test(z))) return [];
-  return zeilen.map(ohneMarker).filter((z) => /\?$/.test(z) && z.length > 3)
-    .map((z) => ({ regel: 'frage' as const, typ: 'basic' as const, vorne: z, hinten: '', hinweis: 'Antwort ergänzen' }));
+  if (!zeilen.some((z) => FRAGEN_FOLIE.test(z))) return [];
+  return zeilen.map(ohneMarker).filter((z) => /\?$/.test(z) && z.length > 3 && !FRAGEN_FOLIE.test(z) && !/^(?:noch )?fragen\?$/i.test(z))
+    .map((z) => ({ regel: 'frage' as const, typ: 'basic' as const, vorne: z, hinten: '', hinweis: 'Antwort ergänzen', quellzeilen: [z] }));
+}
+
+/** B12: „Bitte beschriften Sie die Abbildung“ → Bild-Verdecken-Kandidat (keine automatischen Rechtecke). */
+export function istBeschriftungsFolie(zeilen: string[]): boolean {
+  return zeilen.some((z) => /\bbeschrift/i.test(z));
 }
 
 // ---------- Gesamtablauf ----------
@@ -335,41 +766,57 @@ export interface RegelOptionen {
   bis?: number;
   /** Vom Nutzer verschobene Abschnittsgrenzen (Startseiten). Ohne Angabe: erkannte Grenzen. */
   abschnittStarts?: number[];
+  /** Begriffe aus dem Glossar (für die Fachbegriff-Erkennung, B4) */
+  glossar?: GlossarWissen;
 }
 
 export interface RegelErgebnis {
   seiten: SeitenInhalt[];
+  foliensaetze: Foliensatz[];
   abschnittStarts: number[];
   abschnitte: Abschnitt[];
   dubletten: { seite: number; original: number }[];
   vorschlaege: Vorschlag[];
   konflikte: KonfliktVorschlag[];
   glossar: GlossarVorschlag[];
+  bildKandidaten: BildKandidat[];
 }
 
-export function regelnFuerSeite(zeilen: string[], umgekehrt: boolean): Roh[] {
+export function regelnFuerSeite(zeilen: string[], umgekehrt: boolean, glossar?: GlossarWissen): Roh[] {
+  const titelMuster = normalisiere((zeilen[0] ?? '').replace(/\d+/g, ''));
   return [
-    ...regelPfeil(zeilen, umgekehrt),
-    ...regelKlammer(zeilen, umgekehrt),
+    ...regelPfeil(zeilen, umgekehrt, glossar),
+    ...regelKlammer(zeilen, umgekehrt, glossar),
     ...regelSteckbrief(zeilen),
     ...regelAufzaehlung(zeilen),
     ...regelReihenfolge(zeilen),
     ...regelFragen(zeilen),
-  ];
+  ].map((r) => ({ ...r, muster: r.muster ?? titelMuster }));
 }
 
 const inhaltsSchluessel = (r: Pick<Roh, 'regel' | 'typ' | 'vorne' | 'hinten' | 'elemente'>) =>
   kurzHash([r.regel, r.typ, r.vorne, r.hinten ?? '', (r.elemente ?? []).join('|')].join('␟'));
 
+/** Werte für den Widerspruchs-Vergleich: „ca.“, Leerzeichen um Striche und Bindestrich-Varianten gleichsetzen. */
+export function wertNorm(wert: string): string {
+  return normalisiere(wert.replace(/\b(?:ca|etwa|ungefähr|ungef|rund|ca)\.?\s*/gi, '').replace(/\s*[-–—]\s*/g, '-').replace(/,/g, '.'));
+}
+
 /**
- * Wertet ein ganzes Dokument aus. Die Bereinigung zählt über alle Seiten (Fußzeilen), Abschnitte,
+ * Wertet ein ganzes Dokument aus. Bereinigung und Foliensätze zählen über alle Seiten (Fußzeilen), Abschnitte,
  * Dubletten und Regeln gelten für den gewählten Seitenbereich.
  */
 export function schlageKartenVor(alleSeiten: SeitenInhalt[], optionen: RegelOptionen): RegelErgebnis {
-  const bereinigt = bereinigeSeiten(alleSeiten);
-  const seiten = bereinigt.filter((s) => (optionen.von === undefined || s.seite >= optionen.von) && (optionen.bis === undefined || s.seite <= optionen.bis));
-  const abschnittStarts = optionen.abschnittStarts ?? erkenneAbschnittStarts(seiten);
-  const abschnitte = abschnitteAus(seiten, abschnittStarts);
+  const fuss = findeFusszeilen(alleSeiten);
+  const bereinigtAlle = bereinigeSeiten(alleSeiten, fuss).map(fuegeFolgezeilenZusammen);
+  const foliensaetzeAlle = erkenneFoliensaetze(alleSeiten, bereinigtAlle, fuss);
+  const imBereich = (seite: number) => (optionen.von === undefined || seite >= optionen.von) && (optionen.bis === undefined || seite <= optionen.bis);
+  const seiten = bereinigtAlle.filter((s) => imBereich(s.seite));
+  const foliensaetze = foliensaetzeAlle
+    .filter((f) => f.ende >= (optionen.von ?? -Infinity) && f.start <= (optionen.bis ?? Infinity))
+    .map((f) => ({ ...f, start: Math.max(f.start, seiten[0]?.seite ?? f.start), ende: Math.min(f.ende, seiten[seiten.length - 1]?.seite ?? f.ende) }));
+  const erkannt = erkenneAbschnitte(seiten, foliensaetze);
+  const abschnitte = optionen.abschnittStarts ? abschnitteAus(seiten, optionen.abschnittStarts, erkannt, foliensaetze) : erkannt;
   const dublettenMap = findeDubletten(seiten);
   const kopien = new Map<number, number[]>();
   for (const [seite, original] of dublettenMap) kopien.set(original, [...(kopien.get(original) ?? []), seite]);
@@ -377,34 +824,40 @@ export function schlageKartenVor(alleSeiten: SeitenInhalt[], optionen: RegelOpti
 
   // Vorschläge sammeln; gleicher Inhalt auf mehreren Seiten wird zusammengeführt.
   const nachSchluessel = new Map<string, Vorschlag>();
+  const bildKandidaten: BildKandidat[] = [];
   for (const s of seiten) {
     if (dublettenMap.has(s.seite)) continue;
-    const seitenListe = [s.seite, ...(kopien.get(s.seite) ?? [])];
-    for (const r of regelnFuerSeite(s.zeilen, optionen.umgekehrt)) {
+    if (istBeschriftungsFolie(s.zeilen)) { bildKandidaten.push({ seite: s.seite, text: s.zeilen.find((z) => /beschrift/i.test(z)) ?? '' }); continue; }
+    const seitenListe = [s.seite, ...(kopien.get(s.seite) ?? [])].sort((a, b) => a - b);
+    for (const r of regelnFuerSeite(s.zeilen, optionen.umgekehrt, optionen.glossar)) {
       const schluessel = inhaltsSchluessel(r);
       const alt = nachSchluessel.get(schluessel);
       if (alt) { alt.seiten = [...new Set([...alt.seiten, ...seitenListe])].sort((a, b) => a - b); continue; }
-      nachSchluessel.set(schluessel, { ...r, schluessel, seiten: seitenListe, abschnitt: abschnittVon(s.seite) });
+      nachSchluessel.set(schluessel, { ...r, muster: r.muster ?? '', schluessel, seiten: seitenListe, abschnitt: abschnittVon(s.seite) });
     }
   }
   const vorschlaege = [...nachSchluessel.values()];
 
-  // Widersprüche: gleiches Organ + gleiches Feld, verschiedene Werte auf verschiedenen Seiten.
+  // Widersprüche: gleiches Organ + gleicher Teil + gleiches Feld, verschiedene Werte auf verschiedenen Seiten (B6).
+  // Hat eine Seite für denselben Schlüssel mehrere Werte, ist der Teil nicht erkannt → kein Widerspruch.
   const gruppen = new Map<string, Vorschlag[]>();
   for (const v of vorschlaege) {
     if (!v.steckbrief) continue;
-    const k = `${normalisiere(v.steckbrief.organ)}|${normalisiere(v.steckbrief.feld)}`;
+    const k = `${normalisiere(v.steckbrief.organ)}|${normalisiere(v.steckbrief.teil ?? '')}|${normalisiere(v.steckbrief.feld)}`;
     gruppen.set(k, [...(gruppen.get(k) ?? []), v]);
   }
   const konflikte: KonfliktVorschlag[] = [];
   for (const [k, liste] of gruppen) {
-    const werte = new Set(liste.map((v) => normalisiere(v.steckbrief!.wert)));
+    const werteJeSeite = new Map<number, Set<string>>();
+    for (const v of liste) for (const s of v.seiten) werteJeSeite.set(s, new Set([...(werteJeSeite.get(s) ?? []), wertNorm(v.steckbrief!.wert)]));
+    if ([...werteJeSeite.values()].some((w) => w.size > 1)) continue;
+    const werte = new Set(liste.map((v) => wertNorm(v.steckbrief!.wert)));
     if (werte.size < 2) continue;
-    const { organ, feld } = liste[0]!.steckbrief!;
+    const { organ, feld, teil } = liste[0]!.steckbrief!;
     const schluessel = kurzHash('konflikt|' + k);
     konflikte.push({
       schluessel,
-      thema: `${feld} ${genitivArtikel(organ)} ${organ}`,
+      thema: steckbriefThema(organ, feld, teil),
       aussagen: liste.map((v) => ({ text: `${v.steckbrief!.feld}: ${v.steckbrief!.wert}`, seite: v.seiten[0]! })),
     });
     for (const v of liste) v.konflikt = schluessel;
@@ -421,9 +874,9 @@ export function schlageKartenVor(alleSeiten: SeitenInhalt[], optionen: RegelOpti
   }
 
   return {
-    seiten, abschnittStarts: abschnitte.map((a) => a.start), abschnitte,
+    seiten, foliensaetze, abschnittStarts: abschnitte.map((a) => a.start), abschnitte,
     dubletten: [...dublettenMap].map(([seite, original]) => ({ seite, original })),
-    vorschlaege, konflikte, glossar: [...glossarMap.values()],
+    vorschlaege, konflikte, glossar: [...glossarMap.values()], bildKandidaten,
   };
 }
 

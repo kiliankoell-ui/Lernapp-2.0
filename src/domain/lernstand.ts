@@ -50,6 +50,7 @@ const karteSchema = z.object({
   geaendertAm: iso, bearbeitet: z.boolean().optional(),
   schwaeche: z.boolean().optional(), schwaecheSeit: iso.optional(),
   bildId: z.string().optional(), verdeckungen: z.array(verdeckungSchema).optional(), modus: z.enum(['eins', 'alle']).optional(),
+  regel: z.object({ name: z.string(), muster: z.string() }).optional(),
 });
 
 const lernstandSchema = z.object({

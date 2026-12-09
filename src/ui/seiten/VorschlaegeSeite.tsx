@@ -2,7 +2,8 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useMemo, useState } from 'react';
 import { db, speichereEinstellungen } from '../../db/db';
 import { clozeKlartext } from '../../domain/cloze';
-import { REGEL_TITEL, schlageKartenVor, type RegelName, type Vorschlag } from '../../domain/regelimport';
+import { normalisiere, REGEL_TITEL, schlageKartenVor, type RegelName, type Vorschlag } from '../../domain/regelimport';
+import { feedbackId, schlechteMuster } from '../../domain/regelfeedback';
 import { regelKarteId, uebernehmeVorschlaege, type StationsZiel } from '../../domain/regeluebernahme';
 import { ladeSeitenInhalte } from '../../domain/seitentexte';
 import { link } from '../../router';
@@ -70,7 +71,19 @@ function VorschlagText({ v }: { v: Vorschlag }) {
       {v.elemente && <span> → {v.elemente.join(' → ')}</span>}
       {v.hinweis && <span className="leise"> ({v.hinweis})</span>}
       <span className="leise"> · S. {v.seiten.join(', ')}</span>
+      {v.kennzeichen && <span className="marke"> {v.kennzeichen}</span>}
     </span>
+  );
+}
+
+/** „Warum?“: Regel und Quellzeile(n) eines Vorschlags (Bauauftrag Phase 3 §3.1). */
+function Warum({ v }: { v: Vorschlag }) {
+  return (
+    <details className="warum" data-testid="warum">
+      <summary>Warum?</summary>
+      <p className="leise" style={{ margin: '0.25rem 0' }}>Regel: {REGEL_TITEL[v.regel]}{v.kennzeichen ? ` · ${v.kennzeichen}` : ''}</p>
+      <ul className="leise" style={{ margin: 0 }}>{v.quellzeilen.map((z, i) => <li key={i}>„{z}“</li>)}</ul>
+    </details>
   );
 }
 
@@ -83,7 +96,8 @@ export function VorschlaegeSeite({ dokumentId }: { dokumentId: string }) {
   const [bis, setBis] = useState(1);
   const [starts, setStarts] = useState<number[] | null>(null);
   const [neuerStart, setNeuerStart] = useState('');
-  const [abgewaehlt, setAbgewaehlt] = useState<Set<string>>(new Set());
+  // Auswahl: ohne Eintrag gilt „gewählt“, außer das Muster wurde oft verworfen (Regel-Feedback)
+  const [wahl, setWahl] = useState<Map<string, boolean>>(new Map());
   const [lernpfadId, setLernpfadId] = useState('');
   const [stationArt, setStationArt] = useState<'abschnitt' | 'vorhanden' | 'neu'>('abschnitt');
   const [stationId, setStationId] = useState('');
@@ -95,10 +109,14 @@ export function VorschlaegeSeite({ dokumentId }: { dokumentId: string }) {
   const eigenerPfad = `regel/${dokumentId}`;
   const pfadWahl = lernpfadId || eigenerPfad;
 
+  const glossarEintraege = useLiveQuery(() => db.glossar.toArray(), []);
+  const feedback = useLiveQuery(() => db.regelfeedback.toArray(), [], []);
+  const schlecht = useMemo(() => schlechteMuster(feedback), [feedback]);
   const ergebnis = useMemo(() => {
-    if (!seiten?.length) return null;
-    return schlageKartenVor(seiten, { umgekehrt: einstellungen.regelUmgekehrt, von, bis, abschnittStarts: starts ?? undefined });
-  }, [seiten, einstellungen.regelUmgekehrt, von, bis, starts]);
+    if (!seiten?.length || !glossarEintraege) return null;
+    const glossar = { fach: new Set(glossarEintraege.map((g) => normalisiere(g.fachbegriff))), deutsch: new Set(glossarEintraege.map((g) => normalisiere(g.deutsch))) };
+    return schlageKartenVor(seiten, { umgekehrt: einstellungen.regelUmgekehrt, von, bis, abschnittStarts: starts ?? undefined, glossar });
+  }, [seiten, glossarEintraege, einstellungen.regelUmgekehrt, von, bis, starts]);
 
   const vorhandeneIds = useLiveQuery(async () => {
     if (!ergebnis) return new Set<string>();
@@ -110,8 +128,11 @@ export function VorschlaegeSeite({ dokumentId }: { dokumentId: string }) {
   if (!dokument) return <section><h1>Karten vorschlagen</h1><p className="leise">Dokument nicht gefunden.</p></section>;
 
   const istVorhanden = (v: Vorschlag) => vorhandeneIds.has(regelKarteId(dokumentId, v.schluessel));
+  const oftVerworfen = (v: Vorschlag) => schlecht.has(feedbackId(v.regel, v.muster));
+  const gewaehlt = (v: Vorschlag) => wahl.get(v.schluessel) ?? !oftVerworfen(v);
   const offene = ergebnis?.vorschlaege.filter((v) => !istVorhanden(v)) ?? [];
-  const ausgewaehlt = offene.filter((v) => !abgewaehlt.has(v.schluessel));
+  const ausgewaehlt = offene.filter(gewaehlt);
+  const ohneLage = !!seiten?.length && seiten.every((s) => !s.layout);
   const pfad = lernpfade.find((l) => l.id === pfadWahl);
 
   async function textAuslesen() {
@@ -134,8 +155,13 @@ export function VorschlaegeSeite({ dokumentId }: { dokumentId: string }) {
       + (b.konflikte ? ` ${b.konflikte} Widerspruch markiert.` : '') + (b.glossar ? ` ${b.glossar} Begriffe im Glossar.` : ''));
   }
 
-  function umschalten(schluessel: string) {
-    setAbgewaehlt((a) => { const n = new Set(a); if (n.has(schluessel)) n.delete(schluessel); else n.add(schluessel); return n; });
+  function setze(liste: Vorschlag[], wert: boolean) {
+    setWahl((a) => { const n = new Map(a); for (const v of liste) n.set(v.schluessel, wert); return n; });
+  }
+
+  /** „Ähnliche verwerfen“: alle offenen Vorschläge derselben Regel aus demselben Abschnitt abwählen. */
+  function aehnlicheVerwerfen(v: Vorschlag) {
+    setze(offene.filter((x) => x.regel === v.regel && x.abschnitt === v.abschnitt), false);
   }
 
   function verschiebe(alt: number, neu: number) {
@@ -158,6 +184,12 @@ export function VorschlaegeSeite({ dokumentId }: { dokumentId: string }) {
         </div>
       )}
       {liest && <p role="status">{liest}</p>}
+      {ohneLage && !liest && (
+        <div className="hinweis stapel" data-testid="ohne-lage">
+          <p>Dieser Text wurde mit einer älteren App-Version ausgelesen. Neu auslesen verbessert die Erkennung (Folgezeilen, Spalten, Titelfolien).</p>
+          <button className="knopf" onClick={() => void textAuslesen()}>Text neu auslesen</button>
+        </div>
+      )}
 
       {ergebnis && (
         <>
@@ -177,19 +209,28 @@ export function VorschlaegeSeite({ dokumentId }: { dokumentId: string }) {
 
           <h2>Abschnitte (Vorschlag)</h2>
           <p className="leise">Erkannt an kurzen Titelfolien. Grenzen lassen sich verschieben; bei „je Abschnitt eine Station“ wird daraus je eine Station.</p>
+          {ergebnis.foliensaetze.length > 1 && (
+            <p className="leise" data-testid="foliensaetze">{ergebnis.foliensaetze.length} Foliensätze erkannt (an Titelfolien mit Kursangabe oder wechselnder Fußzeile).
+              Gleichnamige Abschnitte aus verschiedenen Sätzen kommen in dieselbe Station.</p>
+          )}
           <ul className="liste" data-testid="abschnitte">
-            {ergebnis.abschnitte.map((a, i) => (
-              <li key={a.start} className="stapel">
-                <div><strong>{a.titel}</strong> <span className="leise">· S. {a.start}–{a.ende}</span></div>
-                {i > 0 && (
-                  <div className="knopf-reihe">
-                    <button className="knopf" onClick={() => verschiebe(a.start, a.start - 1)} disabled={a.start - 1 <= ergebnis.abschnitte[i - 1]!.start}>Beginn eine Seite früher</button>
-                    <button className="knopf" onClick={() => verschiebe(a.start, a.start + 1)} disabled={a.start + 1 > a.ende}>Beginn eine Seite später</button>
-                    <button className="knopf" onClick={() => setStarts(ergebnis.abschnittStarts.filter((s) => s !== a.start))}>Grenze entfernen</button>
-                  </div>
-                )}
-              </li>
-            ))}
+            {ergebnis.abschnitte.map((a, i) => {
+              const satz = a.foliensatz !== undefined ? ergebnis.foliensaetze[a.foliensatz] : undefined;
+              const neuerSatz = ergebnis.foliensaetze.length > 1 && satz && (i === 0 || ergebnis.abschnitte[i - 1]!.foliensatz !== a.foliensatz);
+              return (
+                <li key={a.start} className="stapel">
+                  {neuerSatz && <div className="foliensatz-kopf" data-testid="foliensatz">Foliensatz {a.foliensatz! + 1}: {satz.titel} <span className="leise">· S. {satz.start}–{satz.ende}</span></div>}
+                  <div><strong>{a.titel}</strong> <span className="leise">· S. {a.start}–{a.ende}</span></div>
+                  {i > 0 && (
+                    <div className="knopf-reihe">
+                      <button className="knopf" onClick={() => verschiebe(a.start, a.start - 1)} disabled={a.start - 1 <= ergebnis.abschnitte[i - 1]!.start}>Beginn eine Seite früher</button>
+                      <button className="knopf" onClick={() => verschiebe(a.start, a.start + 1)} disabled={a.start + 1 > a.ende}>Beginn eine Seite später</button>
+                      <button className="knopf" onClick={() => setStarts(ergebnis.abschnittStarts.filter((s) => s !== a.start))}>Grenze entfernen</button>
+                    </div>
+                  )}
+                </li>
+              );
+            })}
           </ul>
           <form className="knopf-reihe" style={{ alignItems: 'end' }} onSubmit={(e) => {
             e.preventDefault();
@@ -217,10 +258,23 @@ export function VorschlaegeSeite({ dokumentId }: { dokumentId: string }) {
             </div>
           )}
 
+          {ergebnis.bildKandidaten.length > 0 && (
+            <div className="flaeche stapel" data-testid="bild-kandidaten">
+              <strong>Beschriftungsfolien – gut für Bild-Verdecken:</strong>
+              <ul className="liste">{ergebnis.bildKandidaten.map((b) => (
+                <li key={b.seite} className="knopf-reihe" style={{ alignItems: 'center', justifyContent: 'space-between' }}>
+                  <span>S. {b.seite}: {b.text}</span>
+                  <a className="knopf" href={`${link('bildkarte', 'neu')}?dok=${encodeURIComponent(dokument.id)}&seite=${b.seite}`}>Bild-Verdecken anlegen (S. {b.seite})</a>
+                </li>
+              ))}</ul>
+            </div>
+          )}
+
           <h2>Vorschläge ({ergebnis.vorschlaege.length})</h2>
           {ergebnis.vorschlaege.length === 0 && <p className="leise">In diesem Bereich hat keine Regel gegriffen.</p>}
           {REGELN.map((r) => {
-            const liste = ergebnis.vorschlaege.filter((v) => v.regel === r);
+            // oft verworfene Muster stehen hinten (Regel-Feedback)
+            const liste = ergebnis.vorschlaege.filter((v) => v.regel === r).sort((a, b) => Number(oftVerworfen(a)) - Number(oftVerworfen(b)));
             if (!liste.length) return null;
             const offenHier = liste.filter((v) => !istVorhanden(v));
             return (
@@ -229,22 +283,27 @@ export function VorschlaegeSeite({ dokumentId }: { dokumentId: string }) {
                   <h3 style={{ margin: 0 }}>{REGEL_TITEL[r]} <span className="leise">({liste.length})</span></h3>
                   {offenHier.length > 0 && (
                     <div className="knopf-reihe">
-                      <button className="knopf" onClick={() => setAbgewaehlt((a) => { const n = new Set(a); offenHier.forEach((v) => n.delete(v.schluessel)); return n; })}>Alle</button>
-                      <button className="knopf" onClick={() => setAbgewaehlt((a) => { const n = new Set(a); offenHier.forEach((v) => n.add(v.schluessel)); return n; })}>Keine</button>
+                      <button className="knopf" onClick={() => setze(offenHier, true)}>Alle</button>
+                      <button className="knopf" onClick={() => setze(offenHier, false)}>Keine</button>
                     </div>
                   )}
                 </div>
                 <ul className="liste">
                   {liste.map((v) => (
-                    <li key={v.schluessel} data-testid="vorschlag">
+                    <li key={v.schluessel} data-testid="vorschlag" className="stapel" style={{ gap: '0.25rem' }}>
                       {istVorhanden(v)
                         ? <span className="leise">✓ schon übernommen: <VorschlagText v={v} /></span>
                         : (
                           <label className="schalter" style={{ alignItems: 'flex-start' }}>
-                            <input type="checkbox" checked={!abgewaehlt.has(v.schluessel)} onChange={() => umschalten(v.schluessel)} />
-                            <span><VorschlagText v={v} />{v.konflikt && <span className="marke" style={{ color: 'var(--warnung)' }}> Widerspruch</span>}</span>
+                            <input type="checkbox" checked={gewaehlt(v)} onChange={() => setze([v], !gewaehlt(v))} />
+                            <span><VorschlagText v={v} />{v.konflikt && <span className="marke" style={{ color: 'var(--warnung)' }}> Widerspruch</span>}
+                              {oftVerworfen(v) && <span className="marke" data-testid="oft-verworfen"> oft verworfen</span>}</span>
                           </label>
                         )}
+                      <div className="knopf-reihe" style={{ alignItems: 'center' }}>
+                        <Warum v={v} />
+                        {!istVorhanden(v) && <button className="knopf" onClick={() => aehnlicheVerwerfen(v)}>Ähnliche verwerfen</button>}
+                      </div>
                     </li>
                   ))}
                 </ul>

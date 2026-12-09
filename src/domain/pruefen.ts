@@ -1,12 +1,16 @@
 import type { LernDb } from '../db/db';
 import type { Karte, Status } from '../db/typen';
 import { lueckenNummern } from './cloze';
+import { zaehleEntscheidungen } from './regelfeedback';
 
 export const WARTESCHLANGE: Status[] = ['vorgeschlagen', 'gemeldet'];
 
 async function setzeStatus(d: LernDb, ids: string[], status: Status, jetzt: Date): Promise<void> {
   const zeit = jetzt.toISOString();
-  await d.transaction('rw', d.karten, async () => {
+  await d.transaction('rw', d.karten, d.regelfeedback, async () => {
+    if (status === 'geprueft' || status === 'verworfen') {
+      await zaehleEntscheidungen(d, await d.karten.bulkGet(ids), status === 'geprueft' ? 'angenommen' : 'verworfen');
+    }
     for (const id of ids) await d.karten.update(id, { status, geaendertAm: zeit });
   });
 }

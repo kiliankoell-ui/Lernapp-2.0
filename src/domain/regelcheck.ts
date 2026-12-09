@@ -1,18 +1,18 @@
 // Bericht für `npm run regelcheck` (Bauauftrag Phase 3 §3.1). Rein: bekommt Seiten, liefert Markdown.
 // Der Bericht enthält Folientext und wird nur nach lokal/ geschrieben (nie committen).
 import { REGEL_TITEL, schlageKartenVor, type RegelName, type SeitenInhalt, type Vorschlag } from './regelimport';
-import { stueckeZuZeilen, type TextStueck } from './textzeilen';
+import { stueckeZuZeilen, zeilenUndLayout, type TextStueck } from './textzeilen';
 
 interface PdfTextItem { str?: string; transform?: number[]; width?: number; height?: number }
 
 /** pdf.js-Textinhalt einer Seite → Zeilen (wie beim Import in der App). */
-export function seiteAusTextinhalt(seite: number, items: PdfTextItem[], _breite?: number): SeitenInhalt {
+export function seiteAusTextinhalt(seite: number, items: PdfTextItem[], breite?: number): SeitenInhalt {
   const stuecke: TextStueck[] = [];
   for (const it of items) {
     if (typeof it.str !== 'string' || !it.transform) continue;
     stuecke.push({ str: it.str, x: it.transform[4]!, y: it.transform[5]!, hoehe: it.height ?? 0, breite: it.width ?? 0 });
   }
-  return { seite, zeilen: stueckeZuZeilen(stuecke) };
+  return { seite, ...zeilenUndLayout(stueckeZuZeilen(stuecke, breite)) };
 }
 
 /** Kleiner deterministischer Zufall (mulberry32) für die Stichprobe. */
@@ -51,7 +51,8 @@ export function titelMitFusszeile(roh: SeitenInhalt[], titel: string[]): string[
 function vorschlagZeile(v: Vorschlag): string {
   const hinten = v.hinten ? ` → ${v.hinten.replace(/\n/g, ' · ')}` : v.elemente ? ` → ${v.elemente.join(' → ')}` : '';
   const warum = (v as Vorschlag & { quellzeilen?: string[] }).quellzeilen;
-  return `${v.vorne}${hinten} _(S. ${v.seiten.join(', ')}${v.abschnitt ? `; ${v.abschnitt}` : ''})_`
+  const kennz = (v as Vorschlag & { kennzeichen?: string }).kennzeichen;
+  return `${v.vorne}${hinten}${kennz ? ` **[${kennz}]**` : ''} _(S. ${v.seiten.join(', ')}${v.abschnitt ? `; ${v.abschnitt}` : ''})_`
     + (warum?.length ? `\n    - Quelle: ${warum.map((z) => `„${z}“`).join(' / ')}` : '');
 }
 

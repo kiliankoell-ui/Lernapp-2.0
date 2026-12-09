@@ -326,3 +326,8 @@ button:focus-visible, summary:focus-visible, [tabindex]:focus-visible, .segment-
   outline: 3px solid var(--akzent); outline-offset: 2px;
 }
 .zusammenfassung div:last-child { grid-column: 1 / -1; }
+
+/* Phase 3: Regel-Import 2.0 */
+.foliensatz-kopf { font-weight: 600; color: var(--akzent); border-top: 2px solid var(--rand); padding-top: 0.5rem; }
+.warum summary { color: var(--leise); }
+.warum[open] { flex-basis: 100%; }

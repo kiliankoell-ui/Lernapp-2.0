@@ -26,7 +26,9 @@ describe('Regel-Vorschläge übernehmen', () => {
     const karten = await d.karten.toArray();
     expect(karten.every((k) => k.herkunft === 'regel' && k.status === 'vorgeschlagen')).toBe(true);
     const lp = (await d.lernpfade.get('regel/dok1'))!;
-    expect(lp.stationen.map((s) => s.titel)).toEqual(['Beispiel-Unterlage - Folie 1', 'Speiseröhre', 'Dickdarm']);
+    // S. 1–20 haben eine andere Fußzeile als S. 21–31 → zwei Foliensätze (B3); S. 21 beginnt mit „Fachbegriffe Verdauung“
+    expect(lp.stationen.map((s) => s.titel)).toEqual(['Fachbegriffe Verdauung', 'Speiseröhre', 'Dickdarm']);
+    expect(karten.every((k) => k.regel && typeof k.regel.muster === 'string')).toBe(true);
     const laenge = karten.find((k) => k.vorne.startsWith('Länge des Ösophagus: {{c1::25'))!;
     expect(laenge.quelle).toEqual({ dokumentDateiname: 'beispiel-unterlage.pdf', seiten: [24, 26] });
     expect(laenge.stationId).toBe(lp.stationen[1]!.id);
@@ -47,5 +49,31 @@ describe('Regel-Vorschläge übernehmen', () => {
     expect(await d.karten.count()).toBe(3);
     expect((await d.lernpfade.get('lp'))!.stationen).toEqual([{ id: 'vokabeln', titel: 'Vokabeln', reihenfolge: 1 }]);
     expect(await d.karten.get(regelKarteId('dok1', e.vorschlaege[0]!.schluessel))).toBeDefined();
+  });
+});
+
+describe('Regel-Feedback', () => {
+  let d: LernDb;
+  beforeEach(async () => { d = await frischeDb(); });
+  afterEach(async () => { await d.delete(); });
+
+  it('zählt Annehmen/Verwerfen je Regel und Muster; ab 5 Fällen und 80 % verworfen gilt ein Muster als schlecht', async () => {
+    const { annehmen, verwerfen } = await import('./pruefen');
+    const { schlechteMuster, feedbackId } = await import('./regelfeedback');
+    const e = schlageKartenVor(testFolien(), { umgekehrt: true });
+    await uebernehmeVorschlaege(d, dok, e.vorschlaege, e, { lernpfadId: 'regel/dok1', lernpfadTitel: 'B', station: { art: 'abschnitt' } }, JETZT);
+    const pfeil = (await d.karten.toArray()).filter((k) => k.regel?.name === 'pfeil');
+    expect(pfeil).toHaveLength(6);
+    await verwerfen(d, pfeil.slice(0, 5).map((k) => k.id), JETZT);
+    await annehmen(d, [pfeil[5]!.id], JETZT);
+    // erneute Entscheidung über eine schon entschiedene Karte zählt nicht
+    await verwerfen(d, [pfeil[5]!.id], JETZT);
+    const fb = await d.regelfeedback.toArray();
+    const id = feedbackId('pfeil', 'fachbegriffe verdauung');
+    expect(fb.find((f) => f.id === id)).toMatchObject({ angenommen: 1, verworfen: 5 });
+    expect(schlechteMuster(fb).has(id)).toBe(true);
+    // Feedback reist nicht mit dem Lernstand
+    const { erstelleLernstand } = await import('./lernstand');
+    expect(JSON.stringify((await erstelleLernstand(d, JETZT)).lernstand)).not.toContain('angenommen');
   });
 });

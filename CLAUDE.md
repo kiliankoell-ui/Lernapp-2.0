@@ -277,6 +277,45 @@ e2e/           Playwright-Tests
   Struktur-Seiten geprüft; Kilian misst mit `npm run regelcheck -- <pdf>` selbst vorher/nachher.
 - **SP-Titel** (Kilian, 2026-12-09): gesetze-im-internet.de ist aus dem Container gesperrt. Kurztitel, Stunden und
   Prüfungsteil aus der Tabelle im Bauauftrag; Langtitel vorerst = Kurztitel (ergänzbar in `src/domain/schwerpunkte.ts`).
+- **Regel-Import 2.0 (M16)** (Phase 3, entschieden; Befunde B1–B13, Tests an `testdaten/folien-struktur.json`):
+  - Fußzeilen (B1): Häufigkeit über den Zeilenkern ohne Zahlen am Anfang/Ende und über gemeinsame Anfänge (≥ 3 Wörter);
+    „häufig“ = ≥ 3 Seiten und > 30 % aller Seiten **oder** (für zusammengefügte Sätze) ≥ 8 Seiten und > 50 % der Spanne
+    zwischen erstem und letztem Vorkommen. Auch „… – Google Suche“ und URL-Zeilen fallen weg.
+  - Seitentexte speichern zusätzlich `layout` (x, Schrifthöhe je Zeile); ältere Seitentexte ohne Lage funktionieren weiter,
+    der Vorschlag-Bildschirm bietet „Text neu auslesen“ an. `stueckeZuZeilen(stuecke, seitenBreite)` → `TextZeile[]`.
+  - Titelfolie (B2): ≤ 3 Zeilen, ≤ 12 Wörter, jede Zeile titeltauglich (kein Punkt/Feld/Pfeil); mit Höhen muss die größte
+    Zeile ≥ 1,2 × Median-Schrifthöhe des Dokuments sein. Ausgeschlossen: Fragen?, Agenda, Inhalt, Lernziele, Überblick,
+    Wiederholung(sfragen), Vielen Dank, Beschriftungsfolien, Browser-Reste/URLs. Gleiche Titel in Folge = ein Abschnitt;
+    Titelfolie direkt nach Titelfolie → späterer Titel gilt. Abschnitt ohne Titelfolie (Satzbeginn) → erste titeltaugliche Zeile.
+  - Foliensätze (B3): Titelfolie mit Kursangabe (Kurs/Modul/Teil II …) oder Wechsel des Fußzeilenkerns in den beiden
+    untersten Zeilen (Grenze rückt über vorangehende Seiten ohne Fußzeile). Stationstitel ohne „Teil II/Fortsetzung“ →
+    gleichnamige Abschnitte verschiedener Sätze landen in derselben Station.
+  - Pfeil (B4/B5): ≤ 4 Wörter je Seite, keine Zahl/„…“/Komma/„und“ → Begriffspaar nur bei genau einem Fachbegriff (Richtung
+    folgt dem Fachbegriff), sonst eine neutrale Karte „A → ?“ (Kennzeichen „Richtung unklar“). Längere Seiten usw. →
+    „Wohin/wozu führt A?“ (Kennzeichen „Beziehung“, kein Glossar); Subjekt mit Zahl („Paar 1“) oder Platzhalter → nichts.
+    Fachbegriff = Endungen -us/-um/-a/-ae/-is/-on/-ia/-x/-as/-ix/-ex/-en (ohne typisch deutsche wie -nis/-ion/-raum/-tum),
+    Abkürzungen A./V./N./M./Lig./Aa./Vv. …, kleine Liste (Gaster, Hepar …), Glossar. Klammer: Fachbegriff außen → getauscht.
+  - Steckbrief (B6/B7): Teil-Überschrift = Zeile ohne Feld vor einem Feld-Block oder „Pars …/Abschnitt/1./Arteriell/Venös“;
+    Schlüssel Organ + Teil + Feld. Karte „Länge der Pars cervicalis des Ösophagus“, bei Adjektiv-Teilen „… des Ösophagus
+    (arteriell)“. Genitiv-s für deutsche männliche Organe („des Magens“). Widerspruch nur, wenn jede Seite für den Schlüssel
+    genau einen Wert hat; Werte ohne „ca.“, Strich-Varianten gleich.
+  - Folgezeilen (B8): ohne Aufzählungszeichen und eingerückt, klein beginnend oder Vorgänger endet offen (Komma, und, die …).
+  - Aufzählung (B9): Überschrift = Zeile davor, sonst erste Zeile der Seite; nichts auf Agenda/Inhalt/Lernziele/Überblick;
+    Punkt > 25 Wörter → Kennzeichen „Langer Punkt – besser als Lückentext“.
+  - Spalten (B10): Lücke > 25 % der Seitenbreite an gleicher Stelle (± 5 %) in ≥ 2 Reihen → Kopf, linke, rechte Spalte, Rest.
+  - Reihenfolge (B11): nummerierte Punkte (ändert die Phase-2-Entscheidung „nummeriert ohne Signalwort → Aufzählung“),
+    Signalwort in Überschrift, Block oder Seite („von … nach …“), Tabellenzeilen „1 Pars …, 2 …“ (≥ 3).
+  - Beschriftungsfolien (B12) → Liste „Bild-Verdecken anlegen“ (`#/bildkarte/neu?dok=&seite=`), keine Karten.
+  - Dubletten (B13): Seiten < 5 Wörter zählen nie; Jaccard ≥ 0,85 oder Containment ≥ 0,9 (≥ 8 Wörter); fehlt der einen
+    Seite eine Zeile mit Zahl der anderen, ist es eine andere Aussage. Original = Seite mit mehr Text.
+  - „Warum?“ zeigt Regel und Quellzeilen; „Ähnliche verwerfen“ wählt offene Vorschläge derselben Regel im selben Abschnitt ab.
+  - Regel-Feedback: Karten tragen `regel {name, muster}` (Muster = normalisierte Blocküberschrift, sonst Folientitel ohne
+    Zahlen). Annehmen/Verwerfen in der Prüf-Warteschlange zählt nur aus „vorgeschlagen“. Muster mit ≥ 5 Fällen und
+    ≥ 80 % verworfen: im Vorschlag-Bildschirm hinten, vorab abgewählt, Marke „oft verworfen“. Tabelle `regelfeedback` lokal.
+  - `npm run regelcheck -- <pdf|json>`: Bericht nach `lokal/`; `--auswerten <bericht>` zählt `[ok]/[ändern]/[weg]` und
+    `[echt]/[falsch]` bei Widersprüchen. Stichprobe 40 mit festem Seed.
+- **Dexie v3** (Phase 3, entschieden): alle neuen Tabellen (`regelfeedback`, `simulationen`, `ablaufplaene`, `aufnahmen`) in einer
+  Version, wie in Phase 2.
 
 ## Meilensteine (Bauauftrag §9)
 
@@ -297,7 +336,7 @@ e2e/           Playwright-Tests
 | M13 | Statistik | Diagramme mit Testdatensatz korrekt | erledigt |
 | M14 | KI-Funktionen mit Budget | gemockte Aufrufe, Budgetsperre 5 €, ohne KI keine Netzaufrufe | erledigt |
 | M15 | Feinschliff | Erste Schritte, Sitzungsabschluss, Schriftgröße, Leistungstest | erledigt |
-| M16 | Regel-Import 2.0 (B1–B13), `npm run regelcheck`, „Warum?“, „Ähnliche verwerfen“, Regel-Feedback | Struktur-Regressionstests grün; `regelcheck` am echten PDF: kein Titel mit Fußzeile, 0 falsche Widersprüche in der Stichprobe; Zahlen vorher/nachher | offen |
+| M16 | Regel-Import 2.0 (B1–B13), `npm run regelcheck`, „Warum?“, „Ähnliche verwerfen“, Regel-Feedback | Struktur-Regressionstests grün; `regelcheck` am echten PDF: kein Titel mit Fußzeile, 0 falsche Widersprüche in der Stichprobe; Zahlen vorher/nachher | erledigt (echtes PDF: Kilian misst) |
 | M17 | Härtung (Home-Bildschirm-Hinweis, Sicherungs-Erinnerung, `accept`, Exportname mit Zeit, Import-Zusammenfassung, Stift, Wake Lock, Timer ab Startzeit) + Befunde aus `docs/GERAETETEST.md` | Befunde erledigt/begründet offen; Erinnerung, Zusammenfassung, Stift-Test, robuste Timer getestet | offen |
 | M18 | Kompetenzschwerpunkte (Felder, Ausbildung-Bildschirm, Prüfungskalender, SP beim PDF-/Regel-Import) | 8 SP sichtbar; Paket mit `schwerpunkte` importiert; Prüfungstermin übernimmt SP-Stoff | offen |
 | M19 | Mündliche Fallsimulation (Kartentyp `fall`, Simulation, Aufnahmen lokal, KI-Prüfer) | Fall mit 3 Leitfragen = 3 Abfragen; Simulation mit Timer; Auswertung; Aufnahme nicht im Export; KI gemockt | offen |
