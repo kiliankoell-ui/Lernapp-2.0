@@ -490,3 +490,6 @@ button:focus-visible, summary:focus-visible, [tabindex]:focus-visible, .segment-
 .heute-raster .zahl { font-size: 1.9rem; }
 .heute-raster .leise { font-size: 0.85rem; line-height: 1.25; }
 .start-aktionen { margin-top: 1rem; }
+
+/* Prüfen: lange Vorderseiten (Fälle) in der Liste auf drei Zeilen kürzen – die geöffnete Karte zeigt sie ganz */
+.drei-zeilen { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }

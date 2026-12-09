@@ -43,7 +43,9 @@ export function PruefenSeite() {
     const zugeordnet = new Set(ergebnis.flatMap((g) => g.karten.map((k) => k.id)));
     const rest = karten.filter((k) => !zugeordnet.has(k.id));
     if (rest.length) ergebnis.push({ schluessel: 'ohne', lernpfadTitel: '', stationTitel: 'Ohne Station', karten: rest });
-    return ergebnis;
+    // Stationen nur mit Fall-Karten (lange Situationen) zuletzt – kurze Karten zuerst sind der leichtere Einstieg
+    const nurFaelle = (g: Gruppe) => g.karten.every((k) => k.typ === 'fall');
+    return ergebnis.sort((a, b) => Number(nurFaelle(a)) - Number(nurFaelle(b)));
   }, [karten, lernpfade]);
 
   if (!karten || !lernpfade) return <section><h1>Prüfen</h1></section>;
@@ -84,7 +86,7 @@ export function PruefenSeite() {
                 <li key={k.id} data-testid="pruef-karte" data-karte={k.id}>
                   <button className="knopf option" aria-expanded={offen === k.id} onClick={() => oeffne(k)}
                           style={{ fontWeight: offen === k.id ? 600 : 400 }}>
-                    {gesehen.has(k.id) ? '✓ ' : ''}{k.status === 'gemeldet' ? '⚑ ' : ''}{k.typ === 'cloze' ? clozeKlartext(k.vorne) : k.vorne}
+                    <span className="drei-zeilen">{gesehen.has(k.id) ? '✓ ' : ''}{k.status === 'gemeldet' ? '⚑ ' : ''}{k.typ === 'cloze' ? clozeKlartext(k.vorne) : k.vorne}</span>
                     {k.paketId && autoren.has(k.paketId) && <small className="leise" data-testid="pruef-autor"> · von {autoren.get(k.paketId)}</small>}
                   </button>
                   {offen === k.id && (

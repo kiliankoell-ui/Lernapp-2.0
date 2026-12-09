@@ -453,6 +453,8 @@ e2e/           Playwright-Tests
   Beispielpakete und das Beispiel-PDF (falls keine Karte mehr darauf verweist). Ereignisse werden hier ausnahmsweise gelöscht –
   der Nutzer will die Karten ja ganz loswerden. Ein Lernstand-Import von einem Gerät, das das Paket noch hat, bringt es zurück.
   `src/domain/paketentfernen.ts` (+ Test).
+- **Prüfen-Liste** (2026-12-09): Stationen nur aus Fall-Karten stehen zuletzt (kurze Karten sind der leichtere Einstieg);
+  Vorderseiten in der Liste auf drei Zeilen gekürzt (`.drei-zeilen`), die geöffnete Karte zeigt den ganzen Text.
 - **Dexie v3** (Phase 3, entschieden): alle neuen Tabellen (`regelfeedback`, `simulationen`, `ablaufplaene`, `aufnahmen`) in einer
   Version, wie in Phase 2.
 
