@@ -5,7 +5,7 @@ test('Dunkelmodus lässt sich umschalten', async ({ page }) => {
   await page.getByText('Dunkel', { exact: true }).click();
   await expect(page.locator('html')).toHaveAttribute('data-thema', 'dunkel');
   const hg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  expect(hg).toBe('rgb(17, 20, 23)');
+  expect(hg).toBe('rgb(14, 17, 20)');
   await page.getByText('Hell', { exact: true }).click();
   await expect(page.locator('html')).toHaveAttribute('data-thema', 'hell');
   await page.reload();
