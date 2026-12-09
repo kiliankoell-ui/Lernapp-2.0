@@ -240,6 +240,7 @@ input[type='search'] { width: 100%; min-height: var(--tipp); padding: 0.5rem 0.7
   padding: 0.5rem 0.75rem; border-radius: 12px; background: var(--flaeche-2); border: 1px solid var(--rand); }
 .treffer-liste a { display: block; color: inherit; text-decoration: none; min-height: var(--tipp); }
 .ausschnitt mark, .textLayer .treffer { background: color-mix(in srgb, var(--warnung) 35%, transparent); color: inherit; border-radius: 2px; }
+.ausschnitt mark { color: var(--text); }
 
 /* Probeklausur */
 .zeit { font-variant-numeric: tabular-nums; font-weight: 700; padding: 0.25rem 0.75rem; border-radius: 999px; background: var(--flaeche-2); }
