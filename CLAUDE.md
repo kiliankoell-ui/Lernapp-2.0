@@ -1,7 +1,7 @@
-# CLAUDE.md – OTA-Lern-App (Phase 1 + Phase 2)
+# CLAUDE.md – OTA-Lern-App (Phase 1 bis Phase 3)
 
-Verbindliche Quellen: `docs/BAUAUFTRAG_PHASE1.md` und `docs/BAUAUFTRAG_PHASE2.md` (Phase 2 ändert
-Phase 1 nur, wo sie es ausdrücklich sagt). Diese Datei fasst sie für die Arbeit zusammen und hält
+Verbindliche Quellen: `docs/BAUAUFTRAG_PHASE1.md`, `docs/BAUAUFTRAG_PHASE2.md` und `docs/BAUAUFTRAG_PHASE3.md`
+(jede Phase ändert die vorige nur, wo sie es ausdrücklich sagt). Diese Datei fasst sie für die Arbeit zusammen und hält
 Entscheidungen fest, die beim Bauen getroffen wurden. Bei Widerspruch gilt der Bauauftrag.
 **Bei unklaren Anforderungen Kilian fragen statt raten.** (Phase 2 wurde nachts ohne Rückfragemöglichkeit
 gebaut; dort getroffene Entscheidungen sind unten mit „(Phase 2, entschieden)“ markiert. Kilian hat sie
@@ -22,8 +22,8 @@ Ein Code für Surface Pro 7 (Edge), iPad Air und iPhone 14 (Safari). Oberfläche
 - Touch zuerst, Treffflächen ≥ 44 px, Hauptknöpfe in der unteren Bildschirmhälfte (Einhandbedienung).
 - Tastatur: Leertaste = aufdecken, 1–4 = bewerten. Dunkelmodus (auto/an/aus).
 - Layout: eine Spalte bis 899 px; ab 900 px zwei Spalten (Karte links, Quellfolie rechts).
-- Nicht bauen (Phase 3): mündliche Fallsimulation, praktische Prüfung, Lernpfade für alle 8
-  Kompetenzschwerpunkte, Lerngruppe, Server-Sync.
+- Nicht bauen (Phase 4): Brücke zum Medizinstudium (Physikum-Lernpfade, Fachbegriffe systematisch),
+  Bild-Verdecken mit automatischer Beschriftungserkennung, FSRS-Parameter-Optimierung, Server-Sync.
 
 ## Phase-2-Regeln (Bauauftrag Phase 2 §2)
 
@@ -36,6 +36,22 @@ Ein Code für Surface Pro 7 (Edge), iPad Air und iPhone 14 (Safari). Oberfläche
   von Hand selbst erstellt (`hand`) → sofort `geprueft`.
 - Kleine, offline laufende Abhängigkeiten erlaubt (`minisearch`); kein Anthropic-SDK, `fetch` reicht.
 - Dexie-Schema Version 2 mit Migration; Phase-1-Daten bleiben erhalten (`src/db/migration.test.ts`).
+
+## Phase-3-Regeln (Bauauftrag Phase 3 §2)
+
+- **Echte Unterlagen nur in `lokal/`** (in `.gitignore`). Nichts daraus – Folientext, Zitate, Seitenzahlen samt
+  Inhalt – in Commits, Tests, Fixtures, Kommentare oder Commit-Nachrichten. Regressionstests nutzen erfundene Seiten
+  (`testdaten/folien-struktur.json`). `regelcheck`-Berichte liegen nur in `lokal/`; in Meilenstein-Berichte nur Zahlen.
+- **Aufnahmen bleiben auf dem Gerät:** Tabelle `aufnahmen` nie im Lernstand, nie im geteilten Paket, nie an die KI
+  (die KI bekommt nur Text). Automatisch gelöscht nach 30 Tagen.
+- **Keine Patientendaten:** Jedes Freitextfeld in Fallsimulation (M19) und praktischer Prüfung (M20) zeigt
+  „Nur fiktive Fälle, keine Patientendaten.“
+- Keine neuen Laufzeit-Abhängigkeiten ohne guten Grund; Druck über CSS `@media print`, keine PDF-Bibliothek.
+- KI bleibt optional (Standard aus, Monatsdeckel). Jede neue KI-Funktion hat eigene max. Ausgabe und erscheint nur mit
+  KI an + Schlüssel: KI-Prüfer Rückfrage 600, KI-Prüfer Bewertung 800, Fall vorschlagen 2000.
+- Lokal, nie exportiert: `regelfeedback`, `aufnahmen`, `meta.letzterExport` (+ Ereigniszählung seit Export), KI-Daten.
+  Exportiert: `simulationen`, `ablaufplaene`, neue Karten-/Lernpfadfelder.
+- Timer (Probeklausur, Simulationen, Ablaufplan, Fallvorstellung) rechnen ab Startzeit, nie mit gezählten Ticks.
 
 ## Technik
 
@@ -127,7 +143,7 @@ e2e/           Playwright-Tests
 - **Abschnitte** (Phase 2, entschieden): „inhaltsreich“ = mindestens 3 Zeilen nach Bereinigung; „taugt als
   Titel“ = 2–80 Zeichen, enthält Buchstaben, endet nicht auf Satzzeichen. Erste Seite beginnt immer einen
   Abschnitt. Der Nutzer verschiebt Grenzen (früher/später/entfernen/neu); Station „je Abschnitt“ ist Standard.
-- **Regeln** (Phase 2, entschieden): Begriffspaar-Richtung „A → B“ = deutsch → Fachbegriff. Klammer-Regel nur
+- **Regeln** (Phase 2, entschieden; Richtung in Phase 3 durch B4 ersetzt, siehe Phase 3): Klammer-Regel nur
   für Listenpunkte oder Blöcke aus ≥ 2 solchen Zeilen; Klammern mit Ziffern oder „z. B./ca./vgl.“ zählen nicht.
   Steckbrief braucht ≥ 2 Feld-Zeilen; Organ = Folientitel (ohne „Steckbrief“); Genitiv-Artikel per Faustregel
   (weibliche Endungen/Wortliste → „der“, sonst „des“). Aufzählung entfällt, wenn alle Punkte Begriffspaare
@@ -245,6 +261,23 @@ e2e/           Playwright-Tests
 - **Kartenbrowser:** 50 Karten je Seite („Weitere anzeigen“); Station ändern gilt als Bearbeitung
   (`bearbeitet = true`, Paket-Re-Import überschreibt nicht).
 
+### Phase 3
+
+- **Plan** (Bauauftrag Phase 3 §5): M16 → M22 nacheinander, jeweils lint + Unit + E2E (Chromium und WebKit), Commit, Push.
+  `docs/GERAETETEST.md` fehlte zu Beginn von M17 → erst vorbeugende Härtung, Kilian fragen, M18 ff., M17 am Ende fertig.
+- **Schwerpunkte:** `Lernpfad.schwerpunkte` gibt es seit Phase 1 als `string[]` (Pflichtfeld, frei). Statt eines zweiten
+  Feldes wird es zu `(number | string)[]`: Zahlen 1–8 sind Kompetenzschwerpunkte, Texte bleiben alte freie Angaben
+  (`spNummern()` liest auch „3“ / „SP 3“). `Station.schwerpunkte?: number[]` überschreibt den Lernpfad.
+- **Lernstand-Version:** Der Export ist schon `version: 2` (Phase 2), bleibt 2. zod entfernt unbekannte Felder still
+  (kein `.strict()`), ältere Apps ignorieren also neue Felder/Tabellen – **aber** eine Karte vom neuen Typ `fall` lässt
+  den Import in der Phase-2-App scheitern (Typ-Enum). An Kilian gemeldet; ab Phase 3 überspringt der Import Karten
+  unbekannten Typs, statt die Datei abzulehnen.
+  (Kilian, 2026-12-09: hinnehmen, ab jetzt tolerant.)
+- **Kein echtes PDF in der Bau-Sitzung** (Kilian, 2026-12-09: „ohne PDF weiter“): M16 wird nur an erfundenen
+  Struktur-Seiten geprüft; Kilian misst mit `npm run regelcheck -- <pdf>` selbst vorher/nachher.
+- **SP-Titel** (Kilian, 2026-12-09): gesetze-im-internet.de ist aus dem Container gesperrt. Kurztitel, Stunden und
+  Prüfungsteil aus der Tabelle im Bauauftrag; Langtitel vorerst = Kurztitel (ergänzbar in `src/domain/schwerpunkte.ts`).
+
 ## Meilensteine (Bauauftrag §9)
 
 | Nr. | Inhalt | Fertig, wenn | Stand |
@@ -264,6 +297,13 @@ e2e/           Playwright-Tests
 | M13 | Statistik | Diagramme mit Testdatensatz korrekt | erledigt |
 | M14 | KI-Funktionen mit Budget | gemockte Aufrufe, Budgetsperre 5 €, ohne KI keine Netzaufrufe | erledigt |
 | M15 | Feinschliff | Erste Schritte, Sitzungsabschluss, Schriftgröße, Leistungstest | erledigt |
+| M16 | Regel-Import 2.0 (B1–B13), `npm run regelcheck`, „Warum?“, „Ähnliche verwerfen“, Regel-Feedback | Struktur-Regressionstests grün; `regelcheck` am echten PDF: kein Titel mit Fußzeile, 0 falsche Widersprüche in der Stichprobe; Zahlen vorher/nachher | offen |
+| M17 | Härtung (Home-Bildschirm-Hinweis, Sicherungs-Erinnerung, `accept`, Exportname mit Zeit, Import-Zusammenfassung, Stift, Wake Lock, Timer ab Startzeit) + Befunde aus `docs/GERAETETEST.md` | Befunde erledigt/begründet offen; Erinnerung, Zusammenfassung, Stift-Test, robuste Timer getestet | offen |
+| M18 | Kompetenzschwerpunkte (Felder, Ausbildung-Bildschirm, Prüfungskalender, SP beim PDF-/Regel-Import) | 8 SP sichtbar; Paket mit `schwerpunkte` importiert; Prüfungstermin übernimmt SP-Stoff | offen |
+| M19 | Mündliche Fallsimulation (Kartentyp `fall`, Simulation, Aufnahmen lokal, KI-Prüfer) | Fall mit 3 Leitfragen = 3 Abfragen; Simulation mit Timer; Auswertung; Aufnahme nicht im Export; KI gemockt | offen |
+| M20 | Praktische Prüfung (Ablaufplan-Editor, 90-Min-Übung + Vergleich, Druck, Fallvorstellung, Reflexion) | anlegen, üben, vergleichen, drucken; Fallvorstellung mit Timer; Reflexion als Simulation | offen |
+| M21 | Lerngruppe (Karten als Paket teilen, Autor, fehlende PDFs) | Paket A → B in Warteschlange mit Autor; kein Lernstand enthalten | offen |
+| M22 | Feinschliff (Hilfe, README, Leistung, Geräte-/axe-Tests, `docs/BERICHT_PHASE3.md`) | alles grün, Abschlussbericht | offen |
 
 Nach jedem Meilenstein: `npm run lint && npm run test && npm run test:e2e` grün, kurzer Bericht, Commit.
 
