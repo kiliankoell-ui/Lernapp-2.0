@@ -1,3 +1,5 @@
+import { readFile, writeFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 import { test, expect, warteAufServiceWorker, importiereBeispiel } from './helfer';
 
 test('App lässt sich nach erstem Laden offline öffnen', async ({ page, context, browserName }) => {
@@ -49,4 +51,33 @@ test('Folie wird offline aus dem lokalen Speicher gerendert', async ({ page, con
   await page.getByRole('button', { name: 'Springen' }).click();
   await expect(page.getByTestId('pdf-seite')).toHaveAttribute('data-zustand', 'fertig');
   await context.setOffline(false);
+});
+
+test('Neue Version: Hinweis statt automatischem Neuladen, Neuladen erst auf Knopfdruck', async ({ page, context, browserName }) => {
+  test.skip(browserName === 'webkit', 'Service Worker in Playwright-WebKit nicht nutzbar (siehe oben)');
+  await page.goto('./');
+  await warteAufServiceWorker(page);
+  // Eine laufende Sitzung simulieren: dieser Merker verschwindet bei jedem Neuladen.
+  await page.evaluate(() => { (window as unknown as { merker: boolean }).merker = true; });
+
+  // Neue Version vortäuschen: die gebaute sw.js kurz verändern (Playwright leitet das Nachladen des
+  // Service-Worker-Skripts nicht über context.route) und nach Updates suchen lassen.
+  const swPfad = fileURLToPath(new URL('../dist/sw.js', import.meta.url));
+  const original = await readFile(swPfad, 'utf8');
+  await writeFile(swPfad, original + '\n// neue Version\n');
+  try {
+    await page.evaluate(async () => { await (await navigator.serviceWorker.ready).update(); });
+  } finally {
+    await writeFile(swPfad, original);
+  }
+
+  const hinweis = page.getByRole('status').filter({ hasText: 'Neue Version verfügbar.' });
+  await expect(hinweis).toBeVisible({ timeout: 20_000 });
+  await page.waitForTimeout(1500);
+  expect(await page.evaluate(() => (window as unknown as { merker?: boolean }).merker)).toBe(true);
+
+  await hinweis.getByRole('button', { name: 'Neu laden' }).click();
+  await expect.poll(() => page.evaluate(() => (window as unknown as { merker?: boolean }).merker ?? false), { timeout: 20_000 }).toBe(false);
+  await expect(page.getByRole('heading', { name: 'Heute' })).toBeVisible();
+  await expect(page.getByText('Neue Version verfügbar.')).toHaveCount(0);
 });

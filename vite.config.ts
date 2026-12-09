@@ -28,7 +28,8 @@ export default defineConfig({
     pdfjsDateien(),
     react(),
     VitePWA({
-      registerType: 'autoUpdate',
+      // Kein automatisches Neuladen: neue Versionen warten auf „Neu laden“ (siehe src/ui/update.ts).
+      registerType: 'prompt',
       injectRegister: false,
       manifest: {
         name: 'OTA-Lern-App',

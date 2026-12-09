@@ -22,6 +22,7 @@ import { SucheSeite } from './seiten/SucheSeite';
 import { GlossarSeite } from './seiten/GlossarSeite';
 import { TutorSeite } from './seiten/TutorSeite';
 import { link } from '../router';
+import { UpdateHinweis } from './komponenten/UpdateHinweis';
 
 export function App() {
   const route = useRoute();
@@ -56,7 +57,7 @@ export function App() {
     <div className="app">
       <header className="kopfleiste">
         {seite !== 'suche' && (
-          <a href={link('suche')} className="lupe" aria-label="Suche">
+          <a href={link('suche')} className="lupe" aria-label="Suchen">
             <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
               <circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 21 21" />
             </svg>
@@ -64,6 +65,7 @@ export function App() {
           </a>
         )}
       </header>
+      <UpdateHinweis />
       <main className="haupt" id="haupt">{inhalt}</main>
       <Navigation aktiv={seite ?? 'heute'} />
     </div>

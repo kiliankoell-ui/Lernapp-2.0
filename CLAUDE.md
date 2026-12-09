@@ -234,6 +234,14 @@ e2e/           Playwright-Tests
 - **Leistung** (Phase 2, entschieden): Messdaten aus `src/test/leistungsdaten.ts` (erfunden); Unit-Test misst Filtern/Index/Suche,
   E2E schreibt 5.000 Karten + 2.000 Folien direkt in die IndexedDB und misst Kartenbrowser (Laden < 3 s, Filtern < 1 s) und Suche
   (Öffnen inkl. Indexaufbau < 5 s, neue Anfrage < 1,5 s). Gemessen (Chromium, Cloud-Container): ~0,5 s / 0,03 s / ~1 s / 0,04 s.
+- **Updates** (2026-12-09, mit Kilian): kein automatisches Neuladen (`registerType: 'prompt'`). Liegt eine neue Version bereit,
+  zeigt die App „Neue Version verfügbar. · Neu laden“; erst der Knopf aktiviert sie (eigener `controllerchange`-Hörer, Rückfall
+  nach 4 s). Grund: ein Update darf keine Lernsitzung oder laufende Probeklausur abbrechen. App ganz schließen aktualisiert ebenfalls.
+  E2E (`offline.spec.ts`, Chromium) verändert dazu kurz `dist/sw.js` – `context.route` greift beim Nachladen des SW-Skripts nicht.
+- **Gerätegrößen-Test** (`geraete.spec.ts`): iPhone 14, iPad Air hoch/quer, Surface – auf allen Bildschirmen kein seitliches
+  Überlaufen, jedes Bedienelement ≥ 44 × 44 px (Links im Fließtext ausgenommen). Segmente mit vielen Teilen brechen um.
+- **Barrierefreiheit** (`barrierefreiheit.spec.ts`): axe (`@axe-core/playwright`, nur Test-Abhängigkeit) prüft alle Bildschirme
+  nach WCAG 2.1 A/AA, hell und dunkel, mit Beispieldaten. Erfasst nur den sichtbaren Zustand (z. B. nicht „KI an“).
 - **Kartenbrowser:** 50 Karten je Seite („Weitere anzeigen“); Station ändern gilt als Bearbeitung
   (`bearbeitet = true`, Paket-Re-Import überschreibt nicht).
 

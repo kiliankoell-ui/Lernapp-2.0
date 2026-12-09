@@ -3,7 +3,7 @@ import { test, expect, importiereBeispiel } from './helfer';
 // M10: „oesophagus“ findet „Ösophagus“ in Karten und Folien; Folientreffer öffnet die Folie mit Markierung.
 test('Volltextsuche: oesophagus findet Ösophagus in Karten und Folien', async ({ page }) => {
   await importiereBeispiel(page);
-  await page.getByRole('link', { name: 'Suche' }).click();
+  await page.getByRole('link', { name: 'Suchen' }).click();
   await page.getByLabel('Suchbegriff').fill('oesophagus');
 
   const karten = page.getByTestId('treffer-karten');
@@ -53,7 +53,7 @@ test('Glossar: alphabetisch, beidseitig suchbar, als Karte', async ({ page }) =>
   await expect(page.getByRole('status')).toContainText('Karte gespeichert');
 
   // Globale Suche findet den Glossar-Eintrag
-  await page.getByRole('link', { name: 'Suche' }).click();
+  await page.getByRole('link', { name: 'Suchen' }).click();
   await page.getByLabel('Suchbegriff').fill('speiseroehre');
   await expect(page.getByTestId('treffer-glossar')).toContainText('Speiseröhre – Ösophagus');
 });
