@@ -433,6 +433,13 @@ e2e/           Playwright-Tests
   `--schatten-hoch`), Radius 16/12 px, Navigation mit Glaseffekt und Pille hinter dem aktiven Symbol, Segmente als Pillen,
   getönte Bewertungsknöpfe, „Mehr“ und Listen (Lernpfad, Bibliothek, Karten, Glossar, Prüfungen) als gruppierte Karte (`.liste.gruppiert`), Fokusring an Eingaben. Dunkler Hintergrund `#0e1114`. Kontraste
   bleiben axe-geprüft (hell/dunkel), Treffflächen unverändert ≥ 44 px.
+- **Spielerisches Lernen** (2026-12-09, Kilians Wunsch „moderne Oberfläche, spielerisch, Stärken von Lernplattformen“):
+  Heute zeigt die Serie als Karte mit Flamme (farbig, sobald heute gelernt) und Wochenpunkten Mo–So (`berechneSerie().woche`:
+  gelernt / joker / verpasst / heute / später; Joker = Tag ohne Lernen, den die laufende Serie überbrückt). Tagesziel, fällig, neu
+  als kompakte Dreierreihe, damit „Lernen“ am iPhone (664 px sichtbar) in der unteren Hälfte bleibt. Lernen: dickerer Balken,
+  Plakette „n richtig in Folge“ ab 3 Treffern (Gut/Leicht, `trefferInFolge`), Sitzungsende mit einmaligem CSS-Konfetti (nicht bei
+  „Bewegung reduzieren“), „Beste Folge“, Verteilungsbalken und „Lern-Serie: n Tage“. Lernpfad als Pfad mit Knoten (✓ geschafft,
+  hervorgehoben „als Nächstes“). Keine Punkte/Ligen/Ranglisten: Motivation über Serie, Ziel und Fortschritt, nicht über Vergleich.
 - **Dexie v3** (Phase 3, entschieden): alle neuen Tabellen (`regelfeedback`, `simulationen`, `ablaufplaene`, `aufnahmen`) in einer
   Version, wie in Phase 2.
 

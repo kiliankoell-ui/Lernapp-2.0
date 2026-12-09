@@ -41,21 +41,31 @@ export function LernpfadSeite() {
               {[...spNummern(lp.schwerpunkte).map((n) => `SP ${n} ${schwerpunkt(n)!.kurztitel}`), ...spFreieTexte(lp.schwerpunkte)].join(' · ')}
             </p>
           )}
-          <ol className="liste gruppiert" aria-label={`Stationen von ${lp.titel}`}>
-            {lernpfadFortschritt(lp, karten, zustaende, jetzt).map((s, i) => (
-              <li key={s.stationId} className="stapel" data-testid="station">
-                <div style={{ display: 'flex', justifyContent: 'space-between', gap: '0.5rem', alignItems: 'baseline' }}>
-                  <strong>{i + 1}. {s.titel}</strong>
-                  {s.geschafft && <span className="marke geschafft">geschafft</span>}
-                </div>
-                <div className="balken" role="progressbar" aria-label={`Fortschritt ${s.titel}`}
-                     aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(s.anteil * 100)}>
-                  <span style={{ width: `${Math.round(s.anteil * 100)}%` }} />
-                </div>
-                <span className="leise">{s.sicher} von {s.karten} Karten sicher</span>
-              </li>
-            ))}
-          </ol>
+          {(() => {
+            const stationen = lernpfadFortschritt(lp, karten, zustaende, jetzt);
+            const aktuell = stationen.findIndex((s) => !s.geschafft);
+            return (
+              <ol className="liste gruppiert pfad" aria-label={`Stationen von ${lp.titel}`}>
+                {stationen.map((s, i) => (
+                  <li key={s.stationId} className={'pfad-station' + (s.geschafft ? ' geschafft' : '') + (i === aktuell ? ' aktuell' : '')} data-testid="station">
+                    <span className="knoten" aria-hidden="true">{s.geschafft ? '✓' : i + 1}</span>
+                    <div className="stapel" style={{ gap: '0.35rem', minWidth: 0 }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', gap: '0.5rem', alignItems: 'baseline' }}>
+                        <strong>{i + 1}. {s.titel}</strong>
+                        {s.geschafft && <span className="marke geschafft">geschafft</span>}
+                        {i === aktuell && <span className="marke weiter">als Nächstes</span>}
+                      </div>
+                      <div className="balken" role="progressbar" aria-label={`Fortschritt ${s.titel}`}
+                           aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(s.anteil * 100)}>
+                        <span style={{ width: `${Math.round(s.anteil * 100)}%` }} />
+                      </div>
+                      <span className="leise">{s.sicher} von {s.karten} Karten sicher</span>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            );
+          })()}
           <p className="leise">Eine Station gilt ab {GESCHAFFT_AB * 100} % sicheren Karten als geschafft.</p>
         </div>
       ))}

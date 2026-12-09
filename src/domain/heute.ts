@@ -30,7 +30,17 @@ export interface Serie {
   /** In der laufenden Kalenderwoche noch verfügbare Joker. */
   jokerUebrig: number;
   heuteGelernt: boolean;
+  /** Laufende Kalenderwoche Mo–So für die Wochenpunkte auf „Heute“. */
+  woche: WochenTag[];
 }
+
+export interface WochenTag {
+  tag: string;
+  kurz: string;
+  status: 'gelernt' | 'joker' | 'verpasst' | 'heute' | 'spaeter';
+}
+
+const KURZ = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
 
 /**
  * Lern-Serie: zusammenhängende Lerntage bis heute. Bis zu zwei Tage ohne Lernen pro Kalenderwoche
@@ -55,7 +65,24 @@ export function berechneSerie(lerntage: Set<string>, jetzt: Date): Serie {
     }
   }
   const jokerUebrig = tage > 0 ? JOKER_PRO_WOCHE - (joker.get(wochenSchluessel(heute)) ?? 0) : JOKER_PRO_WOCHE;
-  return { tage, jokerUebrig, heuteGelernt };
+  // Wochenpunkte: ein vergangener Tag ohne Lernen ist „joker“, wenn die laufende Serie ihn überbrückt.
+  const serienStart = (() => {
+    if (tage === 0) return heute;
+    const d = ausSchluessel(heute);
+    if (!heuteGelernt) d.setDate(d.getDate() - 1);
+    let gezaehlt = 0, start = schluessel(d);
+    while (gezaehlt < tage) { const s = schluessel(d); if (lerntage.has(s)) { gezaehlt++; start = s; } d.setDate(d.getDate() - 1); }
+    return start;
+  })();
+  const montag = ausSchluessel(wochenSchluessel(heute));
+  const woche: WochenTag[] = KURZ.map((kurz, i) => {
+    const d = new Date(montag); d.setDate(montag.getDate() + i);
+    const tag = schluessel(d);
+    const status: WochenTag['status'] = lerntage.has(tag) ? 'gelernt' : tag === heute ? 'heute' : tag > heute ? 'spaeter'
+      : tage > 0 && tag > serienStart ? 'joker' : 'verpasst';
+    return { tag, kurz, status };
+  });
+  return { tage, jokerUebrig, heuteGelernt, woche };
 }
 
 export interface HeuteZahlen {

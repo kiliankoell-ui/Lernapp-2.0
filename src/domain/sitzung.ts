@@ -14,7 +14,19 @@ export interface SitzungsZusammenfassung {
   quoteText: string;
   /** Anzahl je Bewertung 1–4 */
   verteilung: [number, number, number, number];
+  /** Längste Folge von Treffern (Gut/Leicht) in der Sitzung */
+  besteFolge: number;
 }
+
+/** Treffer in Folge am Ende der Liste (für den „n in Folge“-Hinweis beim Lernen). */
+export function trefferInFolge(liste: SitzungsBewertung[]): number {
+  let n = 0;
+  for (let i = liste.length - 1; i >= 0 && liste[i]!.bewertung >= 3; i--) n++;
+  return n;
+}
+
+/** Ab so vielen Treffern in Folge zeigt das Lernen einen kleinen Hinweis. */
+export const FOLGE_AB = 3;
 
 export function zeitText(ms: number): string {
   const s = Math.round(ms / 1000);
@@ -31,5 +43,6 @@ export function sitzungsZusammenfassung(liste: SitzungsBewertung[]): SitzungsZus
   return {
     anzahl: liste.length, zeitMs, zeitText: zeitText(zeitMs), quote,
     quoteText: quote === null ? '–' : `${Math.round(quote * 100)} %`, verteilung,
+    besteFolge: liste.reduce((a, b) => (b.bewertung >= 3 ? { lauf: a.lauf + 1, max: Math.max(a.max, a.lauf + 1) } : { lauf: 0, max: a.max }), { lauf: 0, max: 0 }).max,
   };
 }

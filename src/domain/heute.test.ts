@@ -38,8 +38,18 @@ describe('Serie mit Jokern', () => {
     expect(berechneSerie(tage('2026-12-07'), tag(8, 2))).toMatchObject({ tage: 1, heuteGelernt: true });
   });
 
+  it('Wochenpunkte Mo–So: gelernt, Joker, verpasst, heute, später', () => {
+    // Do 10.12.: gelernt Mo 7., Joker Di 8., gelernt Mi 9., heute offen
+    const w = berechneSerie(tage('2026-12-07', '2026-12-09'), tag(10)).woche;
+    expect(w.map((x) => x.kurz)).toEqual(['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So']);
+    expect(w.map((x) => x.status)).toEqual(['gelernt', 'joker', 'gelernt', 'heute', 'spaeter', 'spaeter', 'spaeter']);
+    // Serie erst ab Mi: Mo/Di vorher sind verpasst, nicht Joker
+    expect(berechneSerie(tage('2026-12-09'), tag(10)).woche.slice(0, 3).map((x) => x.status)).toEqual(['verpasst', 'verpasst', 'gelernt']);
+    expect(berechneSerie(new Set(), tag(10)).woche.slice(0, 4).map((x) => x.status)).toEqual(['verpasst', 'verpasst', 'verpasst', 'heute']);
+  });
+
   it('ohne Lerntage ist die Serie 0', () => {
-    expect(berechneSerie(new Set(), tag(8))).toEqual({ tage: 0, jokerUebrig: 2, heuteGelernt: false });
+    expect(berechneSerie(new Set(), tag(8))).toMatchObject({ tage: 0, jokerUebrig: 2, heuteGelernt: false });
   });
 });
 

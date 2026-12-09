@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { sitzungsZusammenfassung, zeitText } from './sitzung';
+import { sitzungsZusammenfassung, trefferInFolge, zeitText } from './sitzung';
 
 describe('Sitzungs-Zusammenfassung (M15)', () => {
   it('zählt Anzahl, Lernzeit und Trefferquote (Gut/Leicht)', () => {
@@ -10,5 +10,18 @@ describe('Sitzungs-Zusammenfassung (M15)', () => {
     expect(sitzungsZusammenfassung([])).toMatchObject({ anzahl: 0, quote: null, quoteText: '–' });
     expect(zeitText(42_400)).toBe('42 s');
     expect(zeitText(120_000)).toBe('2 min');
+  });
+});
+
+describe('Treffer in Folge', () => {
+  const b = (...w: (1 | 2 | 3 | 4)[]) => w.map((bewertung) => ({ bewertung, dauerMs: 1000 }));
+  it('zählt Gut/Leicht am Ende, Schwer/Nochmal unterbricht', () => {
+    expect(trefferInFolge(b(3, 4, 1, 3, 3, 4))).toBe(3);
+    expect(trefferInFolge(b(3, 2))).toBe(0);
+    expect(trefferInFolge([])).toBe(0);
+  });
+  it('beste Folge der Sitzung', () => {
+    expect(sitzungsZusammenfassung(b(3, 3, 3, 3, 1, 4, 4)).besteFolge).toBe(4);
+    expect(sitzungsZusammenfassung(b(1, 2)).besteFolge).toBe(0);
   });
 });

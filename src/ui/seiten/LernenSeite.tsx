@@ -5,7 +5,8 @@ import type { Bewertung, Karte } from '../../db/typen';
 import type { Abfrage } from '../../domain/abfragen';
 import { normalisiereCard, vorschau } from '../../domain/fsrs';
 import { baueWarteschlange, bewerteAbfrage, intervallText, ladeWarteschlangenEingabe, naechsteAbfrage, storniereEreignis, vorschlag } from '../../domain/lernen';
-import { sitzungsZusammenfassung, type SitzungsBewertung } from '../../domain/sitzung';
+import { FOLGE_AB, sitzungsZusammenfassung, trefferInFolge, type SitzungsBewertung } from '../../domain/sitzung';
+import { Konfetti, SerieNachSitzung } from '../komponenten/Belohnung';
 import { melden } from '../../domain/pruefen';
 import { link } from '../../router';
 import { useBreit } from '../hooks';
@@ -152,8 +153,9 @@ export function LernenSeite({ modus }: { modus: string | null }) {
   const restMs = Math.max(0, FUENF_MINUTEN - (jetztMs - sitzungStart.current));
   const gesamt = rest === null ? null : anzahl + rest;
   const fortschritt = fuenfMinuten ? 1 - restMs / FUENF_MINUTEN : gesamt ? anzahl / gesamt : null;
+  const folge = trefferInFolge(bewertungen.current);
   const kopf = (
-    <div className="stapel" style={{ gap: '0.35rem' }}>
+    <div className="stapel lern-kopf" style={{ gap: '0.35rem' }}>
       <div className="pdf-leiste" style={{ justifyContent: 'space-between' }}>
         <h1 style={{ margin: 0 }}>{schwaechen ? 'Meine Schwächen' : 'Lernen'}</h1>
         <span className="leise" aria-live="off">
@@ -166,6 +168,11 @@ export function LernenSeite({ modus }: { modus: string | null }) {
           <span style={{ width: `${fortschritt * 100}%` }} />
         </div>
       )}
+      <div className="folge-ort" aria-live="polite">
+        {folge >= FOLGE_AB && !beendet && aktuell && (
+          <span key={folge} className="folge" data-testid="folge"><span aria-hidden="true">🔥 </span>{folge} richtig in Folge</span>
+        )}
+      </div>
     </div>
   );
 
@@ -173,7 +180,8 @@ export function LernenSeite({ modus }: { modus: string | null }) {
     return (
       <section className="stapel">
         {kopf}
-        <div className="flaeche stapel mitte" data-testid="sitzung-ende">
+        <div className="flaeche stapel mitte sitzung-ende" data-testid="sitzung-ende">
+          {anzahl > 0 && <Konfetti />}
           <p className="zahl">{beendet ? 'Zeit um!' : anzahl > 0 ? 'Geschafft!' : 'Gerade nichts zu lernen.'}</p>
           <p>{anzahl > 0 ? `${anzahl} Karten bewertet.` : 'Keine fälligen oder neuen Karten. Neue Karten erscheinen erst nach dem Annehmen in „Prüfen“.'}</p>
           {anzahl > 0 && (() => {
@@ -182,10 +190,16 @@ export function LernenSeite({ modus }: { modus: string | null }) {
               <dl className="zusammenfassung" data-testid="sitzung-zusammenfassung">
                 <div><dt>Lernzeit</dt><dd>{z.zeitText}</dd></div>
                 <div><dt>Trefferquote</dt><dd>{z.quoteText}</dd></div>
-                <div><dt>Nochmal / Schwer / Gut / Leicht</dt><dd>{z.verteilung.join(' / ')}</dd></div>
+                {z.besteFolge >= FOLGE_AB && <div><dt>Beste Folge</dt><dd>{z.besteFolge}</dd></div>}
+                <div><dt>Nochmal / Schwer / Gut / Leicht</dt><dd>{z.verteilung.join(' / ')}</dd>
+                  <span className="verteilung" aria-hidden="true">
+                    {z.verteilung.map((n, i) => n > 0 && <span key={i} className={`b${i + 1}`} style={{ flexGrow: n }} />)}
+                  </span>
+                </div>
               </dl>
             );
           })()}
+          {anzahl > 0 && <SerieNachSitzung />}
           <a className="knopf primaer gross" href={link('heute')}>Zur Übersicht</a>
           {rueckgaengigKnopf}
         </div>
