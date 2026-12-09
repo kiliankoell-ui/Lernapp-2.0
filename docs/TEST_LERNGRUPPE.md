@@ -81,7 +81,7 @@ Beispiel: „iPhone 14 · Prüfen · auf ‚Annehmen‘ getippt → Karte versch
 Die Liste danach einfach in den Chat mit Claude kopieren (Bildschirmfotos dürfen dabei sein, solange keine echten
 Unterlagen oder Patientendaten darauf zu sehen sind). Gerätespezifisches gehört zusätzlich in `docs/GERAETETEST.md`.
 
-## Danach aufräumen (optional)
+## Danach aufräumen
 
-Wer die Beispielkarten wieder loswerden will: Mehr › Einstellungen › „Alles löschen“ (löscht alles auf diesem Gerät –
-vorher exportieren, falls schon eigene Karten da sind).
+Beispielkarten wieder loswerden: **Bibliothek › „Beispiel entfernen“** (entfernt Beispielkarten, ihren Lernverlauf und das
+Beispiel-PDF; eigene Karten bleiben). Ein einzelnes geteiltes Paket entfernt „Entfernen“ unter dem Paket in der Bibliothek.

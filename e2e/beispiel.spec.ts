@@ -11,4 +11,12 @@ test('Beispiel ausprobieren lädt Karten, Fälle, Reflexion und PDF', async ({ p
   for (const titel of ['Beispielpaket Verdauung (erfunden)', 'Übungsfälle mündliche Prüfung (erfunden)', 'Reflexionsgespräch – Übungsfragen (erfunden)']) {
     await expect(page.getByText(titel).first()).toBeVisible();
   }
+
+  // Nach dem Ausprobieren wieder sauber: Beispiel entfernen räumt Karten und Beispiel-PDF weg
+  page.once('dialog', (d) => void d.accept());
+  await page.getByRole('button', { name: 'Beispiel entfernen' }).click();
+  await expect(page.getByRole('button', { name: 'Beispiel ausprobieren' })).toBeVisible();
+  await expect(page.getByText('Noch kein PDF importiert.')).toBeVisible();
+  await page.goto('./#/pruefen');
+  await expect(page.getByText(/Karten warten auf Durchsicht/)).toHaveCount(0);
 });

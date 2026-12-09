@@ -444,6 +444,12 @@ e2e/           Playwright-Tests
   der leeren Bibliothek lädt die erfundenen Testdaten (`beispiel`, `faelle`, `reflexion` + Beispiel-PDF) über Vite-`?url`-Assets
   aus `testdaten/` (Precache enthält dafür `json,pdf`, also offline verfügbar) und springt nach „Prüfen“ – so lernt man die
   Prüf-Warteschlange gleich kennen. Testanleitung `docs/TEST_LERNGRUPPE.md`. E2E `beispiel.spec.ts`.
+- **Paket entfernen** (2026-12-09): Bibliothek › „Entfernen“ je Kartenpaket (Rückfrage nennt Karten und Bewertungen) löscht
+  Karten, deren Lernereignisse und FSRS-Stände, Widersprüche und Bilder des Pakets; den Lernpfad nur, wenn keine anderen Karten
+  und kein anderes Paket ihn nutzen; das PDF bleibt (kann zu anderen Karten gehören). „Beispiel entfernen“ nimmt alle drei
+  Beispielpakete und das Beispiel-PDF (falls keine Karte mehr darauf verweist). Ereignisse werden hier ausnahmsweise gelöscht –
+  der Nutzer will die Karten ja ganz loswerden. Ein Lernstand-Import von einem Gerät, das das Paket noch hat, bringt es zurück.
+  `src/domain/paketentfernen.ts` (+ Test).
 - **Dexie v3** (Phase 3, entschieden): alle neuen Tabellen (`regelfeedback`, `simulationen`, `ablaufplaene`, `aufnahmen`) in einer
   Version, wie in Phase 2.
 
