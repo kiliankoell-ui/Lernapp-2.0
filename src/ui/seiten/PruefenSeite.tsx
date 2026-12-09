@@ -79,7 +79,7 @@ export function PruefenSeite() {
         return (
           <div key={g.schluessel} className="stapel" data-testid="pruef-station">
             <h2>{g.stationTitel} <span className="leise">({g.karten.length})</span></h2>
-            <ul className="liste">
+            <ul className="liste locker">
               {g.karten.map((k) => (
                 <li key={k.id} data-testid="pruef-karte" data-karte={k.id}>
                   <button className="knopf option" aria-expanded={offen === k.id} onClick={() => oeffne(k)}
