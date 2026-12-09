@@ -194,6 +194,26 @@ e2e/           Playwright-Tests
   wie „Heute“ auch zurückgenommene Bewertungen. Prognose: überfällige Abfragen zählen zu heute. Trefferquote: Wiederholung =
   jede wirksame Bewertung einer Abfrage außer der ersten. Bestand in **Abfragen** angenommener Karten (FSRS-Stand gilt je
   Abfrage): neu / Lernschritte (Learning, Relearning) / Wiederholung / sicher.
+- **KI-Funktionen** (Phase 2, entschieden): Standardmodell = kleinstes aktuelles Modell `claude-haiku-5-5`, wählbar auch
+  Sonnet 5.5 / Opus 5.5 (Tutor eigenes Modell). Preise in US-Dollar je 1 Mio. Token von der Anthropic-Preisliste (Stand 2026-11:
+  Haiku 0,10/0,50 $, Sonnet 2/10 $, Opus 4/20 $), Euro = Dollar × Kurs (Standard 0,86, änderbar); Haikus Aufpreis über 100 K Token
+  Eingabe ist nicht abgebildet (unsere Anfragen sind klein). Alles liegt nur in `kieinstellungen` (Schlüssel `ki`), nie im Lernstand;
+  `kiverbrauch` bleibt ebenfalls auf dem Gerät (Budget je Gerät – das Anbieter-Limit deckt den Rest). Kostenschätzung = Zeichen/4
+  **+ 25 % Aufschlag** (deutsche Fachsprache braucht mehr Token) + volle maximale Ausgabe; laufende Aufrufe werden vorgemerkt,
+  damit parallele Aufrufe den Deckel nicht gemeinsam reißen. Gesperrt, sobald Verbrauch ≥ Deckel (bis Monatserster, lokale Zeit).
+  Max. Ausgabe je Zweck: Vorschlagen 6000, Erklären 1500, Tutor 2000, Bewerten 800, Test 200 (inkl. Denkschritte; `effort` medium
+  beim Vorschlagen, sonst low). `anthropic-version: 2023-06-01`, kein SDK. Fehlgeschlagene Aufrufe kosten nichts und werden nicht verbucht.
+- **KI-Vorschläge** (Phase 2, entschieden): bereinigter Seitentext, abschnittsweise in Paketen ≤ 5 Seiten; Antwort als JSON
+  `{karten:[…]}` (basic/cloze/mc/reihenfolge/zuordnung, `seiten` Pflicht und innerhalb des Pakets), zod-geprüft, ungültige verworfen.
+  Ziel = Lernpfad des Dokuments wie beim Regel-Import (`regel/<dokumentId>`), Station je Abschnitt. ID `ki/<dokumentId>/<hash>`
+  (erzwungenes Neuauswerten legt gleiche Karten nicht doppelt an). Merker `kiAusgewertet` je Seite erst nach erfolgreichem Aufruf.
+- **Erklär mir das / Antwort bewerten / Tutor** (Phase 2, entschieden): Erklären beim Lernen nach dem Aufdecken und im Karten-Editor.
+  Antwort bewerten nur bei basic: beim Lernen optionales Antwortfeld (Tastatur-Diktat genügt), KI-Ergebnis richtig/teilweise/falsch
+  → Vorschlag Gut/Schwer/Nochmal (änderbar); in der Probeklausur setzt es die Selbstbewertung vor (änderbar). Tutor unter „Mehr“:
+  Volltextsuche ohne Füllwörter (AND, sonst ODER) wählt 5 Folien als [Q1]–[Q5]; Belege werden zu Links `#/dokument/<id>?seite=n`;
+  Verlauf nur im Arbeitsspeicher, die letzten 6 Nachrichten gehen als Kontext mit. KI-Knöpfe erscheinen nur, wenn KI an + Schlüssel da.
+- **E2E mit KI:** Fixture-Option `erlaubteHosts` (nur `api.anthropic.com` in `ki.spec.ts`), Messages-API per `page.route` gemockt,
+  Service Worker dort blockiert. Alle anderen Specs bleiben bei „keine fremden Anfragen“.
 - **Kartenbrowser:** 50 Karten je Seite („Weitere anzeigen“); Station ändern gilt als Bearbeitung
   (`bearbeitet = true`, Paket-Re-Import überschreibt nicht).
 
@@ -214,7 +234,7 @@ e2e/           Playwright-Tests
 | M11 | Prüfungskalender, Countdown, Lernplan, .ics | Empfehlung stimmt, .ics importierbar | erledigt |
 | M12 | Probeklausur, Auswertung, Schwächen-Pfad | Zeitlimit, Note, Schwächen-Pfad | erledigt |
 | M13 | Statistik | Diagramme mit Testdatensatz korrekt | erledigt |
-| M14 | KI-Funktionen mit Budget | gemockte Aufrufe, Budgetsperre 5 €, ohne KI keine Netzaufrufe | offen |
+| M14 | KI-Funktionen mit Budget | gemockte Aufrufe, Budgetsperre 5 €, ohne KI keine Netzaufrufe | erledigt |
 | M15 | Feinschliff | Erste Schritte, Sitzungsabschluss, Schriftgröße, Leistungstest | offen |
 
 Nach jedem Meilenstein: `npm run lint && npm run test && npm run test:e2e` grün, kurzer Bericht, Commit.
@@ -232,7 +252,7 @@ Nach jedem Meilenstein: `npm run lint && npm run test && npm run test:e2e` grün
 9. Einhandbedienung iPhone 14 → E2E prüft Lage der Hauptknöpfe
 
 Phase 2 (§6): 2. Migration → `src/db/migration.test.ts` · 3. Regel-Vorschläge mit Seitenangaben →
-`regelimport.test.ts`, E2E `regelimport.spec.ts` · M8 → `karten.test.ts`, `rueckgaengig.test.ts`, E2E `editor.spec.ts` · M9 → `bilder.test.ts`, E2E `bildverdecken.spec.ts` · M10 → `suche.test.ts`, E2E `suche.spec.ts` · M11 → `pruefungen.test.ts`, E2E `pruefungen.spec.ts` · M12 → `probeklausur.test.ts`, E2E `probeklausur.spec.ts` · M13 → `statistik.test.ts`, E2E `statistik.spec.ts`
+`regelimport.test.ts`, E2E `regelimport.spec.ts` · M8 → `karten.test.ts`, `rueckgaengig.test.ts`, E2E `editor.spec.ts` · M9 → `bilder.test.ts`, E2E `bildverdecken.spec.ts` · M10 → `suche.test.ts`, E2E `suche.spec.ts` · M11 → `pruefungen.test.ts`, E2E `pruefungen.spec.ts` · M12 → `probeklausur.test.ts`, E2E `probeklausur.spec.ts` · M13 → `statistik.test.ts`, E2E `statistik.spec.ts` · M14 → `ki.test.ts` (Kosten, Budgetgrenze, Monatswechsel, Schema, Schlüssel nicht im Export), E2E `ki.spec.ts`
 
 ## Konventionen
 

@@ -11,6 +11,7 @@ import { alleStationen } from '../../domain/pruefungen';
 import { link, navigiere } from '../../router';
 import { useFsrsZustaende } from '../daten';
 import { TYP_NAME } from '../komponenten/KartenVorschau';
+import { AntwortBewerten } from '../komponenten/Ki';
 
 const ERGEBNIS_TEXT: Record<Ergebnis, string> = { richtig: 'richtig', teilweise: 'teilweise', falsch: 'falsch' };
 
@@ -228,7 +229,7 @@ function Klausur({ lauf, setLauf, onAbgabe }: { lauf: Lauf; setLauf: (l: Lauf) =
 
 /** Nach der Abgabe: basic-Fragen selbst bewerten. */
 function Selbstbewertung({ lauf, ergebnisse, setErgebnisse, onFertig }: {
-  lauf: Lauf; ergebnisse: (Ergebnis | null)[]; setErgebnisse: (e: (Ergebnis | null)[]) => void; onFertig: () => void;
+  lauf: Lauf; ergebnisse: (Ergebnis | null)[]; setErgebnisse: (f: (alt: (Ergebnis | null)[]) => (Ergebnis | null)[]) => void; onFertig: () => void;
 }) {
   const offen = ergebnisse.filter((e) => e === null).length;
   return (
@@ -241,10 +242,12 @@ function Selbstbewertung({ lauf, ergebnisse, setErgebnisse, onFertig }: {
             <strong>{k.vorne}</strong>
             <div><span className="leise">Deine Antwort: </span>{lauf.antworten[i]?.typ === 'basic' && lauf.antworten[i]!.text.trim() ? (lauf.antworten[i] as { text: string }).text : <em className="leise">keine</em>}</div>
             <div><span className="leise">Musterantwort: </span><Musterantwort karte={k} /></div>
+            <AntwortBewerten karte={k} antwort={lauf.antworten[i]?.typ === 'basic' ? (lauf.antworten[i] as { text: string }).text : ''}
+                             onErgebnis={(b) => setErgebnisse((alt) => alt.map((x, j) => (j === i ? b.ergebnis : x)))} />
             <div className="segment" role="radiogroup" aria-label={`Bewertung Frage ${i + 1}`}>
               {(['richtig', 'teilweise', 'falsch'] as const).map((e) => (
                 <label key={e} className={'segment-teil' + (ergebnisse[i] === e ? ' aktiv' : '')}>
-                  <input type="radio" name={`selbst-${i}`} checked={ergebnisse[i] === e} onChange={() => setErgebnisse(ergebnisse.map((x, j) => (j === i ? e : x)))} />
+                  <input type="radio" name={`selbst-${i}`} checked={ergebnisse[i] === e} onChange={() => setErgebnisse((alt) => alt.map((x, j) => (j === i ? e : x)))} />
                   {ERGEBNIS_TEXT[e]}
                 </label>
               ))}
@@ -312,7 +315,7 @@ function ProbeklausurStart({ pruefungId }: { pruefungId: string | null }) {
     else setErgebnisse(erg);
   }, []);
 
-  if (lauf && ergebnisse) return <Selbstbewertung lauf={lauf} ergebnisse={ergebnisse} setErgebnisse={setErgebnisse} onFertig={() => void auswerten(lauf, ergebnisse)} />;
+  if (lauf && ergebnisse) return <Selbstbewertung lauf={lauf} ergebnisse={ergebnisse} setErgebnisse={(f) => setErgebnisse((alt) => (alt ? f(alt) : alt))} onFertig={() => void auswerten(lauf, ergebnisse)} />;
   if (lauf) return <Klausur lauf={lauf} setLauf={setLauf} onAbgabe={abgabe} />;
   if (!lernpfade || !karten || !zustaende || stationen === null || zeit === null || !verlauf) return <section><h1>Probeklausur</h1></section>;
 

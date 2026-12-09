@@ -101,7 +101,7 @@ a { color: var(--akzent); }
 /* Formulare */
 .feld { border: none; padding: 0; margin: 0 0 1.25rem; }
 .feld legend, .feld > label, .beschriftung { display: block; font-weight: 600; margin-bottom: 0.35rem; }
-input[type='text'], input[type='number'], textarea, select {
+input[type='text'], input[type='password'], input[type='number'], textarea, select {
   width: 100%; min-height: var(--tipp); padding: 0.5rem 0.75rem; font: inherit; color: var(--text);
   background: var(--flaeche); border: 1px solid var(--rand); border-radius: 10px;
 }
@@ -291,3 +291,16 @@ input[type='search'] { width: 100%; min-height: var(--tipp); padding: 0.5rem 0.7
 .stufe-3 { background: var(--viz-s3); color: var(--viz-s-text); }
 .stufe-4 { background: var(--viz-s4); color: var(--viz-s-text); }
 @media (forced-colors: active) { .diagramm .marke, .anteil-spur span, .stapel-spur span { forced-color-adjust: none; } }
+
+/* KI (M14) */
+.ki-antwort { border-left: 4px solid var(--akzent); }
+.ki-text p { margin: 0.4rem 0; }
+.ki-preise { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.ki-preise th, .ki-preise td { text-align: left; padding: 0.3rem; vertical-align: bottom; }
+.ki-preise .beschriftung { font-size: 0; }
+.ki-preise input { width: 6rem; font-size: 1rem; }
+.tutor-verlauf { display: grid; gap: 0.75rem; }
+.tutor-frage { justify-self: end; background: var(--flaeche-2); border-radius: var(--radius); padding: 0.6rem 0.9rem; max-width: 85%; }
+.tutor-antwort { max-width: 100%; }
+.tutor-quellen { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.4rem 0 0; padding: 0; list-style: none; }
+.beleg { display: inline-flex; align-items: center; min-height: 28px; padding: 0 0.4rem; border-radius: 6px; background: var(--flaeche-2); text-decoration: none; font-size: 0.85em; }

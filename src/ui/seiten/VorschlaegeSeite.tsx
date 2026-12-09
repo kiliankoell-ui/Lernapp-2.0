@@ -8,6 +8,57 @@ import { ladeSeitenInhalte } from '../../domain/seitentexte';
 import { link } from '../../router';
 import { liesTextAus } from '../dienste/pdfImport';
 import { useEinstellungen } from '../hooks';
+import { euro, kiBereit } from '../../domain/ki';
+import { kiKartenVorschlagen, type KiVorschlagBericht } from '../../domain/kifunktionen';
+import type { Dokument } from '../../db/typen';
+import { KiAusHinweis, useKi } from '../komponenten/Ki';
+
+/** „Karten vorschlagen (KI)“ für den gewählten Seitenbereich (Bauauftrag §3.8). */
+function KiVorschlagBlock({ dokument, von, bis }: { dokument: Dokument; von: number; bis: number }) {
+  const ki = useKi();
+  const [erzwingen, setErzwingen] = useState(false);
+  const [laeuft, setLaeuft] = useState<string | null>(null);
+  const [bericht, setBericht] = useState<KiVorschlagBericht | null>(null);
+  const ausgewertet = useLiveQuery(async () => (await db.seitentexte.where('dokumentId').equals(dokument.id).toArray())
+    .filter((s) => s.kiAusgewertet && s.seite >= von && s.seite <= bis).length, [dokument.id, von, bis], 0);
+  if (!kiBereit(ki)) return <KiAusHinweis was="„Karten vorschlagen (KI)“" />;
+
+  async function starten() {
+    setBericht(null);
+    setLaeuft('KI liest die Folien …');
+    const b = await kiKartenVorschlagen(db, dokument, { von, bis, erzwingen }, new Date(), undefined,
+      (fertig, gesamt) => setLaeuft(`KI liest die Folien … Teil ${Math.min(fertig + 1, gesamt)} von ${gesamt}`));
+    setLaeuft(null);
+    setBericht(b);
+  }
+  return (
+    <div className="flaeche stapel" data-testid="ki-vorschlag">
+      <p className="leise">Die KI liest den bereinigten Text der Seiten {von}–{bis} (ohne Bilder, höchstens 5 Seiten je Aufruf) und
+        schlägt Karten vor. Sie landen als „KI“ in der Prüf-Warteschlange. Jede Seite wird nur einmal ausgewertet.</p>
+      {ausgewertet > 0 && (
+        <label className="schalter">
+          <input type="checkbox" checked={erzwingen} onChange={(e) => setErzwingen(e.target.checked)} />
+          {ausgewertet} schon ausgewertete {ausgewertet === 1 ? 'Seite' : 'Seiten'} erneut auswerten
+        </label>
+      )}
+      <button className="knopf primaer" onClick={() => void starten()} disabled={!!laeuft}>Karten vorschlagen (KI)</button>
+      {laeuft && <p role="status">{laeuft}</p>}
+      {bericht && (
+        <div role="status" data-testid="ki-bericht" className="stapel">
+          <p>
+            <strong className={bericht.neu ? 'erfolg' : undefined}>{bericht.neu} {bericht.neu === 1 ? 'neue Karte' : 'neue Karten'} in der Prüf-Warteschlange.</strong>
+            {bericht.verworfen > 0 && ` ${bericht.verworfen} ungültige verworfen.`}
+            {bericht.vorhanden > 0 && ` ${bericht.vorhanden} gab es schon.`}
+            {bericht.aufrufe > 0 && ` Kosten: ${euro(bericht.euro)}.`}
+            {bericht.aufrufe === 0 && !bericht.fehler && bericht.uebersprungen.length > 0 && ' Alle Seiten waren schon ausgewertet.'}
+          </p>
+          {bericht.fehler && <p className="fehler" role="alert">{bericht.fehler}</p>}
+          {bericht.neu > 0 && <a href={link('pruefen')}>Jetzt prüfen →</a>}
+        </div>
+      )}
+    </div>
+  );
+}
 
 const REGELN = Object.keys(REGEL_TITEL) as RegelName[];
 
@@ -237,6 +288,9 @@ export function VorschlaegeSeite({ dokumentId }: { dokumentId: string }) {
               <strong className="erfolg">{meldung}</strong> <a href={link('pruefen')}>Jetzt prüfen →</a>
             </div>
           )}
+
+          <h2>Karten vorschlagen (KI)</h2>
+          <KiVorschlagBlock dokument={dokument} von={von} bis={bis} />
         </>
       )}
     </section>

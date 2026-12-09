@@ -8,6 +8,7 @@ import { link, navigiere } from '../../router';
 import { useBreit } from '../hooks';
 import { FolienPanel } from '../komponenten/FolienPanel';
 import { KartenVorschau, TYP_NAME } from '../komponenten/KartenVorschau';
+import { ErklaerKnopf } from '../komponenten/Ki';
 import { stationsTeile, StationsWahl } from '../komponenten/StationsWahl';
 import { ZweiSpalten } from '../ZweiSpalten';
 
@@ -152,6 +153,7 @@ export function KarteEditorSeite({ id, query }: { id: string; query: URLSearchPa
     <form className="stapel" onSubmit={(e) => { e.preventDefault(); void speichern(); }} style={{ maxWidth: 760 }}>
       <h1>{neu ? 'Neue Karte' : `Karte bearbeiten (${TYP_NAME[f.typ]})`}</h1>
       <p className="hinweis" role="note"><strong>Keine Patientendaten eintragen.</strong></p>
+      {karte && <ErklaerKnopf karte={karte} />}
       {neu && (
         <fieldset className="feld">
           <legend>Kartentyp</legend>

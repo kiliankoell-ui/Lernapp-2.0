@@ -5,8 +5,9 @@ export const MEHR_SEITEN = [
   { id: 'pruefungen', text: 'Prüfungen', info: 'Termine, Countdown, Lernplan, Kalender-Export' },
   { id: 'probeklausur', text: 'Probeklausur', info: 'Schriftliche Prüfung mit Zeitlimit üben, Note und Schwächen' },
   { id: 'statistik', text: 'Statistik', info: 'Lernzeit, Prognose, Trefferquote, Bestand, Probeklausuren' },
+  { id: 'tutor', text: 'Tutor', info: 'Frag die Unterlagen (KI) – Antworten mit Seitenangaben' },
   { id: 'glossar', text: 'Glossar', info: 'Fachbegriffe und deutsche Begriffe, alphabetisch' },
-  { id: 'einstellungen', text: 'Einstellungen', info: 'Lernziel, Darstellung, Lernstand übertragen' },
+  { id: 'einstellungen', text: 'Einstellungen', info: 'Lernziel, Darstellung, KI, Lernstand übertragen' },
 ];
 
 // Weitere Bereiche, damit die untere Leiste am iPhone übersichtlich bleibt.

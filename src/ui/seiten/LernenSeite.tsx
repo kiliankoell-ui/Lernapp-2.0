@@ -13,6 +13,9 @@ import { QuellAnsicht } from '../komponenten/QuellAnsicht';
 import { ZweiSpalten } from '../ZweiSpalten';
 import { effektiveNeueProTag } from '../../domain/pruefungen';
 import { naechsteSchwaeche } from '../../domain/probeklausur';
+import { bewertungAusErgebnis } from '../../domain/kifunktionen';
+import { kiBereit } from '../../domain/ki';
+import { AntwortBewerten, ErklaerKnopf, useKi } from '../komponenten/Ki';
 
 const FUENF_MINUTEN = 5 * 60 * 1000;
 const BEWERTUNGEN: { wert: Bewertung; text: string }[] = [
@@ -35,6 +38,9 @@ export function LernenSeite({ modus }: { modus: string | null }) {
   const [aufgedeckt, setAufgedeckt] = useState(false);
   const [vorgeschlagen, setVorgeschlagen] = useState<Bewertung | null>(null);
   const [quelleOffen, setQuelleOffen] = useState(false);
+  /** Eigene Antwort (basic, optional) für „Antwort bewerten (KI)“ */
+  const [eigeneAntwort, setEigeneAntwort] = useState('');
+  const ki = useKi();
   const [beendet, setBeendet] = useState(false);
   const [anzahl, setAnzahl] = useState(0);
   const [jetztMs, setJetztMs] = useState(() => Date.now());
@@ -53,6 +59,7 @@ export function LernenSeite({ modus }: { modus: string | null }) {
     setAufgedeckt(false);
     setVorgeschlagen(null);
     setQuelleOffen(false);
+    setEigeneAntwort('');
     setGeladen(true);
   }, []);
 
@@ -168,6 +175,18 @@ export function LernenSeite({ modus }: { modus: string | null }) {
       {kopf}
       <LernKarte karte={aktuell.karte} luecke={aktuell.abfrage.luecke} verdeckung={aktuell.abfrage.verdeckung} aufgedeckt={aufgedeckt}
                  durchgang={aktuell.durchgang} onErgebnis={(r) => setVorgeschlagen(vorschlag(r))} />
+      {kiBereit(ki) && aktuell.karte.typ === 'basic' && !aufgedeckt && (
+        <label className="beschriftung">Deine Antwort (optional, tippen oder diktieren)
+          <textarea rows={2} value={eigeneAntwort} onChange={(ev) => setEigeneAntwort(ev.target.value)} />
+        </label>
+      )}
+      {aufgedeckt && (
+        <>
+          {eigeneAntwort.trim() && <p><span className="leise">Deine Antwort: </span>{eigeneAntwort}</p>}
+          <AntwortBewerten karte={aktuell.karte} antwort={eigeneAntwort} onErgebnis={(b) => setVorgeschlagen(bewertungAusErgebnis(b.ergebnis))} />
+          <ErklaerKnopf karte={aktuell.karte} />
+        </>
+      )}
       <div className="knopf-reihe">
         <button className="knopf" onClick={() => setQuelleOffen((q) => !q)} aria-pressed={quelleOffen}>Quelle</button>
         <button className="knopf gefahr" onClick={() => void stimmtNicht()}>Stimmt nicht</button>

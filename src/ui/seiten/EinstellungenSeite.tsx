@@ -5,6 +5,7 @@ import { useEinstellungen } from '../hooks';
 import { LernstandBereich } from '../komponenten/LernstandBereich';
 import { LoeschenBereich } from '../komponenten/LoeschenBereich';
 import { SpeicherBereich } from '../komponenten/SpeicherBereich';
+import { KiBereich } from '../komponenten/Ki';
 import { effektiveNeueProTag } from '../../domain/pruefungen';
 import { lerntagSchluessel } from '../../domain/zeit';
 
@@ -66,6 +67,9 @@ export function EinstellungenSeite() {
           ))}
         </div>
       </fieldset>
+
+      <h2>KI</h2>
+      <KiBereich />
 
       <h2>Gerät</h2>
       <label className="beschriftung">Gerätename (erscheint im Lernstand-Export)

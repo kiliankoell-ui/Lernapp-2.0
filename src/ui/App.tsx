@@ -20,6 +20,7 @@ import { ProbeklausurSeite } from './seiten/ProbeklausurSeite';
 import { StatistikSeite } from './seiten/StatistikSeite';
 import { SucheSeite } from './seiten/SucheSeite';
 import { GlossarSeite } from './seiten/GlossarSeite';
+import { TutorSeite } from './seiten/TutorSeite';
 import { link } from '../router';
 
 export function App() {
@@ -47,6 +48,7 @@ export function App() {
     case 'pruefung': inhalt = <PruefungFormularSeite key={param} id={param ?? 'neu'} />; break;
     case 'suche': inhalt = <SucheSeite key={route.query.get('q') ?? ''} start={route.query.get('q') ?? ''} />; break;
     case 'glossar': inhalt = <GlossarSeite key={route.query.get('suche') ?? ''} start={route.query.get('suche') ?? ''} />; break;
+    case 'tutor': inhalt = <TutorSeite />; break;
     default: inhalt = <HeuteSeite />;
   }
   return (
