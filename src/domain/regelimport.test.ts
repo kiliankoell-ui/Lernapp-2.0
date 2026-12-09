@@ -371,3 +371,18 @@ describe('Lernzettel-Aufbau (Fortsetzung)', () => {
     expect(regelSteckbrief(['Testsystem', 'gebildet von', 'Typ A: rund', 'Typ B: eckig'])[0]!.vorne).toBe('Typ A (Testsystem): {{c1::rund}}');
   });
 });
+
+describe('Seiten mit Abbildung', () => {
+  it('Seite ohne Text (nur Fußzeile) im Abschnitt → Bild-Verdecken-Kandidat; Titelfolie und Regel-Treffer nicht', () => {
+    const s = (seite: number, zeilen: string[]) => ({ seite, zeilen });
+    const fuss = (n: number) => `Testkurs Modul X ${n}`;
+    const seiten = [
+      s(1, ['Testorgan', 'Aufbau:', '• Teil eins', '• Teil zwei', '• Teil drei', fuss(1)]),
+      s(2, [fuss(2)]),
+      s(3, ['• Testwort (Testus)', '• Zweitwort (Secundum)', fuss(3)]),
+      s(4, ['Abb. 3: Testorgan von vorne', fuss(4)]),
+    ];
+    const e = schlageKartenVor(seiten, { umgekehrt: false });
+    expect(e.bildKandidaten.map((b) => [b.seite, !!b.ohneText])).toEqual([[2, true], [4, true]]);
+  });
+});

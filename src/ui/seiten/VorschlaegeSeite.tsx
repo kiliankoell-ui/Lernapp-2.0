@@ -300,7 +300,7 @@ export function VorschlaegeSeite({ dokumentId }: { dokumentId: string }) {
 
           {ergebnis.bildKandidaten.length > 0 && (
             <div className="flaeche stapel" data-testid="bild-kandidaten">
-              <strong>Beschriftungsfolien – gut für Bild-Verdecken:</strong>
+              <strong>Gut für Bild-Verdecken (Beschriftungsfolien und Seiten mit Abbildung):</strong>
               <ul className="liste">{ergebnis.bildKandidaten.map((b) => (
                 <li key={b.seite} className="knopf-reihe" style={{ alignItems: 'center', justifyContent: 'space-between' }}>
                   <span>S. {b.seite}: {b.text}</span>

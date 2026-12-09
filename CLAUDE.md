@@ -326,6 +326,9 @@ e2e/           Playwright-Tests
   Aufzählungspunkt ohne Doppelpunkt, keine Zeile mit „=“/Zahl, muss groß beginnen. Mehrere Felder in einer Zeile („A: … . B: …“) →
   je Feld eine Karte. Klammer-Paar nur mit ≤ 4 Wörtern je Seite, ohne Satzwörter (ist/liegt/im/von …), ohne Zusätze (auch/nur/oder …)
   und mit mindestens einer Seite Fachbegriff oder bekanntes deutsches Organwort. Tests mit erfundenen Zeilen (`Lernzettel-Aufbau`).
+  Seiten mit ≤ 5 Wörtern ohne Regel-Treffer, die keinen Abschnitt beginnen, keine Titelfolie sind und keine URL/Browser-Reste
+  enthielten → Bild-Verdecken-Kandidat (`ohneText`). „Abb. …/Abbildung/Grafik/Foto“ ist nie ein Abschnittstitel. Seiten mit
+  Überschrift + Bild bleiben unerkannt (dafür müsste der PDF-Import „Seite hat Bild“ speichern – offen).
 - **Härtung M17 (vorbeugend)** (Phase 3, entschieden; `docs/GERAETETEST.md` fehlt noch → Befunde folgen am Ende):
   - Installations-Hinweis auf „Heute“, wenn nicht `display-mode: standalone` / `navigator.standalone`; Safari-Text
     „Teilen → Zum Home-Bildschirm“, sonst „App installieren“. **Unter** den Lernen-Knöpfen (Einhandbedienung iPhone),

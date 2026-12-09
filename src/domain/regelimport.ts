@@ -82,6 +82,8 @@ export interface Foliensatz {
 export interface BildKandidat {
   seite: number;
   text: string;
+  /** Seite ohne (nennenswerten) Text – vermutlich eine Abbildung */
+  ohneText?: boolean;
 }
 
 // ---------- Hilfen ----------
@@ -266,8 +268,11 @@ const KEIN_TITEL = /^(?:fragen\??|wiederholungs?fragen|kontrollfragen|lernfragen
 /** B2: kein Abschnittstitel – Agenda, „Fragen?“, Danke, Browser-Reste, URLs. */
 export function istAusgeschlossenerTitel(text: string): boolean {
   const t = text.trim();
-  return KEIN_TITEL.test(t) || /google[- ]suche/i.test(t) || /(?:https?:\/\/|www\.)/i.test(t);
+  return KEIN_TITEL.test(t) || BILDUNTERSCHRIFT.test(t) || /google[- ]suche/i.test(t) || /(?:https?:\/\/|www\.)/i.test(t);
 }
+
+/** „Abb. 3: …“, „Abbildung …“, „Grafik …“ – Bildunterschrift, nie ein Abschnittstitel. */
+export const BILDUNTERSCHRIFT = /^(?:abb\.|abbildung\b|grafik\b|foto\b|bild\s+\d)/i;
 
 function median(werte: number[]): number {
   if (!werte.length) return 0;
@@ -789,6 +794,20 @@ export function regelFragen(zeilen: string[]): Roh[] {
 }
 
 /** B12: „Bitte beschriften Sie die Abbildung“ → Bild-Verdecken-Kandidat (keine automatischen Rechtecke). */
+/**
+ * Lernzettel/Skripte mit eingefügten Bildern: Eine Seite mit höchstens 5 Wörtern, die keinen Abschnitt beginnt und
+ * kein ausgeschlossener Titel ist („Fragen?“, „Vielen Dank“), ist vermutlich eine Abbildung → Bild-Verdecken anbieten.
+ */
+export function istBildSeite(s: SeitenInhalt, abschnitte: Abschnitt[], roh?: SeitenInhalt): boolean {
+  const zaehle = (zeilen: string[]) => zeilen.join(' ').split(/\s+/).filter((w) => /\p{L}/u.test(w)).length;
+  if (zaehle(s.zeilen) > 5) return false;
+  // Text, der nur durch die Bereinigung wegfiel (Fußzeilen, Browser-Reste), macht keine Abbildung.
+  if (roh && roh.zeilen.some((z) => istQuelleOderUrl(z))) return false;
+  if (s.zeilen.length > 0 && titelfolienTitel(s) !== null) return false;
+  if (abschnitte.some((a) => a.start === s.seite && s.zeilen.length > 0)) return false;
+  return !s.zeilen.some((z) => istAusgeschlossenerTitel(z) && !BILDUNTERSCHRIFT.test(z.trim()));
+}
+
 export function istBeschriftungsFolie(zeilen: string[]): boolean {
   return zeilen.some((z) => /\bbeschrift/i.test(z));
 }
@@ -864,7 +883,12 @@ export function schlageKartenVor(alleSeiten: SeitenInhalt[], optionen: RegelOpti
     if (dublettenMap.has(s.seite)) continue;
     if (istBeschriftungsFolie(s.zeilen)) { bildKandidaten.push({ seite: s.seite, text: s.zeilen.find((z) => /beschrift/i.test(z)) ?? '' }); continue; }
     const seitenListe = [s.seite, ...(kopien.get(s.seite) ?? [])].sort((a, b) => a - b);
-    for (const r of regelnFuerSeite(s.zeilen, optionen.umgekehrt, optionen.glossar)) {
+    const rohe = regelnFuerSeite(s.zeilen, optionen.umgekehrt, optionen.glossar);
+    if (!rohe.length && istBildSeite(s, abschnitte, alleSeiten.find((a) => a.seite === s.seite))) {
+      bildKandidaten.push({ seite: s.seite, text: s.zeilen.join(' ') || 'kaum Text – vermutlich eine Abbildung', ohneText: true });
+      continue;
+    }
+    for (const r of rohe) {
       const schluessel = inhaltsSchluessel(r);
       const alt = nachSchluessel.get(schluessel);
       if (alt) { alt.seiten = [...new Set([...alt.seiten, ...seitenListe])].sort((a, b) => a - b); continue; }
