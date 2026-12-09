@@ -3,6 +3,7 @@ import type { LernDb } from '../db/db';
 import type { Bewertung, Karte, Lernereignis, Lernpfad } from '../db/typen';
 import { abfragenFuerKarte, type Abfrage } from './abfragen';
 import { bewerte, normalisiereCard, speicherbar, spieleAb, wirksameEreignisse } from './fsrs';
+import { aktualisiereSchwaeche } from './probeklausur';
 import { vorrangStationen } from './pruefungen';
 import { lerntagBeginn, naechsterLerntagBeginn } from './zeit';
 
@@ -147,6 +148,7 @@ export async function bewerteAbfrage(d: LernDb, e: BewertungsEingabe): Promise<{
     await d.lernereignisse.add(ereignis);
     await d.fsrs.put({ abfrageId: e.abfrage.abfrageId, karteId: e.abfrage.karteId, card: speicherbar(card) });
   });
+  await aktualisiereSchwaeche(d, e.abfrage.karteId, e.jetzt);
   return { ereignis, card };
 }
 

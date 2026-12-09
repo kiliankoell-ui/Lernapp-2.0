@@ -5,6 +5,8 @@ import { useEinstellungen } from '../hooks';
 import { LernstandBereich } from '../komponenten/LernstandBereich';
 import { LoeschenBereich } from '../komponenten/LoeschenBereich';
 import { SpeicherBereich } from '../komponenten/SpeicherBereich';
+import { effektiveNeueProTag } from '../../domain/pruefungen';
+import { lerntagSchluessel } from '../../domain/zeit';
 
 /** Zahlenfeld, das erst bei gültiger Eingabe speichert (leeres Feld während des Tippens erlaubt). */
 function ZahlFeld({ label, wert, min, max, onWert }: { label: string; wert: number; min: number; max: number; onWert: (n: number) => void }) {
@@ -34,6 +36,22 @@ export function EinstellungenSeite() {
       <h2>Lernen</h2>
       <ZahlFeld label="Tagesziel in Minuten" wert={e.tageszielMin} min={1} max={240} onWert={(n) => speichereEinstellungen({ tageszielMin: n })} />
       <ZahlFeld label="Neue Karten pro Tag" wert={e.neueProTag} min={0} max={200} onWert={(n) => speichereEinstellungen({ neueProTag: n })} />
+      {e.neuePlan && effektiveNeueProTag(e, new Date()) === e.neuePlan.wert && lerntagSchluessel(new Date()) <= e.neuePlan.bis && (
+        <p className="hinweis" data-testid="plan-aktiv">
+          Prüfungs-Lernplan aktiv: {e.neuePlan.wert} neue pro Tag bis {e.neuePlan.bis.split('-').reverse().join('.')}.{' '}
+          <button type="button" className="knopf" onClick={() => speichereEinstellungen({ neuePlan: undefined })}>Aufheben</button>
+        </p>
+      )}
+
+      <h2>Probeklausur</h2>
+      <fieldset className="feld" data-testid="notenschluessel">
+        <legend>Notenschlüssel (Mindestprozent je Note; darunter Note 6)</legend>
+        {e.notenSchluessel.map((w, i) => (
+          <ZahlFeld key={i} label={`Note ${i + 1} ab … %`} wert={w} min={0} max={100}
+                    onWert={(n) => speichereEinstellungen({ notenSchluessel: e.notenSchluessel.map((x, j) => (j === i ? n : x)) })} />
+        ))}
+        <button type="button" className="knopf" onClick={() => speichereEinstellungen({ notenSchluessel: [92, 81, 67, 50, 30] })}>IHK-Schlüssel wiederherstellen</button>
+      </fieldset>
 
       <h2>Darstellung</h2>
       <fieldset className="feld">

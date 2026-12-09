@@ -176,6 +176,18 @@ e2e/           Playwright-Tests
   übernommenen Plan). Löschen = Markierung `geloescht` (übersteht den Abgleich), entfernt einen zugehörigen Plan.
   .ics: mit Uhrzeit schwebende Ortszeit und 2 h Dauer, sonst ganztägig; Erinnerung 1 Tag vorher. Vergangene Termine
   ohne Ergebnis erscheinen auf „Heute“ als Hinweis. Lernstand enthält `pruefungen` (jüngeres `geaendertAm` gewinnt).
+- **Probeklausur** (Phase 2, entschieden): eine Frage je Karte (Lückentext: alle Lücken als Eingabefelder; Vergleich
+  ohne Groß-/Kleinschreibung, Umlaut-Schreibweise und Satzzeichen). Kategorien: neu = keine Abfrage gelernt, sicher =
+  alle Abfragen sicher, sonst unsicher; fehlt eine Gruppe, füllen die anderen auf. Jede Frage 1 Punkt: richtig 1,
+  teilweise 0,5 (mindestens die Hälfte der Lücken/Positionen/Paare bzw. Selbstbewertung), falsch 0; unbeantwortet =
+  falsch; mc nur ganz oder gar nicht. Prozent auf eine Nachkommastelle. **Alle nicht ganz richtigen** Karten (auch
+  „teilweise“) bekommen `schwaeche` (sicherer fürs Lernen). Laufende Klausur nur im Arbeitsspeicher (Neuladen bricht
+  ab). Zeitablauf gibt automatisch ab. Notenschlüssel und „Prüfungs-Lernplan aufheben“ in den Einstellungen.
+- **Meine Schwächen** (Phase 2, entschieden): kein eigener gespeicherter Lernpfad, sondern Karten mit `schwaeche`;
+  Block oben auf „Lernpfad“ mit „Schwächen üben“ (`#/lernen?modus=schwaechen`, alle Abfragen dieser Karten, früheste
+  Fälligkeit zuerst, Bewertungen zählen normal für FSRS). Das Flag fällt nach zwei wirksamen Bewertungen Gut/Leicht in
+  Folge seit der Markierung (über alle Abfragen der Karte, in jeder Sitzungsart). Rückgängig setzt ein bereits
+  entferntes Flag nicht wieder. Lernstand enthält `probeklausuren`; das Flag reist mit der Karte (`geaendertAm`).
 - **Kartenbrowser:** 50 Karten je Seite („Weitere anzeigen“); Station ändern gilt als Bearbeitung
   (`bearbeitet = true`, Paket-Re-Import überschreibt nicht).
 
@@ -194,7 +206,7 @@ e2e/           Playwright-Tests
 | M9 | Bild-Verdecken | 3 Verdeckungen = 3 Abfragen; Touch-E2E | erledigt |
 | M10 | Volltextsuche, Glossar-Bildschirm | „oesophagus“ findet „Ösophagus“ | erledigt |
 | M11 | Prüfungskalender, Countdown, Lernplan, .ics | Empfehlung stimmt, .ics importierbar | erledigt |
-| M12 | Probeklausur, Auswertung, Schwächen-Pfad | Zeitlimit, Note, Schwächen-Pfad | offen |
+| M12 | Probeklausur, Auswertung, Schwächen-Pfad | Zeitlimit, Note, Schwächen-Pfad | erledigt |
 | M13 | Statistik | Diagramme mit Testdatensatz korrekt | offen |
 | M14 | KI-Funktionen mit Budget | gemockte Aufrufe, Budgetsperre 5 €, ohne KI keine Netzaufrufe | offen |
 | M15 | Feinschliff | Erste Schritte, Sitzungsabschluss, Schriftgröße, Leistungstest | offen |
@@ -214,7 +226,7 @@ Nach jedem Meilenstein: `npm run lint && npm run test && npm run test:e2e` grün
 9. Einhandbedienung iPhone 14 → E2E prüft Lage der Hauptknöpfe
 
 Phase 2 (§6): 2. Migration → `src/db/migration.test.ts` · 3. Regel-Vorschläge mit Seitenangaben →
-`regelimport.test.ts`, E2E `regelimport.spec.ts` · M8 → `karten.test.ts`, `rueckgaengig.test.ts`, E2E `editor.spec.ts` · M9 → `bilder.test.ts`, E2E `bildverdecken.spec.ts` · M10 → `suche.test.ts`, E2E `suche.spec.ts` · M11 → `pruefungen.test.ts`, E2E `pruefungen.spec.ts`
+`regelimport.test.ts`, E2E `regelimport.spec.ts` · M8 → `karten.test.ts`, `rueckgaengig.test.ts`, E2E `editor.spec.ts` · M9 → `bilder.test.ts`, E2E `bildverdecken.spec.ts` · M10 → `suche.test.ts`, E2E `suche.spec.ts` · M11 → `pruefungen.test.ts`, E2E `pruefungen.spec.ts` · M12 → `probeklausur.test.ts`, E2E `probeklausur.spec.ts`
 
 ## Konventionen
 

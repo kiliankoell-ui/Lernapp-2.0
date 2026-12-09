@@ -12,6 +12,7 @@ import { istInteraktiv, LernKarte } from '../komponenten/LernKarte';
 import { QuellAnsicht } from '../komponenten/QuellAnsicht';
 import { ZweiSpalten } from '../ZweiSpalten';
 import { effektiveNeueProTag } from '../../domain/pruefungen';
+import { naechsteSchwaeche } from '../../domain/probeklausur';
 
 const FUENF_MINUTEN = 5 * 60 * 1000;
 const BEWERTUNGEN: { wert: Bewertung; text: string }[] = [
@@ -28,6 +29,7 @@ interface Aktuell {
 
 export function LernenSeite({ modus }: { modus: string | null }) {
   const fuenfMinuten = modus === '5min';
+  const schwaechen = modus === 'schwaechen';
   const [aktuell, setAktuell] = useState<Aktuell | null>(null);
   const [geladen, setGeladen] = useState(false);
   const [aufgedeckt, setAufgedeckt] = useState(false);
@@ -55,9 +57,14 @@ export function LernenSeite({ modus }: { modus: string | null }) {
   }, []);
 
   const ladeNaechste = useCallback(async (zuletzt?: string) => {
+    if (schwaechen) {
+      const [karten, fsrs] = await Promise.all([db.karten.where('status').equals('geprueft').toArray(), db.fsrs.toArray()]);
+      await zeige(naechsteSchwaeche(karten, new Map(fsrs.map((z) => [z.abfrageId, normalisiereCard(z.card)])), zuletzt));
+      return;
+    }
     const e = await ladeEinstellungen();
     await zeige(naechsteAbfrage(await ladeWarteschlangenEingabe(db, effektiveNeueProTag(e, new Date()), new Date(), zuletzt)));
-  }, [zeige]);
+  }, [zeige, schwaechen]);
 
   useEffect(() => { void ladeNaechste(); }, [ladeNaechste]);
 
@@ -132,7 +139,7 @@ export function LernenSeite({ modus }: { modus: string | null }) {
   const restMs = Math.max(0, FUENF_MINUTEN - (jetztMs - sitzungStart.current));
   const kopf = (
     <div className="pdf-leiste" style={{ justifyContent: 'space-between' }}>
-      <h1 style={{ margin: 0 }}>Lernen</h1>
+      <h1 style={{ margin: 0 }}>{schwaechen ? 'Meine Schwächen' : 'Lernen'}</h1>
       <span className="leise" aria-live="off">
         {anzahl} bewertet{fuenfMinuten && ` · noch ${Math.floor(restMs / 60000)}:${String(Math.floor(restMs / 1000) % 60).padStart(2, '0')}`}
       </span>

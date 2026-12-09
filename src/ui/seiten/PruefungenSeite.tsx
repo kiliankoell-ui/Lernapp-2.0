@@ -56,7 +56,10 @@ export function PruefungenSeite() {
   const pruefungen = useLiveQuery(() => db.pruefungen.toArray(), []);
   const karten = useLiveQuery(() => db.karten.toArray(), []);
   const zustaende = useFsrsZustaende();
-  if (!pruefungen || !karten || !zustaende) return <section><h1>Prüfungen</h1></section>;
+  const probe = useLiveQuery(() => db.probeklausuren.orderBy('abgegebenAm').toArray(), []);
+  if (!pruefungen || !karten || !zustaende || !probe) return <section><h1>Prüfungen</h1></section>;
+  const klausuren = new Map<string, typeof probe>();
+  for (const k of probe) if (k.pruefungId) klausuren.set(k.pruefungId, [...(klausuren.get(k.pruefungId) ?? []), k]);
   const jetzt = new Date();
   const liste = aktive(pruefungen).sort((a, b) => a.datum.localeCompare(b.datum) || (a.uhrzeit ?? '').localeCompare(b.uhrzeit ?? ''));
   const naechste = naechstePruefung(pruefungen, jetzt);
@@ -73,6 +76,9 @@ export function PruefungenSeite() {
             <strong>{p.titel}</strong> <span className="leise">· {PRUEFUNGS_ARTEN[p.art]}</span>
             <div className="leise">{datumLang(p.datum, p.uhrzeit)}{p.ort ? ` · ${p.ort}` : ''} · <span data-testid="countdown">{countdownText(tage)}</span></div>
             {bereit !== null && <div className="leise" data-testid="stoff-bereit">Stoff bereit: {Math.round(bereit * 100)} %</div>}
+            {(klausuren.get(p.id) ?? []).length > 0 && (
+              <div className="leise" data-testid="klausur-verlauf">Probeklausuren: {(klausuren.get(p.id) ?? []).map((k) => <a key={k.id} href={link('probeklausur', k.id)} style={{ marginRight: '0.5rem' }}>Note {k.note}</a>)}</div>
+            )}
             {tage < 0 && (p.ergebnis ? <div>Ergebnis: <strong>{p.ergebnis}</strong></div> : <div className="hinweis" style={{ margin: 0 }}>Ergebnis noch nicht eingetragen.</div>)}
           </div>
           <a className="knopf" href={link('pruefung', p.id)}>Bearbeiten</a>
@@ -80,6 +86,7 @@ export function PruefungenSeite() {
         {p.id === naechste?.id && p.stationIds.length > 0 && <LernplanEmpfehlung pruefung={p} />}
         <div className="knopf-reihe">
           <button type="button" className="knopf" onClick={() => icsLaden([p], p)}>In Kalender (.ics)</button>
+          {tage >= 0 && p.stationIds.length > 0 && <a className="knopf" href={link('probeklausur') + `?pruefung=${p.id}`}>Probeklausur</a>}
         </div>
       </li>
     );

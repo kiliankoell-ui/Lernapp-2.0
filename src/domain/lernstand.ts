@@ -1,7 +1,7 @@
 import { strFromU8, strToU8, unzipSync, zipSync, type Zippable } from 'fflate';
 import { z } from 'zod';
 import { ladeEinstellungen, schreibeMeta, type LernDb } from '../db/db';
-import type { Bild, Dokument, Einstellungen, GlossarEintrag, Karte, Konflikt, Lernereignis, Lernpfad, Paket, Pruefung } from '../db/typen';
+import type { Bild, Dokument, Einstellungen, GlossarEintrag, Karte, Konflikt, Lernereignis, Lernpfad, Paket, Probeklausur, Pruefung } from '../db/typen';
 import { dateiendung } from './bilder';
 import { speicherbar, spieleAb } from './fsrs';
 import { verdeckungSchema } from './kartenpaket';
@@ -30,6 +30,7 @@ export interface Lernstand {
   bilder: BildMeta[];
   glossar: GlossarEintrag[];
   pruefungen: Pruefung[];
+  probeklausuren: Probeklausur[];
 }
 
 const text = z.string().min(1);
@@ -89,6 +90,14 @@ const lernstandSchema = z.object({
     datum: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), uhrzeit: z.string().optional(), ort: z.string().optional(), notiz: z.string().optional(),
     stationIds: z.array(z.string()), ergebnis: z.string().optional(), geaendertAm: iso, geloescht: z.boolean().optional(),
   })).default([]),
+  probeklausuren: z.array(z.object({
+    id: text, pruefungId: z.string().optional(), titel: z.string(), begonnenAm: iso, abgegebenAm: iso, zeitlimitMin: z.number(),
+    fragen: z.array(z.object({
+      karteId: text, stationKey: z.string(), typ: z.enum(['basic', 'cloze', 'mc', 'reihenfolge', 'zuordnung', 'bildverdecken']),
+      punkte: z.number(), ergebnis: z.enum(['richtig', 'teilweise', 'falsch']), markiert: z.boolean().optional(),
+    })),
+    punkte: z.number(), maxPunkte: z.number(), prozent: z.number(), note: z.number(), geaendertAm: iso,
+  })).default([]),
 });
 
 /** Dateiname: lernstand-<geraet>-<datum>.json bzw. .zip */
@@ -108,13 +117,14 @@ export interface ExportDatei {
 export const bildPfad = (b: Pick<Bild, 'id' | 'mime'>) => `bilder/${encodeURIComponent(b.id)}.${dateiendung(b.mime)}`;
 
 export async function erstelleLernstand(d: LernDb, jetzt: Date): Promise<{ lernstand: Lernstand; dokumente: Dokument[]; bilder: Bild[] }> {
-  const [lernpfade, karten, lernereignisse, konflikte, pakete, dokumente, einstellungen, bilder, glossar, pruefungen] = await Promise.all([
+  const [lernpfade, karten, lernereignisse, konflikte, pakete, dokumente, einstellungen, bilder, glossar, pruefungen, probeklausuren] = await Promise.all([
     d.lernpfade.toArray(), d.karten.toArray(), d.lernereignisse.orderBy('zeitpunkt').toArray(), d.konflikte.toArray(),
     d.pakete.toArray(), d.dokumente.toArray(), ladeEinstellungen(d), d.bilder.toArray(), d.glossar.toArray(), d.pruefungen.toArray(),
+    d.probeklausuren.toArray(),
   ]);
   const lernstand: Lernstand = {
     format: LERNSTAND_FORMAT, version: 2, exportiertAm: jetzt.toISOString(), geraet: einstellungen.geraeteName,
-    lernpfade, karten, lernereignisse, konflikte, pakete, einstellungen, glossar, pruefungen,
+    lernpfade, karten, lernereignisse, konflikte, pakete, einstellungen, glossar, pruefungen, probeklausuren,
     dokumente: dokumente.map(({ daten: _daten, ...meta }) => meta),
     bilder: bilder.map(({ daten: _daten, ...meta }) => ({ ...meta, datei: bildPfad(meta) })),
   };
@@ -209,7 +219,11 @@ export async function importiereLernstand(d: LernDb, bytes: Uint8Array): Promise
   const b: ImportBericht = { geraet: ls.geraet, ereignisseNeu: 0, ereignisseVorhanden: 0, kartenNeu: 0, kartenAktualisiert: 0,
     kartenUnveraendert: 0, dokumenteNeu: 0, neuBerechnet: 0, bilderNeu: 0 };
 
-  await d.transaction('rw', [d.lernpfade, d.karten, d.lernereignisse, d.fsrs, d.konflikte, d.pakete, d.dokumente, d.bilder, d.glossar, d.pruefungen], async () => {
+  await d.transaction('rw', [d.lernpfade, d.karten, d.lernereignisse, d.fsrs, d.konflikte, d.pakete, d.dokumente, d.bilder, d.glossar, d.pruefungen, d.probeklausuren], async () => {
+    for (const pk of ls.probeklausuren) {
+      const alt = await d.probeklausuren.get(pk.id);
+      if (!alt || pk.geaendertAm > alt.geaendertAm) await d.probeklausuren.put(pk);
+    }
     // Prüfungen: jüngere Änderung gewinnt (auch Löschmarkierungen)
     for (const p of ls.pruefungen) {
       const alt = await d.pruefungen.get(p.id);
