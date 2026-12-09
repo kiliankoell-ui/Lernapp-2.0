@@ -320,6 +320,12 @@ e2e/           Playwright-Tests
     ≥ 80 % verworfen: im Vorschlag-Bildschirm hinten, vorab abgewählt, Marke „oft verworfen“. Tabelle `regelfeedback` lokal.
   - `npm run regelcheck -- <pdf|json>`: Bericht nach `lokal/`; `--auswerten <bericht>` zählt `[ok]/[ändern]/[weg]` und
     `[echt]/[falsch]` bei Widersprüchen. Stichprobe 40 mit festem Seed.
+- **Lernzettel** (2026-12-09, 8 echte PDFs von Kilian in `lokal/pdf/`, iOS-Notizen-Export statt Folien): Steckbrief-Frage mit
+  Genitiv nur, wo er sicher stimmt (bekannte Organe, „Pars/Vena …“, A./V./N./M.), sonst neutral „Feld (Teil, Thema)“; Dokumenttitel
+  („Lernzettel A/P …“, „Anatomie und Physiologie …“) liefern nur das Thema, „ / “ trennt wie „ – “. Teil-Überschrift nie ein
+  Aufzählungspunkt ohne Doppelpunkt, keine Zeile mit „=“/Zahl, muss groß beginnen. Mehrere Felder in einer Zeile („A: … . B: …“) →
+  je Feld eine Karte. Klammer-Paar nur mit ≤ 4 Wörtern je Seite, ohne Satzwörter (ist/liegt/im/von …), ohne Zusätze (auch/nur/oder …)
+  und mit mindestens einer Seite Fachbegriff oder bekanntes deutsches Organwort. Tests mit erfundenen Zeilen (`Lernzettel-Aufbau`).
 - **Härtung M17 (vorbeugend)** (Phase 3, entschieden; `docs/GERAETETEST.md` fehlt noch → Befunde folgen am Ende):
   - Installations-Hinweis auf „Heute“, wenn nicht `display-mode: standalone` / `navigator.standalone`; Safari-Text
     „Teilen → Zum Home-Bildschirm“, sonst „App installieren“. **Unter** den Lernen-Knöpfen (Einhandbedienung iPhone),

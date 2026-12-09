@@ -336,3 +336,38 @@ describe('Regel-Import 2.0 am Struktur-Testdokument', () => {
     expect(regel('aufzaehlung').find((v) => v.vorne === 'Nenne: Aufgaben des Magens')!.muster).toBe('aufgaben des magens');
   });
 });
+
+// Lernzettel (Notizen-Export, Phase 3 Nachtrag): erfundene Zeilen im selben Aufbau wie echte Lernzettel.
+describe('Lernzettel-Aufbau', () => {
+  it('Dokumenttitel liefert nur das Thema', () => {
+    expect(organAusTitel('Lernzettel A/P Blut')).toBe('Blut');
+    expect(organAusTitel('Anatomie und Physiologie Auge')).toBe('Auge');
+    expect(organAusTitel('Lernzettel A/P Fuß / Pes')).toBe('Fuß');
+  });
+  it('Steckbrief: unsicherer Genitiv → Kontext in Klammern, Aufzählungspunkte sind keine Teil-Überschrift', () => {
+    expect(regelSteckbrief(['Lernzettel A/P Zellen', 'Granula:', '● Typ A: rote Körnchen', '● Typ B: blaue Körnchen']).map((k) => k.vorne))
+      .toEqual(['Typ A (Granula, Zellen): {{c1::rote Körnchen}}', 'Typ B (Granula, Zellen): {{c1::blaue Körnchen}}']);
+    expect(regelSteckbrief(['Testzellen', '● Bildung im Testgewebe', 'Reaktion: schnell', 'Dauer: kurz'])[0]!.vorne)
+      .toBe('Reaktion (Testzellen): {{c1::schnell}}');
+    expect(regelSteckbrief(['Testzellen', '● Wert = 5 Einheiten', 'Reaktion: schnell', 'Dauer: kurz'])[0]!.vorne)
+      .toBe('Reaktion (Testzellen): {{c1::schnell}}');
+    // Teil-Überschrift, die das Thema schon enthält, wiederholt es nicht
+    expect(regelSteckbrief(['Lernzettel A/P Blut', 'Aufgaben des Blutes:', '● Schutz: Abwehr', '● Wärme: Verteilung'])[0]!.vorne)
+      .toBe('Schutz (Aufgaben des Blutes): {{c1::Abwehr}}');
+  });
+  it('Klammer: Zusätze, Funktionsangaben und Sätze sind keine Begriffspaare', () => {
+    expect(regelKlammer(['• Pflicht immer (auch nachts)'], false)).toHaveLength(0);
+    expect(regelKlammer(['• Botenstoff A (Wachstum)', '• Botenstoff B (Schlaf)'], false)).toHaveLength(0);
+    expect(regelKlammer(['• Liegt im Kanal (Canalis testis)'], false)).toHaveLength(0);
+    expect(regelKlammer(['• Mittlere Testhaut (Tunica media)'], false).map((k) => k.hinten)).toEqual(['Tunica media']);
+  });
+});
+
+describe('Lernzettel-Aufbau (Fortsetzung)', () => {
+  it('mehrere Felder in einer Zeile werden getrennt; kleingeschriebene Zeilen sind keine Teil-Überschrift', () => {
+    const k = regelSteckbrief(['Testsystem', 'Teil A: oben. Teil B: unten. Teil C: Mitte', 'Dauer: kurz']);
+    expect(k.map((x) => x.steckbrief!.feld)).toEqual(['Teil A', 'Teil B', 'Teil C', 'Dauer']);
+    expect(k[0]!.vorne).toBe('Teil A (Testsystem): {{c1::oben}}');
+    expect(regelSteckbrief(['Testsystem', 'gebildet von', 'Typ A: rund', 'Typ B: eckig'])[0]!.vorne).toBe('Typ A (Testsystem): {{c1::rund}}');
+  });
+});

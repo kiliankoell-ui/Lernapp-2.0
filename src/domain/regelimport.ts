@@ -521,6 +521,7 @@ export function regelPfeil(zeilen: string[], umgekehrt = true, glossar?: Glossar
   return k;
 }
 
+const SATZ_WORT = /(?:^|\s)(?:ist|sind|liegt|liegen|wird|werden|hat|haben|im|am|zum|zur|vom|von|mit|bei|aus|auf|für|durch|nach|über|unter)(?=\s|$)/i;
 const KLAMMER = /^([\p{L}][\p{L}\-\s.]{0,40}?)\s*\(([\p{L}][\p{L}\-\s.]{0,40})\)$/u;
 
 /**
@@ -534,7 +535,12 @@ export function regelKlammer(zeilen: string[], umgekehrt = true, glossar?: Gloss
     if (!m) return null;
     const aussen = m[1]!.trim();
     const innen = m[2]!.trim();
-    if (/^(z\s?\.?\s?b|ca|vgl|s|bzw|evtl|u\s?\.?\s?a)\b/i.test(innen) || normalisiere(aussen) === normalisiere(innen)) return null;
+    if (/^(z\s?\.?\s?b|ca|vgl|s|bzw|evtl|u\s?\.?\s?a|v\s?\.?\s?a|auch|nur|oder|sowie|meist|meistens|selten|inkl|einschl|ohne|mit|bei|nach|vor|für|siehe|ggf|insb|v\s?\.?\s?a)\b/i.test(innen)
+      || normalisiere(aussen) === normalisiere(innen)) return null;
+    // Lernzettel: „Liegt im Wirbelkanal (…)“, „Östrogene (Menstruation)“ – Sätze und Funktionsangaben sind keine Übersetzung.
+    if (wortZahl(aussen) > 4 || wortZahl(innen) > 4 || SATZ_WORT.test(aussen) || SATZ_WORT.test(innen)) return null;
+    const bekanntDeutsch = (t: string) => DEUTSCHE_WOERTER.has(normalisiere(t)) || !!glossar?.deutsch.has(normalisiere(t));
+    if (!istFachbegriff(aussen, glossar) && !istFachbegriff(innen, glossar) && !bekanntDeutsch(aussen) && !bekanntDeutsch(innen)) return null;
     const umdrehen = istFachbegriff(aussen, glossar) && !istFachbegriff(innen, glossar);
     return umdrehen ? { deutsch: innen, fach: aussen } : { deutsch: aussen, fach: innen };
   });
@@ -585,17 +591,32 @@ export function genitivForm(organ: string): string {
   return endung ? [...w.slice(0, -1), letztes + endung].join(' ') : organ;
 }
 
+// Lernzettel-Titel („Lernzettel A/P …“, „Anatomie und Physiologie …“): nur das Thema zählt.
+const DOKUMENT_ZUSATZ = /\b(?:lernzettel|skript|zusammenfassung|a\s?\/\s?p|anatomie\s+und\s+physiologie|anatomie\s*\/\s*physiologie)(?=\s|$)/gi;
 const TITEL_ZUSATZ = /\b(?:steckbrief|überblick|übersicht|abschnitte|aufbau|gefäße|gefäßversorgung|versorgung|anatomie|allgemein|lage|zusammenfassung)\b/gi;
 
 /** B7: Organ aus dem Folientitel – ohne Zusätze nach „ - “, „ – “, „:“, Klammern und Wörter wie Steckbrief/Überblick. */
 export function organAusTitel(titel: string): string | null {
   if (istListenpunkt(titel) || /[?]$/.test(titel.trim())) return null;
-  let t = titel.replace(/\([^)]*\)/g, ' ').split(/\s[-–—]\s|:/)[0]!;
+  let t = titel.replace(/\([^)]*\)/g, ' ').split(/\s[-–—/]\s|:/)[0]!;
   if (/^\s*steckbrief\b/i.test(titel)) t = titel.replace(/^\s*steckbrief\s*[:\-–]?\s*/i, '').split(/\s[-–—]\s|:/)[0]!;
-  t = t.replace(TITEL_ZUSATZ, ' ').replace(/\b(?:des|der|die|das)\s*$/i, '').replace(/\s+/g, ' ').trim();
+  t = t.replace(DOKUMENT_ZUSATZ, ' ').replace(TITEL_ZUSATZ, ' ').replace(/^\s*(?:und|&)\s+/i, '').replace(/\b(?:des|der|die|das)\s*$/i, '').replace(/\s+/g, ' ').trim();
   if (!t || t.length > 40 || FELD.test(t) || !/\p{L}/u.test(t)) return null;
   return t;
 }
+
+/** Ist der Genitiv für diesen Namen verlässlich (Liste bekannter Organe, Fach-Abkürzungen, „Pars/Vena …“)? */
+function genitivSicher(organ: string): boolean {
+  const w = organ.trim().split(/\s+/);
+  const erstes = w[0]!.toLowerCase().replace(/\.$/, '');
+  const letztes = w[w.length - 1]!.toLowerCase();
+  if (w.length > 3) return false;
+  if (/^(a|v|aa|vv|n|m|nn|mm|lig|r|rr)$/.test(erstes) && w.length > 1) return true;
+  if (/^(pars|vena|arteria|nervus|plexus|truncus|ductus|musculus)$/.test(erstes)) return true;
+  return !!BEKANNTE_ARTIKEL[letztes] || GENITIV_S.has(letztes) || GENITIV_ES.has(letztes);
+}
+
+const MEHRERE_FELDER = /(?<=[.;])\s+(?=[\p{Lu}][\p{L}\-/]*(?:\s[\p{L}\-/.]+){0,2}\s*:\s)/u;
 
 const ADJEKTIV_TEIL = /^(?:arteriell|venös|lymphatisch|nerval|innervation|lymphabfluss)$/i;
 const TEIL_NAME = /^(?:pars\b|abschnitt\b|teil\b|\d+\.\s|arteriell|venös|lymph|innervation)/i;
@@ -605,6 +626,8 @@ const AUSGENOMMENE_FELDER = /^(quelle|hinweis|merke|achtung|beispiel|abb|abbildu
 function istTeilUeberschrift(z: string, naechste: string | undefined): boolean {
   const t = ohneMarker(z).replace(/:$/, '').trim();
   if (!t || t.length > 40 || wortZahl(t) > 5 || /[.?!]$/.test(t) || (FELD.test(ohneMarker(z)) && !/:$/.test(z.trim()))) return false;
+  // Lernzettel: Aufzählungspunkte und Zeilen mit „=“ oder Zahlen sind Inhalt, keine Teil-Überschrift.
+  if (!TEIL_NAME.test(t) && ((istListenpunkt(z) && !/:$/.test(z.trim())) || /=|\d/.test(t) || !/^\p{Lu}/u.test(t))) return false;
   return TEIL_NAME.test(t) || (!!naechste && FELD.test(ohneMarker(naechste)));
 }
 
@@ -615,6 +638,13 @@ function teilText(z: string): string {
 
 /** Kartentext „Länge der Pars cervicalis des Ösophagus“ bzw. „Pars thoracalis des Ösophagus (arteriell)“. */
 export function steckbriefThema(organ: string, feld: string, teil?: string): string {
+  // Genitiv nur, wo er sicher stimmt (bekannte Organe, „Pars …“, Abkürzungen); sonst neutral in Klammern
+  // („Aussehen (Monozyten)“) – Plurale und Überschriften wie „Aufgaben des Blutes“ ergäben sonst Unsinn.
+  const sicher = genitivSicher(organ) && (!teil || ADJEKTIV_TEIL.test(teil) || TEIL_NAME.test(teil));
+  if (!sicher) {
+    const kontext = !teil ? organ : normalisiere(teil).includes(normalisiere(organ)) ? teil : `${teil}, ${organ}`;
+    return `${feld} (${kontext})`;
+  }
   const o = `${genitivArtikel(organ)} ${genitivArtikel(organ) === 'des' ? genitivForm(organ) : organ}`;
   if (!teil) return `${feld} ${o}`;
   if (ADJEKTIV_TEIL.test(teil)) return `${feld} ${o} (${teil})`;
@@ -637,8 +667,13 @@ export function regelSteckbrief(zeilen: string[]): Roh[] {
   rest.forEach((z, i) => {
     const m = FELD.exec(ohneMarker(z));
     if (m && !/:$/.test(z.trim())) {
-      const feld = m[1]!.trim();
-      if (!AUSGENOMMENE_FELDER.test(feld)) felder.push({ feld, wert: m[2]!.trim().replace(/[.;]$/, ''), teil, zeile: z, teilZeile });
+      // Lernzettel: mehrere Felder in einer Zeile („Gehirn: im Schädel. Rückenmark: im Wirbelkanal“) → je Feld eine Karte.
+      for (const teilstueck of ohneMarker(z).split(MEHRERE_FELDER)) {
+        const f = FELD.exec(teilstueck.trim());
+        if (!f) continue;
+        const feld = f[1]!.trim();
+        if (!AUSGENOMMENE_FELDER.test(feld)) felder.push({ feld, wert: f[2]!.trim().replace(/[.;]$/, ''), teil, zeile: z, teilZeile });
+      }
       return;
     }
     if (istTeilUeberschrift(z, rest[i + 1])) { teil = teilText(z); teilZeile = z; }
