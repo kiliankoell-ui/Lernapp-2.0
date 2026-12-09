@@ -398,3 +398,23 @@ button:focus-visible, summary:focus-visible, [tabindex]:focus-visible, .segment-
   .druck-abschnitt { break-inside: avoid; }
   .druckansicht ol { margin: 0; padding-left: 6mm; }
 }
+
+/* Lade-Anzeige (Import) */
+.drehen { display: inline-block; width: 1em; height: 1em; vertical-align: -0.15em; border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--akzent) 30%, transparent); border-top-color: var(--akzent); animation: drehen 0.8s linear infinite; }
+@keyframes drehen { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .drehen { animation: none; } }
+
+/* Vorschläge: Lösung hervorheben, Nebenaktionen dezent */
+.vorschlag-loesung { color: var(--akzent); font-weight: 600; }
+.knopf.dezent { background: transparent; border-color: transparent; box-shadow: none; color: var(--akzent); padding-inline: 0.6rem; }
+@media (hover: hover) { .knopf.dezent:hover:not(:disabled) { background: var(--flaeche-2); border-color: transparent; } }
+
+/* Feinschliff: Prüfen, Statistik, Probeklausur */
+.liste.locker > li { border-bottom: none; padding: 0.3rem 0; }
+.liste.locker .knopf.option { box-shadow: var(--schatten); }
+.feld.gruppe { background: var(--flaeche); border: 1px solid var(--rand); border-radius: var(--radius); box-shadow: var(--schatten); padding: 0.4rem 1.1rem 0.6rem; }
+.feld.gruppe > legend { float: left; width: 100%; padding: 0.6rem 0 0.25rem; margin: 0; }
+.feld.gruppe > legend + * { clear: both; }
+.diagramm { box-shadow: var(--schatten); }
+.diagramm-tabelle summary { color: var(--akzent); font-weight: 600; }

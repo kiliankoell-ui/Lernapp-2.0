@@ -82,6 +82,8 @@ export interface Foliensatz {
 export interface BildKandidat {
   seite: number;
   text: string;
+  /** Seite ohne (nennenswerten) Text – vermutlich eine Abbildung */
+  ohneText?: boolean;
 }
 
 // ---------- Hilfen ----------
@@ -266,8 +268,11 @@ const KEIN_TITEL = /^(?:fragen\??|wiederholungs?fragen|kontrollfragen|lernfragen
 /** B2: kein Abschnittstitel – Agenda, „Fragen?“, Danke, Browser-Reste, URLs. */
 export function istAusgeschlossenerTitel(text: string): boolean {
   const t = text.trim();
-  return KEIN_TITEL.test(t) || /google[- ]suche/i.test(t) || /(?:https?:\/\/|www\.)/i.test(t);
+  return KEIN_TITEL.test(t) || BILDUNTERSCHRIFT.test(t) || /google[- ]suche/i.test(t) || /(?:https?:\/\/|www\.)/i.test(t);
 }
+
+/** „Abb. 3: …“, „Abbildung …“, „Grafik …“ – Bildunterschrift, nie ein Abschnittstitel. */
+export const BILDUNTERSCHRIFT = /^(?:abb\.|abbildung\b|grafik\b|foto\b|bild\s+\d)/i;
 
 function median(werte: number[]): number {
   if (!werte.length) return 0;
@@ -521,6 +526,7 @@ export function regelPfeil(zeilen: string[], umgekehrt = true, glossar?: Glossar
   return k;
 }
 
+const SATZ_WORT = /(?:^|\s)(?:ist|sind|liegt|liegen|wird|werden|hat|haben|im|am|zum|zur|vom|von|mit|bei|aus|auf|für|durch|nach|über|unter)(?=\s|$)/i;
 const KLAMMER = /^([\p{L}][\p{L}\-\s.]{0,40}?)\s*\(([\p{L}][\p{L}\-\s.]{0,40})\)$/u;
 
 /**
@@ -534,7 +540,12 @@ export function regelKlammer(zeilen: string[], umgekehrt = true, glossar?: Gloss
     if (!m) return null;
     const aussen = m[1]!.trim();
     const innen = m[2]!.trim();
-    if (/^(z\s?\.?\s?b|ca|vgl|s|bzw|evtl|u\s?\.?\s?a)\b/i.test(innen) || normalisiere(aussen) === normalisiere(innen)) return null;
+    if (/^(z\s?\.?\s?b|ca|vgl|s|bzw|evtl|u\s?\.?\s?a|v\s?\.?\s?a|auch|nur|oder|sowie|meist|meistens|selten|inkl|einschl|ohne|mit|bei|nach|vor|für|siehe|ggf|insb|v\s?\.?\s?a)\b/i.test(innen)
+      || normalisiere(aussen) === normalisiere(innen)) return null;
+    // Lernzettel: „Liegt im Wirbelkanal (…)“, „Östrogene (Menstruation)“ – Sätze und Funktionsangaben sind keine Übersetzung.
+    if (wortZahl(aussen) > 4 || wortZahl(innen) > 4 || SATZ_WORT.test(aussen) || SATZ_WORT.test(innen)) return null;
+    const bekanntDeutsch = (t: string) => DEUTSCHE_WOERTER.has(normalisiere(t)) || !!glossar?.deutsch.has(normalisiere(t));
+    if (!istFachbegriff(aussen, glossar) && !istFachbegriff(innen, glossar) && !bekanntDeutsch(aussen) && !bekanntDeutsch(innen)) return null;
     const umdrehen = istFachbegriff(aussen, glossar) && !istFachbegriff(innen, glossar);
     return umdrehen ? { deutsch: innen, fach: aussen } : { deutsch: aussen, fach: innen };
   });
@@ -585,26 +596,50 @@ export function genitivForm(organ: string): string {
   return endung ? [...w.slice(0, -1), letztes + endung].join(' ') : organ;
 }
 
+// Lernzettel-Titel („Lernzettel A/P …“, „Anatomie und Physiologie …“): nur das Thema zählt.
+const DOKUMENT_ZUSATZ = /\b(?:lernzettel|skript|zusammenfassung|m\d{1,2}|modul\s+\d{1,2}|a\s?\/\s?p|anatomie\s+und\s+physiologie|anatomie\s*\/\s*physiologie)(?=\s|$)/gi;
 const TITEL_ZUSATZ = /\b(?:steckbrief|überblick|übersicht|abschnitte|aufbau|gefäße|gefäßversorgung|versorgung|anatomie|allgemein|lage|zusammenfassung)\b/gi;
 
 /** B7: Organ aus dem Folientitel – ohne Zusätze nach „ - “, „ – “, „:“, Klammern und Wörter wie Steckbrief/Überblick. */
 export function organAusTitel(titel: string): string | null {
   if (istListenpunkt(titel) || /[?]$/.test(titel.trim())) return null;
-  let t = titel.replace(/\([^)]*\)/g, ' ').split(/\s[-–—]\s|:/)[0]!;
+  let t = titel.replace(/\([^)]*\)/g, ' ').split(/\s[-–—/]\s|:/)[0]!;
   if (/^\s*steckbrief\b/i.test(titel)) t = titel.replace(/^\s*steckbrief\s*[:\-–]?\s*/i, '').split(/\s[-–—]\s|:/)[0]!;
-  t = t.replace(TITEL_ZUSATZ, ' ').replace(/\b(?:des|der|die|das)\s*$/i, '').replace(/\s+/g, ' ').trim();
+  t = t.replace(DOKUMENT_ZUSATZ, ' ').replace(TITEL_ZUSATZ, ' ').replace(/^\s*(?:und|&)\s+/i, '').replace(/\b(?:des|der|die|das)\s*$/i, '').replace(/\s+/g, ' ').trim();
   if (!t || t.length > 40 || FELD.test(t) || !/\p{L}/u.test(t)) return null;
   return t;
 }
 
+/** Ist der Genitiv für diesen Namen verlässlich (Liste bekannter Organe, Fach-Abkürzungen, „Pars/Vena …“)? */
+function genitivSicher(organ: string): boolean {
+  const w = organ.trim().split(/\s+/);
+  const erstes = w[0]!.toLowerCase().replace(/\.$/, '');
+  const letztes = w[w.length - 1]!.toLowerCase();
+  if (w.length > 3) return false;
+  if (/^(a|v|aa|vv|n|m|nn|mm|lig|r|rr)$/.test(erstes) && w.length > 1) return true;
+  if (/^(pars|vena|arteria|nervus|plexus|truncus|ductus|musculus)$/.test(erstes)) return true;
+  return !!BEKANNTE_ARTIKEL[letztes] || GENITIV_S.has(letztes) || GENITIV_ES.has(letztes);
+}
+
+const MEHRERE_FELDER = /(?<=[.;])\s+(?=[\p{Lu}][\p{L}\-/]*(?:\s[\p{L}\-/.]+){0,2}\s*:\s)/u;
+
 const ADJEKTIV_TEIL = /^(?:arteriell|venös|lymphatisch|nerval|innervation|lymphabfluss)$/i;
 const TEIL_NAME = /^(?:pars\b|abschnitt\b|teil\b|\d+\.\s|arteriell|venös|lymph|innervation)/i;
 const AUSGENOMMENE_FELDER = /^(quelle|hinweis|merke|achtung|beispiel|abb|abbildung)\.?$/i;
+/** Lernzettel: „Wichtige Teile sind: …“ ist ein Satzanfang, kein Steckbrief-Feld. */
+const SATZ_FELD = /\b(?:ist|sind|wird|werden|hat|haben|gibt|gibt es|bilden|bildet|besteht|bestehen|enthält|enthalten|dient|dienen)$/i;
+/** Lernzettel-Steckbriefe mit Fragewörtern („Was: …“, „Warum: …“) bekommen ein sprechendes Feld. */
+const FRAGEWORT_FELD: Record<string, string> = {
+  was: 'Was ist das', warum: 'Ursache', wieso: 'Ursache', weshalb: 'Ursache', wer: 'Wer ist betroffen',
+  wann: 'Wann tritt es auf', wo: 'Wo', wie: 'Wie', äußerung: 'Symptome', äusserung: 'Symptome',
+};
 
 /** B6: Unter-Überschrift eines Steckbriefs („Pars cervicalis“, „Arteriell“, „1. Abschnitt“) vor einem Feld-Block. */
 function istTeilUeberschrift(z: string, naechste: string | undefined): boolean {
   const t = ohneMarker(z).replace(/:$/, '').trim();
   if (!t || t.length > 40 || wortZahl(t) > 5 || /[.?!]$/.test(t) || (FELD.test(ohneMarker(z)) && !/:$/.test(z.trim()))) return false;
+  // Lernzettel: Aufzählungspunkte und Zeilen mit „=“ oder Zahlen sind Inhalt, keine Teil-Überschrift.
+  if (!TEIL_NAME.test(t) && ((istListenpunkt(z) && !/:$/.test(z.trim())) || /=|\d/.test(t) || !/^\p{Lu}/u.test(t))) return false;
   return TEIL_NAME.test(t) || (!!naechste && FELD.test(ohneMarker(naechste)));
 }
 
@@ -615,6 +650,13 @@ function teilText(z: string): string {
 
 /** Kartentext „Länge der Pars cervicalis des Ösophagus“ bzw. „Pars thoracalis des Ösophagus (arteriell)“. */
 export function steckbriefThema(organ: string, feld: string, teil?: string): string {
+  // Genitiv nur, wo er sicher stimmt (bekannte Organe, „Pars …“, Abkürzungen); sonst neutral in Klammern
+  // („Aussehen (Monozyten)“) – Plurale und Überschriften wie „Aufgaben des Blutes“ ergäben sonst Unsinn.
+  const sicher = genitivSicher(organ) && (!teil || ADJEKTIV_TEIL.test(teil) || TEIL_NAME.test(teil));
+  if (!sicher) {
+    const kontext = !teil ? organ : normalisiere(teil).includes(normalisiere(organ)) ? teil : `${teil}, ${organ}`;
+    return `${feld} (${kontext})`;
+  }
   const o = `${genitivArtikel(organ)} ${genitivArtikel(organ) === 'des' ? genitivForm(organ) : organ}`;
   if (!teil) return `${feld} ${o}`;
   if (ADJEKTIV_TEIL.test(teil)) return `${feld} ${o} (${teil})`;
@@ -637,8 +679,17 @@ export function regelSteckbrief(zeilen: string[]): Roh[] {
   rest.forEach((z, i) => {
     const m = FELD.exec(ohneMarker(z));
     if (m && !/:$/.test(z.trim())) {
-      const feld = m[1]!.trim();
-      if (!AUSGENOMMENE_FELDER.test(feld)) felder.push({ feld, wert: m[2]!.trim().replace(/[.;]$/, ''), teil, zeile: z, teilZeile });
+      // Lernzettel: mehrere Felder in einer Zeile („Gehirn: im Schädel. Rückenmark: im Wirbelkanal“) → je Feld eine Karte.
+      for (const teilstueck of ohneMarker(z).split(MEHRERE_FELDER)) {
+        const f = FELD.exec(teilstueck.trim());
+        if (!f) continue;
+        const feld = f[1]!.trim();
+        if (!AUSGENOMMENE_FELDER.test(feld) && !SATZ_FELD.test(feld)) {
+          // „(liegen hinter …)“ – ein Wert ganz in Klammern verliert die Klammern
+          const wert = f[2]!.trim().replace(/[.;]$/, '').replace(/^\(([^()]*)\)$/, '$1').trim();
+          if (wert) felder.push({ feld: FRAGEWORT_FELD[feld.toLowerCase()] ?? feld, wert, teil, zeile: z, teilZeile });
+        }
+      }
       return;
     }
     if (istTeilUeberschrift(z, rest[i + 1])) { teil = teilText(z); teilZeile = z; }
@@ -652,7 +703,7 @@ export function regelSteckbrief(zeilen: string[]): Roh[] {
   }));
 }
 
-const REIHENFOLGE_WORT = /(abschnitt|enge\b|engen\b|engstelle|schicht|ablauf|reihenfolge|phase|schritt|von oben nach unten|von unten nach oben|von innen nach au(?:ß|ss)en|von au(?:ß|ss)en nach innen|von oral nach aboral|von proximal nach distal|von distal nach proximal|von kranial nach kaudal|von kaudal nach kranial)/i;
+const REIHENFOLGE_WORT = /(abschnitte|engen\b|engstellen|schichten|schichtung|ablauf|reihenfolge|phasen|schritte|von oben nach unten|von unten nach oben|von innen nach au(?:ß|ss)en|von au(?:ß|ss)en nach innen|von oral nach aboral|von proximal nach distal|von distal nach proximal|von kranial nach kaudal|von kaudal nach kranial)/i;
 export const legtReihenfolgeNahe = (text: string) => REIHENFOLGE_WORT.test(text);
 
 const KEINE_LISTENKARTEN = /^(?:agenda|inhalt|inhaltsverzeichnis|gliederung|lernziele|ziele|überblick|übersicht|themen|heute)\b/i;
@@ -674,6 +725,25 @@ export function taugtAlsUeberschrift(z: string | undefined): z is string {
     && !/^[\p{Ll}(&]/u.test(t) && /\p{L}/u.test(t) && t.length <= 100;
 }
 
+const ALLGEMEINE_UEBERSCHRIFT = /^(?:allgemein(?:es)?|funktion(?:en)?|aufgabe(?:n)?|lage|aufbau|besteht aus|bestandteile|eigenschaften|gefäßversorgung|versorgung|blutversorgung|innervation|merke|feinbau|einteilung|arten|formen|ursachen|symptome|therapie|diagnostik|komplikationen|definition|vorkommen|wichtig|übersicht|aussehen|wirkung|bildung|abbau|regulation|gliederung|unterteilung)$/i;
+
+/**
+ * Lernzettel: Allgemeine Überschriften („Lage“, „Funktion“) bekommen ihr Thema dazu („Lage (Uterus)“) – die nächste
+ * spezifische Überschrift darüber, sonst das Thema der Seite. Ist die Überschrift der Dokumenttitel, gilt nur das Thema.
+ */
+function mitKontext(ueberschrift: string, zeilen: string[], kopfIndex: number): string {
+  const thema = (z: string | undefined) => (z ? organAusTitel(z.replace(/[:]$/, '').trim()) : null);
+  if (kopfIndex === 0 && new RegExp(DOKUMENT_ZUSATZ.source, 'i').test(ueberschrift)) return thema(ueberschrift) ?? ueberschrift;
+  if (!ALLGEMEINE_UEBERSCHRIFT.test(ueberschrift)) return ueberschrift;
+  for (let k = kopfIndex - 1; k >= 0; k--) {
+    const z = zeilen[k]!.replace(/[:]$/, '').trim();
+    if (!taugtAlsUeberschrift(zeilen[k]) || ALLGEMEINE_UEBERSCHRIFT.test(z)) continue;
+    const t = k === 0 ? thema(z) : z;
+    if (t && normalisiere(t) !== normalisiere(ueberschrift)) return `${ueberschrift} (${t})`;
+  }
+  return ueberschrift;
+}
+
 /**
  * Blöcke aus 2 bis 8 Listenpunkten. Überschrift = Zeile direkt davor, sonst die erste Zeile der Seite (B9).
  * Keine Blöcke auf Agenda-, Inhalts-, Lernziel- und Überblicksfolien.
@@ -686,15 +756,16 @@ export function findeListenBloecke(zeilen: string[]): ListenBlock[] {
     if (!istListenpunkt(zeilen[i]!)) continue;
     let j = i;
     while (j < zeilen.length && istListenpunkt(zeilen[j]!)) j++;
-    const punkte = zeilen.slice(i, j);
+    // Lernzettel: ein Punkt, der nur eine Zwischenüberschrift ist („● Bestandteile:“), ist kein Aufzählungspunkt.
+    const punkte = zeilen.slice(i, j).filter((p) => !/:\s*$/.test(p) || wortZahl(ohneMarker(p)) > 4);
     if (punkte.length >= 2 && punkte.length <= 8) {
       const kopf = taugtAlsUeberschrift(zeilen[i - 1]) ? zeilen[i - 1]! : taugtAlsUeberschrift(zeilen[0]) && i > 0 ? zeilen[0]! : null;
       if (kopf && !KEINE_LISTENKARTEN.test(kopf.trim())) {
-        const ueberschrift = kopf.replace(/[:]$/, '').trim();
+        const ueberschrift = mitKontext(kopf.replace(/[:]$/, '').trim(), zeilen, i - 1);
         const nummeriert = punkte.every((p) => NUMMER_MARKER.test(p));
         const reihenfolge = nummeriert || legtReihenfolgeNahe(ueberschrift) || seitenSignal
           || punkte.some((p) => /\bvon\b.*\bnach\b/i.test(p) && REIHENFOLGE_WORT.test(p));
-        bloecke.push({ ueberschrift, punkte: punkte.map(ohneMarker), nummeriert, reihenfolge, quellzeilen: [kopf, ...punkte] });
+        bloecke.push({ ueberschrift, punkte: punkte.map(ohneMarker), nummeriert, reihenfolge, quellzeilen: [kopf, ...zeilen.slice(i, j)] });
       }
     }
     i = j - 1;
@@ -722,6 +793,8 @@ export function findeNummerierteZeilen(zeilen: string[]): ListenBlock[] {
 }
 
 const LANGER_PUNKT = 25;
+/** Überschrift mit mehr Wörtern ist ein Satz („Das übernimmt vor allem …:“) – dann ohne „Nenne:“ davor. */
+const SATZ_UEBERSCHRIFT = 8;
 
 /** Regel 4: Überschrift + 2 bis 8 Punkte → „Nenne: …“. Reihenfolgen und Begriffslisten übernehmen andere Regeln. */
 export function regelAufzaehlung(zeilen: string[]): Roh[] {
@@ -729,7 +802,7 @@ export function regelAufzaehlung(zeilen: string[]): Roh[] {
     .filter((b) => !b.reihenfolge)
     .filter((b) => !b.punkte.every((p) => KLAMMER.test(p) || PFEIL.test(p)))
     .map((b) => ({
-      regel: 'aufzaehlung' as const, typ: 'basic' as const, vorne: `Nenne: ${b.ueberschrift}`, hinten: b.punkte.join('\n'),
+      regel: 'aufzaehlung' as const, typ: 'basic' as const, vorne: wortZahl(b.ueberschrift.replace(/\([^)]*\)/g, '')) > SATZ_UEBERSCHRIFT ? `${b.ueberschrift}:` : `Nenne: ${b.ueberschrift}`, hinten: b.punkte.join('\n'),
       quellzeilen: b.quellzeilen, muster: normalisiere(b.ueberschrift),
       ...(b.punkte.some((p) => wortZahl(p) > LANGER_PUNKT) ? { kennzeichen: 'Langer Punkt – besser als Lückentext' } : {}),
     }));
@@ -754,6 +827,20 @@ export function regelFragen(zeilen: string[]): Roh[] {
 }
 
 /** B12: „Bitte beschriften Sie die Abbildung“ → Bild-Verdecken-Kandidat (keine automatischen Rechtecke). */
+/**
+ * Lernzettel/Skripte mit eingefügten Bildern: Eine Seite mit höchstens 5 Wörtern, die keinen Abschnitt beginnt und
+ * kein ausgeschlossener Titel ist („Fragen?“, „Vielen Dank“), ist vermutlich eine Abbildung → Bild-Verdecken anbieten.
+ */
+export function istBildSeite(s: SeitenInhalt, abschnitte: Abschnitt[], roh?: SeitenInhalt): boolean {
+  const zaehle = (zeilen: string[]) => zeilen.join(' ').split(/\s+/).filter((w) => /\p{L}/u.test(w)).length;
+  if (zaehle(s.zeilen) > 5) return false;
+  // Text, der nur durch die Bereinigung wegfiel (Fußzeilen, Browser-Reste), macht keine Abbildung.
+  if (roh && roh.zeilen.some((z) => istQuelleOderUrl(z))) return false;
+  if (s.zeilen.length > 0 && titelfolienTitel(s) !== null) return false;
+  if (abschnitte.some((a) => a.start === s.seite && s.zeilen.length > 0)) return false;
+  return !s.zeilen.some((z) => istAusgeschlossenerTitel(z) && !BILDUNTERSCHRIFT.test(z.trim()));
+}
+
 export function istBeschriftungsFolie(zeilen: string[]): boolean {
   return zeilen.some((z) => /\bbeschrift/i.test(z));
 }
@@ -829,7 +916,12 @@ export function schlageKartenVor(alleSeiten: SeitenInhalt[], optionen: RegelOpti
     if (dublettenMap.has(s.seite)) continue;
     if (istBeschriftungsFolie(s.zeilen)) { bildKandidaten.push({ seite: s.seite, text: s.zeilen.find((z) => /beschrift/i.test(z)) ?? '' }); continue; }
     const seitenListe = [s.seite, ...(kopien.get(s.seite) ?? [])].sort((a, b) => a - b);
-    for (const r of regelnFuerSeite(s.zeilen, optionen.umgekehrt, optionen.glossar)) {
+    const rohe = regelnFuerSeite(s.zeilen, optionen.umgekehrt, optionen.glossar);
+    if (!rohe.length && istBildSeite(s, abschnitte, alleSeiten.find((a) => a.seite === s.seite))) {
+      bildKandidaten.push({ seite: s.seite, text: s.zeilen.join(' ') || 'kaum Text – vermutlich eine Abbildung', ohneText: true });
+      continue;
+    }
+    for (const r of rohe) {
       const schluessel = inhaltsSchluessel(r);
       const alt = nachSchluessel.get(schluessel);
       if (alt) { alt.seiten = [...new Set([...alt.seiten, ...seitenListe])].sort((a, b) => a - b); continue; }

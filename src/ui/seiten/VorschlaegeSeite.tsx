@@ -98,11 +98,22 @@ function KiFallBlock({ dokument, von, bis }: { dokument: Dokument; von: number; 
 
 const REGELN = Object.keys(REGEL_TITEL) as RegelName[];
 
+/** Lückentext-Vorschlag: Frage fett, Lückeninhalt als Lösung hervorgehoben. */
+function ClozeVorschau({ text }: { text: string }) {
+  const teile = text.split(/(\{\{c\d+::[^}]*?(?:::[^}]*)?\}\})/);
+  return (
+    <span>{teile.map((t, i) => {
+      const m = /^\{\{c\d+::([^}]*?)(?:::[^}]*)?\}\}$/.exec(t);
+      return m ? <span key={i} className="vorschlag-loesung">{m[1]}</span> : <strong key={i}>{clozeKlartext(t)}</strong>;
+    })}</span>
+  );
+}
+
 function VorschlagText({ v }: { v: Vorschlag }) {
   return (
     <span>
-      <strong>{v.typ === 'cloze' ? clozeKlartext(v.vorne) : v.vorne}</strong>
-      {v.hinten && <span style={{ whiteSpace: 'pre-line' }}> → {v.hinten.replace(/\n/g, ' · ')}</span>}
+      {v.typ === 'cloze' ? <ClozeVorschau text={v.vorne} /> : <strong>{v.vorne}</strong>}
+      {v.hinten && <span style={{ whiteSpace: 'pre-line' }}> → <span className="vorschlag-loesung">{v.hinten.replace(/\n/g, ' · ')}</span></span>}
       {v.elemente && <span> → {v.elemente.join(' → ')}</span>}
       {v.hinweis && <span className="leise"> ({v.hinweis})</span>}
       <span className="leise"> · S. {v.seiten.join(', ')}</span>
@@ -300,7 +311,7 @@ export function VorschlaegeSeite({ dokumentId }: { dokumentId: string }) {
 
           {ergebnis.bildKandidaten.length > 0 && (
             <div className="flaeche stapel" data-testid="bild-kandidaten">
-              <strong>Beschriftungsfolien – gut für Bild-Verdecken:</strong>
+              <strong>Gut für Bild-Verdecken (Beschriftungsfolien und Seiten mit Abbildung):</strong>
               <ul className="liste">{ergebnis.bildKandidaten.map((b) => (
                 <li key={b.seite} className="knopf-reihe" style={{ alignItems: 'center', justifyContent: 'space-between' }}>
                   <span>S. {b.seite}: {b.text}</span>
@@ -342,7 +353,7 @@ export function VorschlaegeSeite({ dokumentId }: { dokumentId: string }) {
                         )}
                       <div className="knopf-reihe" style={{ alignItems: 'center' }}>
                         <Warum v={v} />
-                        {!istVorhanden(v) && <button className="knopf" onClick={() => aehnlicheVerwerfen(v)}>Ähnliche verwerfen</button>}
+                        {!istVorhanden(v) && <button className="knopf dezent" onClick={() => aehnlicheVerwerfen(v)}>Ähnliche verwerfen</button>}
                       </div>
                     </li>
                   ))}

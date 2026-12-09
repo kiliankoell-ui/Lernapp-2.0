@@ -336,3 +336,90 @@ describe('Regel-Import 2.0 am Struktur-Testdokument', () => {
     expect(regel('aufzaehlung').find((v) => v.vorne === 'Nenne: Aufgaben des Magens')!.muster).toBe('aufgaben des magens');
   });
 });
+
+// Lernzettel (Notizen-Export, Phase 3 Nachtrag): erfundene Zeilen im selben Aufbau wie echte Lernzettel.
+describe('Lernzettel-Aufbau', () => {
+  it('Dokumenttitel liefert nur das Thema', () => {
+    expect(organAusTitel('Lernzettel A/P Blut')).toBe('Blut');
+    expect(organAusTitel('Anatomie und Physiologie Auge')).toBe('Auge');
+    expect(organAusTitel('Lernzettel A/P Fuß / Pes')).toBe('Fuß');
+  });
+  it('Steckbrief: unsicherer Genitiv → Kontext in Klammern, Aufzählungspunkte sind keine Teil-Überschrift', () => {
+    expect(regelSteckbrief(['Lernzettel A/P Zellen', 'Granula:', '● Typ A: rote Körnchen', '● Typ B: blaue Körnchen']).map((k) => k.vorne))
+      .toEqual(['Typ A (Granula, Zellen): {{c1::rote Körnchen}}', 'Typ B (Granula, Zellen): {{c1::blaue Körnchen}}']);
+    expect(regelSteckbrief(['Testzellen', '● Bildung im Testgewebe', 'Reaktion: schnell', 'Dauer: kurz'])[0]!.vorne)
+      .toBe('Reaktion (Testzellen): {{c1::schnell}}');
+    expect(regelSteckbrief(['Testzellen', '● Wert = 5 Einheiten', 'Reaktion: schnell', 'Dauer: kurz'])[0]!.vorne)
+      .toBe('Reaktion (Testzellen): {{c1::schnell}}');
+    // Teil-Überschrift, die das Thema schon enthält, wiederholt es nicht
+    expect(regelSteckbrief(['Lernzettel A/P Blut', 'Aufgaben des Blutes:', '● Schutz: Abwehr', '● Wärme: Verteilung'])[0]!.vorne)
+      .toBe('Schutz (Aufgaben des Blutes): {{c1::Abwehr}}');
+  });
+  it('Klammer: Zusätze, Funktionsangaben und Sätze sind keine Begriffspaare', () => {
+    expect(regelKlammer(['• Pflicht immer (auch nachts)'], false)).toHaveLength(0);
+    expect(regelKlammer(['• Botenstoff A (Wachstum)', '• Botenstoff B (Schlaf)'], false)).toHaveLength(0);
+    expect(regelKlammer(['• Liegt im Kanal (Canalis testis)'], false)).toHaveLength(0);
+    expect(regelKlammer(['• Mittlere Testhaut (Tunica media)'], false).map((k) => k.hinten)).toEqual(['Tunica media']);
+  });
+});
+
+describe('Lernzettel-Aufbau (Fortsetzung)', () => {
+  it('mehrere Felder in einer Zeile werden getrennt; kleingeschriebene Zeilen sind keine Teil-Überschrift', () => {
+    const k = regelSteckbrief(['Testsystem', 'Teil A: oben. Teil B: unten. Teil C: Mitte', 'Dauer: kurz']);
+    expect(k.map((x) => x.steckbrief!.feld)).toEqual(['Teil A', 'Teil B', 'Teil C', 'Dauer']);
+    expect(k[0]!.vorne).toBe('Teil A (Testsystem): {{c1::oben}}');
+    expect(regelSteckbrief(['Testsystem', 'gebildet von', 'Typ A: rund', 'Typ B: eckig'])[0]!.vorne).toBe('Typ A (Testsystem): {{c1::rund}}');
+  });
+});
+
+describe('Seiten mit Abbildung', () => {
+  it('Seite ohne Text (nur Fußzeile) im Abschnitt → Bild-Verdecken-Kandidat; Titelfolie und Regel-Treffer nicht', () => {
+    const s = (seite: number, zeilen: string[]) => ({ seite, zeilen });
+    const fuss = (n: number) => `Testkurs Modul X ${n}`;
+    const seiten = [
+      s(1, ['Testorgan', 'Aufbau:', '• Teil eins', '• Teil zwei', '• Teil drei', fuss(1)]),
+      s(2, [fuss(2)]),
+      s(3, ['• Testwort (Testus)', '• Zweitwort (Secundum)', fuss(3)]),
+      s(4, ['Abb. 3: Testorgan von vorne', fuss(4)]),
+    ];
+    const e = schlageKartenVor(seiten, { umgekehrt: false });
+    expect(e.bildKandidaten.map((b) => [b.seite, !!b.ohneText])).toEqual([[2, true], [4, true]]);
+  });
+});
+
+describe('Aufzählung mit Kontext', () => {
+  it('allgemeine Überschrift bekommt das Thema, Dokumenttitel wird zum Thema', () => {
+    const vorne = (z: string[]) => regelAufzaehlung(z).map((k) => k.vorne);
+    expect(vorne(['Testorgan', 'Lage:', '• oben', '• hinten'])).toEqual(['Nenne: Lage (Testorgan)']);
+    expect(vorne(['Lernzettel A/P Testorgan', 'Teilbereich X', 'Funktion:', '• Schutz', '• Transport'])).toEqual(['Nenne: Funktion (Teilbereich X)']);
+    expect(vorne(['Lernzettel A/P Testorgan', '• eins', '• zwei'])).toEqual(['Nenne: Testorgan']);
+    expect(vorne(['Lernzettel A/P Testorgan', 'Einleitung', '• eins', '• zwei'])).toEqual(['Nenne: Einleitung']);
+    expect(vorne(['Aufgaben des Testorgans', '• eins', '• zwei'])).toEqual(['Nenne: Aufgaben des Testorgans']);
+  });
+  it('Satz als Überschrift ohne „Nenne:“, Zwischenüberschrift ist kein Punkt', () => {
+    expect(regelAufzaehlung(['Das erledigt vor allem der vordere Teil mit seinen beiden kleinen Klappen:', '• eins', '• zwei']).map((k) => k.vorne))
+      .toEqual(['Das erledigt vor allem der vordere Teil mit seinen beiden kleinen Klappen:']);
+    const k = regelAufzaehlung(['Aufbau des Testorgans', '• Hülle aus Gewebe', '• Kern aus Masse', '• Bestandteile:']);
+    expect(k.map((x) => x.hinten)).toEqual(['Hülle aus Gewebe\nKern aus Masse']);
+    expect(regelAufzaehlung(['Testorgan', '• eins', '• Bestandteile:'])).toEqual([]);
+  });
+  it('Fragewort-Felder, Wert in Klammern, Modulnummer im Titel', () => {
+    const k = regelSteckbrief(['M9 Testkrankheiten', 'Krankheit X', '• Was: Entzündung der Testwand', '• Warum: unbekannte Ursache', '• Lage: (hinter der Testwand)']);
+    expect(k.map((x) => x.vorne)).toEqual([
+      'Was ist das (Krankheit X, Testkrankheiten): {{c1::Entzündung der Testwand}}',
+      'Ursache (Krankheit X, Testkrankheiten): {{c1::unbekannte Ursache}}',
+      'Lage (Krankheit X, Testkrankheiten): {{c1::hinter der Testwand}}',
+    ]);
+    expect(regelAufzaehlung(['M9 Testorgan', '• eins', '• zwei']).map((x) => x.vorne)).toEqual(['Nenne: Testorgan']);
+  });
+  it('einzelne Schicht ist keine Reihenfolge, Klammerliste macht keinen Satz', () => {
+    expect(regelReihenfolge(['Testschicht', '• enthält Zellen', '• schützt'])).toEqual([]);
+    expect(regelReihenfolge(['Schichten der Testwand', '• innen', '• mitte', '• außen'])).toHaveLength(1);
+    expect(regelAufzaehlung(['Testdarm (Teil eins, Teil zwei, Teil drei, Teil vier, Teil fünf)', '• eins', '• zwei']).map((x) => x.vorne))
+      .toEqual(['Nenne: Testdarm (Teil eins, Teil zwei, Teil drei, Teil vier, Teil fünf)']);
+  });
+  it('„X sind: …“ ist kein Steckbrief-Feld', () => {
+    const k = regelSteckbrief(['Testorgan', '• Länge: 10 cm', '• Wichtige Teile sind: A, B und C', '• Gewicht: 30 g']);
+    expect(k.map((x) => x.steckbrief?.feld)).toEqual(['Länge', 'Gewicht']);
+  });
+});

@@ -29,6 +29,8 @@ export function BibliothekSeite() {
   const pakete = useLiveQuery(() => db.pakete.toArray(), [], []);
   const [meldungen, setMeldungen] = useState<Meldung[]>([]);
   const [ziehen, setZiehen] = useState(false);
+  // Fortschritt beim Einlesen (große PDFs brauchen am iPhone einige Sekunden je Datei)
+  const [laeuft, setLaeuft] = useState<string | null>(null);
   const paketEingabe = useRef<HTMLInputElement>(null);
   const pdfEingabe = useRef<HTMLInputElement>(null);
   const breit = useBreit();
@@ -40,7 +42,8 @@ export function BibliothekSeite() {
   async function verarbeite(dateien: File[]) {
     const neu: Meldung[] = [];
     const pdfs: { id: string; name: string }[] = [];
-    for (const f of dateien) {
+    for (const [nr, f] of dateien.entries()) {
+      setLaeuft(dateien.length > 1 ? `Datei ${nr + 1} von ${dateien.length} wird eingelesen: ${f.name}` : `„${f.name}“ wird eingelesen …`);
       if (/\.(json|zip)$/i.test(f.name) || f.type === 'application/json' || /zip/.test(f.type)) {
         const t = kartenpaketText(new Uint8Array(await f.arrayBuffer()));
         neu.push(t.ok ? paketMeldung(await importiereKartenpaket(t.text, db), f.name)
@@ -58,6 +61,7 @@ export function BibliothekSeite() {
         neu.push({ art: 'fehler', titel: `„${f.name}“ wurde nicht importiert.`, zeilen: ['Nur Kartenpakete (.json, .zip) und PDFs werden unterstützt.'] });
       }
     }
+    setLaeuft(null);
     setMeldungen((alt) => [...neu.reverse(), ...alt].slice(0, 6));
     if (pdfs.length) {
       const bisher = pdfs.length === 1 ? (await db.dokumente.get(pdfs[0]!.id))?.schwerpunkte : undefined;
@@ -82,9 +86,10 @@ export function BibliothekSeite() {
       <h1>Bibliothek</h1>
 
       <div className="knopf-reihe">
-        <button className="knopf primaer" onClick={() => paketEingabe.current?.click()}>Kartenpaket importieren</button>
-        <button className="knopf" onClick={() => pdfEingabe.current?.click()}>PDF importieren</button>
+        <button className="knopf primaer" disabled={!!laeuft} onClick={() => paketEingabe.current?.click()}>Kartenpaket importieren</button>
+        <button className="knopf" disabled={!!laeuft} onClick={() => pdfEingabe.current?.click()}>PDF importieren</button>
       </div>
+      {laeuft && <p className="hinweis" role="status" data-testid="import-laeuft"><span className="drehen" aria-hidden="true" /> {laeuft}</p>}
       <input ref={paketEingabe} type="file" accept={ACCEPT_KARTENPAKET} hidden aria-label="Kartenpaket-Datei wählen"
              onChange={(e) => { void verarbeite([...(e.target.files ?? [])]); e.target.value = ''; }} />
       <input ref={pdfEingabe} type="file" accept={ACCEPT_PDF} multiple hidden aria-label="PDF-Datei wählen"

@@ -336,7 +336,7 @@ function ProbeklausurStart({ pruefungId }: { pruefungId: string | null }) {
       <h1>Probeklausur{pruefung ? `: ${pruefung.titel}` : ''}</h1>
       <p className="leise" style={{ margin: 0 }}>Wie in der Prüfung: keine Quelle, keine Hilfen. Fragen überspringen und markieren, am Ende abgeben. Die Ergebnisse zählen nicht als Lernbewertung; falsche Karten landen in „Meine Schwächen“.</p>
       {!pruefung && (
-        <fieldset className="feld" data-testid="klausur-stoff">
+        <fieldset className="feld gruppe" data-testid="klausur-stoff">
           <legend>Stoff</legend>
           {lernpfade.map((lp) => {
             const alle = alleStationen(lp);
@@ -360,7 +360,7 @@ function ProbeklausurStart({ pruefungId }: { pruefungId: string | null }) {
           <input type="number" min={1} max={600} value={zeit} onChange={(e) => setZeit(Math.max(1, Number(e.target.value) || 1))} />
         </label>
       </div>
-      <fieldset className="feld">
+      <fieldset className="feld gruppe">
         <legend>Kartentypen</legend>
         {KLAUSUR_TYPEN.map((t) => (
           <label key={t} className="schalter">
@@ -375,7 +375,7 @@ function ProbeklausurStart({ pruefungId }: { pruefungId: string | null }) {
       {eigenerVerlauf.length > 0 && (
         <>
           <h2>Verlauf</h2>
-          <ul className="liste" data-testid="verlauf">
+          <ul className="liste gruppiert" data-testid="verlauf">
             {eigenerVerlauf.map((v) => (
               <li key={v.id}><a href={link('probeklausur', v.id)}>{new Date(v.abgegebenAm).toLocaleDateString('de-DE')} · {v.titel} · Note {v.note} ({String(v.prozent).replace('.', ',')} %)</a></li>
             ))}

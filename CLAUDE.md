@@ -320,6 +320,22 @@ e2e/           Playwright-Tests
     ≥ 80 % verworfen: im Vorschlag-Bildschirm hinten, vorab abgewählt, Marke „oft verworfen“. Tabelle `regelfeedback` lokal.
   - `npm run regelcheck -- <pdf|json>`: Bericht nach `lokal/`; `--auswerten <bericht>` zählt `[ok]/[ändern]/[weg]` und
     `[echt]/[falsch]` bei Widersprüchen. Stichprobe 40 mit festem Seed.
+- **Lernzettel** (2026-12-09, 8 echte PDFs von Kilian in `lokal/pdf/`, iOS-Notizen-Export statt Folien): Steckbrief-Frage mit
+  Genitiv nur, wo er sicher stimmt (bekannte Organe, „Pars/Vena …“, A./V./N./M.), sonst neutral „Feld (Teil, Thema)“; Dokumenttitel
+  („Lernzettel A/P …“, „Anatomie und Physiologie …“) liefern nur das Thema, „ / “ trennt wie „ – “. Teil-Überschrift nie ein
+  Aufzählungspunkt ohne Doppelpunkt, keine Zeile mit „=“/Zahl, muss groß beginnen. Mehrere Felder in einer Zeile („A: … . B: …“) →
+  je Feld eine Karte. Klammer-Paar nur mit ≤ 4 Wörtern je Seite, ohne Satzwörter (ist/liegt/im/von …), ohne Zusätze (auch/nur/oder …)
+  und mit mindestens einer Seite Fachbegriff oder bekanntes deutsches Organwort. Tests mit erfundenen Zeilen (`Lernzettel-Aufbau`).
+  Seiten mit ≤ 5 Wörtern ohne Regel-Treffer, die keinen Abschnitt beginnen, keine Titelfolie sind und keine URL/Browser-Reste
+  enthielten → Bild-Verdecken-Kandidat (`ohneText`). „Abb. …/Abbildung/Grafik/Foto“ ist nie ein Abschnittstitel. Seiten mit
+  Überschrift + Bild bleiben unerkannt (dafür müsste der PDF-Import „Seite hat Bild“ speichern – offen).
+  Aufzählung: allgemeine Überschriften (Lage, Funktion, Aufgaben, Aufbau, Eigenschaften …) bekommen das Thema in Klammern
+  (nächste spezifische Überschrift darüber, sonst Thema der Seite); ein Dokumenttitel als Überschrift wird zum Thema.
+  Nachtrag (15 PDFs): „X sind/ist/enthält/gibt …:“ ist kein Steckbrief-Feld; Fragewort-Felder heißen sprechend (Was → „Was ist das“,
+  Warum → „Ursache“, Wer → „Wer ist betroffen“, Äußerung → „Symptome“); Wert ganz in Klammern verliert sie; Modulnummer („M4 …“)
+  zählt zum Dokumentzusatz. Aufzählung: Punkt „Bestandteile:“ (≤ 4 Wörter, endet auf „:“) ist kein Punkt; Überschrift mit > 8 Wörtern
+  (ohne Klammerinhalt) ist ein Satz → vorne ohne „Nenne:“. Reihenfolge-Signal nur im Plural („Schichten“, „Abschnitte“, „Phasen“,
+  „Schritte“) – „Glanzschicht“ oder „Abschnitt“ allein ist ein einzelnes Teil, keine Folge.
 - **Härtung M17 (vorbeugend)** (Phase 3, entschieden; `docs/GERAETETEST.md` fehlt noch → Befunde folgen am Ende):
   - Installations-Hinweis auf „Heute“, wenn nicht `display-mode: standalone` / `navigator.standalone`; Safari-Text
     „Teilen → Zum Home-Bildschirm“, sonst „App installieren“. **Unter** den Lernen-Knöpfen (Einhandbedienung iPhone),
