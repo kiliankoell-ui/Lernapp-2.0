@@ -7,6 +7,7 @@ import { LernstandBereich } from '../komponenten/LernstandBereich';
 import { LoeschenBereich } from '../komponenten/LoeschenBereich';
 import { SpeicherBereich } from '../komponenten/SpeicherBereich';
 import { KiBereich } from '../komponenten/Ki';
+import { VersionBereich } from '../komponenten/VersionBereich';
 import { effektiveNeueProTag } from '../../domain/pruefungen';
 import { lerntagSchluessel } from '../../domain/zeit';
 
@@ -95,6 +96,7 @@ export function EinstellungenSeite() {
                onChange={(ev) => setName(ev.target.value)}
                onBlur={() => speichereEinstellungen({ geraeteName: name.trim() })} />
       </label>
+      <VersionBereich />
 
       <h2>Lernstand übertragen</h2>
       <LernstandBereich />

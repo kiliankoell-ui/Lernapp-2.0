@@ -5,13 +5,23 @@ import { App } from './ui/App';
 import { db } from './db/db';
 import { fordereDauerhaftBeimErstenStart } from './domain/speicher';
 import { raeumeAufnahmenAuf } from './domain/fall';
-import { neueVersionBereit } from './ui/update';
+import { neueVersionBereit, setzeUpdatePruefer } from './ui/update';
 import './ui/stil.css';
 
 const aktualisiereSW = registerSW({
   immediate: true,
   // Neue Version wartet; der Nutzer entscheidet über den Hinweis, wann neu geladen wird.
   onNeedRefresh: () => neueVersionBereit(aktiviereNeueVersion),
+  // Auch ohne Neustart nach Updates suchen: beim Zurückkehren in die App und stündlich.
+  onRegisteredSW: (_url, registrierung) => {
+    if (!registrierung) return;
+    const pruefe = async () => { await registrierung.update(); };
+    setzeUpdatePruefer(pruefe);
+    const leise = () => { if (navigator.onLine !== false) pruefe().catch(() => {}); };
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') leise(); });
+    window.addEventListener('pageshow', (e) => { if (e.persisted) leise(); });
+    setInterval(leise, 60 * 60 * 1000);
+  },
 });
 
 /**

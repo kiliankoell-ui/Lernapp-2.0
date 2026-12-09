@@ -254,6 +254,10 @@ e2e/           Playwright-Tests
   zeigt die App „Neue Version verfügbar. · Neu laden“; erst der Knopf aktiviert sie (eigener `controllerchange`-Hörer, Rückfall
   nach 4 s). Grund: ein Update darf keine Lernsitzung oder laufende Probeklausur abbrechen. App ganz schließen aktualisiert ebenfalls.
   E2E (`offline.spec.ts`, Chromium) verändert dazu kurz `dist/sw.js` – `context.route` greift beim Nachladen des SW-Skripts nicht.
+  Nachtrag (2026-12-09, Kilian bekam das Update am iPhone nicht): Browser prüfen den SW sonst nur beim Seitenstart, eine
+  Home-Bildschirm-App wird aber meist nur aus dem Hintergrund geholt. Deshalb `registration.update()` bei `visibilitychange`
+  (sichtbar), `pageshow` (aus dem Cache) und stündlich; in Einstellungen › Gerät „App-Version“ (Baudatum + Commit, `__APP_VERSION__`)
+  und „Nach Updates suchen“ (`sucheUpdate()` in `src/ui/update.ts`).
 - **Gerätegrößen-Test** (`geraete.spec.ts`): iPhone 14, iPad Air hoch/quer, Surface – auf allen Bildschirmen kein seitliches
   Überlaufen, jedes Bedienelement ≥ 44 × 44 px (Links im Fließtext ausgenommen). Segmente mit vielen Teilen brechen um.
 - **Barrierefreiheit** (`barrierefreiheit.spec.ts`): axe (`@axe-core/playwright`, nur Test-Abhängigkeit) prüft alle Bildschirme

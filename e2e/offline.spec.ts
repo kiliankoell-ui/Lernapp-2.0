@@ -81,3 +81,24 @@ test('Neue Version: Hinweis statt automatischem Neuladen, Neuladen erst auf Knop
   await expect(page.getByRole('heading', { name: 'Heute' })).toBeVisible();
   await expect(page.getByText('Neue Version verfügbar.')).toHaveCount(0);
 });
+
+test('Einstellungen: App-Version sichtbar, „Nach Updates suchen“ findet eine neue Version', async ({ page, browserName }) => {
+  await page.goto('./#/einstellungen');
+  await expect(page.getByTestId('app-version')).toHaveText(/^\d{4}-\d{2}-\d{2}/);
+  test.skip(browserName === 'webkit', 'Service Worker in Playwright-WebKit nicht nutzbar (siehe oben)');
+  await warteAufServiceWorker(page);
+  const bereich = page.getByTestId('version-bereich');
+  await bereich.getByRole('button', { name: 'Nach Updates suchen' }).click();
+  await expect(bereich.getByRole('status')).toHaveText('Du hast die neueste Version.', { timeout: 15_000 });
+
+  const swPfad = fileURLToPath(new URL('../dist/sw.js', import.meta.url));
+  const original = await readFile(swPfad, 'utf8');
+  await writeFile(swPfad, original + '\n// neue Version (Knopf)\n');
+  try {
+    await bereich.getByRole('button', { name: 'Nach Updates suchen' }).click();
+    await expect(page.getByRole('status').filter({ hasText: 'Neue Version verfügbar.' })).toBeVisible({ timeout: 20_000 });
+  } finally {
+    await writeFile(swPfad, original);
+  }
+  await expect(bereich.getByRole('button', { name: 'Neue Version laden' })).toBeVisible();
+});
