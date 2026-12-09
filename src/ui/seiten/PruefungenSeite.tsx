@@ -91,6 +91,7 @@ export function PruefungenSeite() {
         <div className="knopf-reihe">
           <button type="button" className="knopf" onClick={() => icsLaden([p], p)}>In Kalender (.ics)</button>
           {tage >= 0 && p.stationIds.length > 0 && <a className="knopf" href={link('probeklausur') + `?pruefung=${p.id}`}>Probeklausur</a>}
+          {tage >= 0 && p.art === 'staatlich_muendlich' && <a className="knopf" href={link('simulation') + `?pruefung=${p.id}`}>Simulation</a>}
         </div>
       </li>
     );

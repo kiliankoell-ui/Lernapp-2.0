@@ -1,7 +1,7 @@
 import { strFromU8, strToU8, unzipSync, zipSync, type Zippable } from 'fflate';
 import { z } from 'zod';
 import { ladeEinstellungen, leseMeta, schreibeMeta, type LernDb } from '../db/db';
-import type { Bild, Dokument, Einstellungen, GlossarEintrag, Karte, Konflikt, Lernereignis, Lernpfad, Paket, Probeklausur, Pruefung } from '../db/typen';
+import type { Bild, Dokument, Einstellungen, GlossarEintrag, Karte, Konflikt, Lernereignis, Lernpfad, Paket, Probeklausur, Pruefung, Simulation } from '../db/typen';
 import { dateiendung } from './bilder';
 import { speicherbar, spieleAb } from './fsrs';
 import { verdeckungSchema } from './kartenpaket';
@@ -31,15 +31,18 @@ export interface Lernstand {
   glossar: GlossarEintrag[];
   pruefungen: Pruefung[];
   probeklausuren: Probeklausur[];
+  simulationen: Simulation[];
 }
 
+/** Kartentypen, die diese App-Version kennt. Unbekannte (neuere App) überspringt der Import, statt abzulehnen. */
+const KARTENTYPEN = ['basic', 'cloze', 'mc', 'reihenfolge', 'zuordnung', 'bildverdecken', 'fall'] as const;
 const text = z.string().min(1);
 const spNummer = z.number().int().min(1).max(8);
 const iso = z.iso.datetime({ offset: true });
 
 const karteSchema = z.object({
   id: text, paketId: z.string().optional(), lernpfadId: text, stationId: text,
-  typ: z.enum(['basic', 'cloze', 'mc', 'reihenfolge', 'zuordnung', 'bildverdecken']),
+  typ: z.enum(KARTENTYPEN),
   vorne: z.string(), hinten: z.string().optional(),
   optionen: z.array(z.string()).optional(), richtig: z.array(z.number().int().nonnegative()).optional(),
   elemente: z.array(z.string()).optional(),
@@ -52,6 +55,20 @@ const karteSchema = z.object({
   schwaeche: z.boolean().optional(), schwaecheSeit: iso.optional(),
   bildId: z.string().optional(), verdeckungen: z.array(verdeckungSchema).optional(), modus: z.enum(['eins', 'alle']).optional(),
   regel: z.object({ name: z.string(), muster: z.string() }).optional(),
+  leitfragen: z.array(z.string()).optional(), erwartung: z.array(z.array(z.string())).optional(),
+  schwerpunkte: z.array(spNummer).optional(),
+});
+
+const simulationSchema = z.object({
+  id: text, art: z.enum(['muendlich', 'reflexion', 'ablaufplan', 'fallvorstellung']), titel: z.string(),
+  begonnenAm: iso, beendetAm: iso, dauerMin: z.number(), pruefungId: z.string().optional(), schwerpunkte: z.array(spNummer),
+  fragen: z.array(z.object({
+    karteId: z.string(), leitfrage: z.number(), antwort: z.string().optional(), genannt: z.array(z.number().int().nonnegative()),
+    erwartungen: z.number(), zeitMs: z.number(),
+  })),
+  ablaufplanId: z.string().optional(),
+  vergleich: z.array(z.object({ abschnitt: z.string(), fehlend: z.array(z.string()), ueberzaehlig: z.array(z.string()), treffer: z.number(), muster: z.number() })).optional(),
+  anteil: z.number(), geaendertAm: iso,
 });
 
 const lernstandSchema = z.object({
@@ -98,11 +115,13 @@ const lernstandSchema = z.object({
   probeklausuren: z.array(z.object({
     id: text, pruefungId: z.string().optional(), titel: z.string(), begonnenAm: iso, abgegebenAm: iso, zeitlimitMin: z.number(),
     fragen: z.array(z.object({
-      karteId: text, stationKey: z.string(), typ: z.enum(['basic', 'cloze', 'mc', 'reihenfolge', 'zuordnung', 'bildverdecken']),
+      karteId: text, stationKey: z.string(), typ: z.string(),
       punkte: z.number(), ergebnis: z.enum(['richtig', 'teilweise', 'falsch']), markiert: z.boolean().optional(),
     })),
     punkte: z.number(), maxPunkte: z.number(), prozent: z.number(), note: z.number(), geaendertAm: iso,
   })).default([]),
+  /** Phase 3: Prüfungssimulationen (ohne Aufnahmen – die bleiben immer auf dem Gerät) */
+  simulationen: z.array(simulationSchema).default([]),
 });
 
 /** Dateiname: lernstand-<geraet>-<JJJJ-MM-TT-HHmm>.json bzw. .zip (Zeit, damit mehrere Exporte am Tag unterscheidbar sind) */
@@ -123,14 +142,15 @@ export interface ExportDatei {
 export const bildPfad = (b: Pick<Bild, 'id' | 'mime'>) => `bilder/${encodeURIComponent(b.id)}.${dateiendung(b.mime)}`;
 
 export async function erstelleLernstand(d: LernDb, jetzt: Date): Promise<{ lernstand: Lernstand; dokumente: Dokument[]; bilder: Bild[] }> {
-  const [lernpfade, karten, lernereignisse, konflikte, pakete, dokumente, einstellungen, bilder, glossar, pruefungen, probeklausuren] = await Promise.all([
+  // Bewusst NICHT exportiert: aufnahmen (bleiben auf dem Gerät), regelfeedback, KI-Daten, meta (Phase 3 §2)
+  const [lernpfade, karten, lernereignisse, konflikte, pakete, dokumente, einstellungen, bilder, glossar, pruefungen, probeklausuren, simulationen] = await Promise.all([
     d.lernpfade.toArray(), d.karten.toArray(), d.lernereignisse.orderBy('zeitpunkt').toArray(), d.konflikte.toArray(),
     d.pakete.toArray(), d.dokumente.toArray(), ladeEinstellungen(d), d.bilder.toArray(), d.glossar.toArray(), d.pruefungen.toArray(),
-    d.probeklausuren.toArray(),
+    d.probeklausuren.toArray(), d.simulationen.toArray(),
   ]);
   const lernstand: Lernstand = {
     format: LERNSTAND_FORMAT, version: 2, exportiertAm: jetzt.toISOString(), geraet: einstellungen.geraeteName,
-    lernpfade, karten, lernereignisse, konflikte, pakete, einstellungen, glossar, pruefungen, probeklausuren,
+    lernpfade, karten, lernereignisse, konflikte, pakete, einstellungen, glossar, pruefungen, probeklausuren, simulationen,
     dokumente: dokumente.map(({ daten: _daten, ...meta }) => meta),
     bilder: bilder.map(({ daten: _daten, ...meta }) => ({ ...meta, datei: bildPfad(meta) })),
   };
@@ -213,12 +233,22 @@ function lese(bytes: Uint8Array): { ok: true; roh: unknown; pdfs: Record<string,
   }
 }
 
-export function pruefeLernstand(roh: unknown): { ok: true; lernstand: Lernstand } | { ok: false; fehler: string[] } {
+export function pruefeLernstand(roh: unknown): { ok: true; lernstand: Lernstand; uebersprungen: number } | { ok: false; fehler: string[] } {
   if (typeof roh !== 'object' || roh === null || (roh as { format?: unknown }).format !== LERNSTAND_FORMAT) {
     return { ok: false, fehler: ['Die Datei ist kein Lernstand der OTA-Lern-App. (Kartenpakete importierst du in der Bibliothek.)'] };
   }
+  // Tolerant (Phase 3): Karten eines unbekannten Typs (aus einer neueren App-Version) werden übersprungen,
+  // statt die ganze Datei abzulehnen. Ihre Lernereignisse bleiben (sie schaden nicht und fehlen sonst später).
+  let uebersprungen = 0;
+  const karten = (roh as { karten?: unknown }).karten;
+  if (Array.isArray(karten)) {
+    const bekannt = karten.filter((k) => !(k && typeof k === 'object' && typeof (k as { typ?: unknown }).typ === 'string'
+      && !(KARTENTYPEN as readonly string[]).includes((k as { typ: string }).typ)));
+    uebersprungen = karten.length - bekannt.length;
+    roh = { ...(roh as object), karten: bekannt };
+  }
   const r = lernstandSchema.safeParse(roh);
-  if (r.success) return { ok: true, lernstand: r.data as unknown as Lernstand };
+  if (r.success) return { ok: true, lernstand: r.data as unknown as Lernstand, uebersprungen };
   return {
     ok: false,
     fehler: r.error.issues.slice(0, 10).map((i) => `${i.path.map((p) => (typeof p === 'number' ? `[${p}]` : `.${String(p)}`)).join('').replace(/^\./, '') || 'Datei'}: ${i.code === 'invalid_type' && i.input === undefined ? 'fehlt' : 'ungültig'}`),
@@ -251,7 +281,16 @@ export async function importiereLernstand(d: LernDb, bytes: Uint8Array): Promise
       + 'Es geht nichts verloren, aber neuere Fortschritte fehlen darin vielleicht – nimm lieber den neuesten Export.';
   }
 
-  await d.transaction('rw', [d.lernpfade, d.karten, d.lernereignisse, d.fsrs, d.konflikte, d.pakete, d.dokumente, d.bilder, d.glossar, d.pruefungen, d.probeklausuren], async () => {
+  if (pruefung.uebersprungen) {
+    b.warnung = [b.warnung, `${pruefung.uebersprungen} ${pruefung.uebersprungen === 1 ? 'Karte hat' : 'Karten haben'} einen Kartentyp, den diese App-Version `
+      + 'noch nicht kennt, und wurde übersprungen. Aktualisiere die App und importiere die Datei noch einmal.'].filter(Boolean).join(' ');
+  }
+  await d.transaction('rw', [d.lernpfade, d.karten, d.lernereignisse, d.fsrs, d.konflikte, d.pakete, d.dokumente, d.bilder, d.glossar, d.pruefungen, d.probeklausuren, d.simulationen], async () => {
+    for (const s of ls.simulationen) {
+      const alt = await d.simulationen.get(s.id);
+      if (!alt || s.geaendertAm > alt.geaendertAm) { await d.simulationen.put(s); zaehle('Simulationen', alt ? 'aktualisiert' : 'neu'); }
+      else zaehle('Simulationen', 'unveraendert');
+    }
     for (const pk of ls.probeklausuren) {
       const alt = await d.probeklausuren.get(pk.id);
       if (!alt || pk.geaendertAm > alt.geaendertAm) { await d.probeklausuren.put(pk); zaehle('Probeklausuren', alt ? 'aktualisiert' : 'neu'); }
@@ -353,7 +392,7 @@ export async function importiereLernstand(d: LernDb, bytes: Uint8Array): Promise
       zaehle('PDFs', 'neu');
     }
   });
-  const reihenfolge = ['Karten', 'Lernereignisse', 'Lernpfade', 'Kartenpakete', 'PDFs', 'Bilder', 'Glossar', 'Widersprüche', 'Prüfungstermine', 'Probeklausuren'];
+  const reihenfolge = ['Karten', 'Lernereignisse', 'Lernpfade', 'Kartenpakete', 'PDFs', 'Bilder', 'Glossar', 'Widersprüche', 'Prüfungstermine', 'Probeklausuren', 'Simulationen', 'Ablaufpläne'];
   b.arten = [...zaehler.values()].sort((x, y) => reihenfolge.indexOf(x.art) - reihenfolge.indexOf(y.art));
   if (!bisher || ls.exportiertAm > bisher) await schreibeMeta(META_LETZTE_IMPORTE, { ...importe, [ls.geraet]: ls.exportiertAm }, d);
   return { ok: true, ...b };

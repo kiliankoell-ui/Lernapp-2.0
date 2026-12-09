@@ -7,6 +7,8 @@ import { ausDatenUrl } from './bilder';
 // Schema für *.kartenpaket.json (Bauauftrag §5).
 
 const spNummer = z.number().int().min(1).max(8);
+export const FALL_MIN_LEITFRAGEN = 2;
+export const FALL_MAX_LEITFRAGEN = 6;
 const text = z.string().trim().min(1);
 const seitenListe = z.array(z.number().int().positive()).min(1);
 
@@ -46,6 +48,13 @@ const karteSchema = z.discriminatedUnion('typ', [
     bild: z.string().startsWith('data:image/'),
     verdeckungen: z.array(verdeckungSchema).min(1),
     modus: z.enum(['eins', 'alle']).default('eins'),
+  }),
+  // Phase 3 (M19): mündlicher Prüfungsfall. `situation` (oder `vorne`) = fiktiver Fall, je Leitfrage Erwartungspunkte.
+  z.object({
+    ...basisKarte, typ: z.literal('fall'), vorne: text.optional(), situation: text.optional(),
+    leitfragen: z.array(text).min(FALL_MIN_LEITFRAGEN).max(FALL_MAX_LEITFRAGEN),
+    erwartung: z.array(z.array(text).min(1)),
+    schwerpunkte: z.array(spNummer).optional(),
   }),
 ]);
 
@@ -95,6 +104,12 @@ export const kartenpaketSchema = z.object({
     if (k.typ === 'bildverdecken' && new Set(k.verdeckungen.map((v) => v.id)).size !== k.verdeckungen.length) {
       ctx.addIssue({ code: 'custom', path: [...pfad, 'verdeckungen'], message: 'Rechteck-IDs kommen doppelt vor' });
     }
+    if (k.typ === 'fall' && !k.situation && !k.vorne) {
+      ctx.addIssue({ code: 'custom', path: [...pfad, 'situation'], message: 'Fall ohne Situation' });
+    }
+    if (k.typ === 'fall' && k.erwartung.length !== k.leitfragen.length) {
+      ctx.addIssue({ code: 'custom', path: [...pfad, 'erwartung'], message: 'Je Leitfrage braucht es eine Liste mit Erwartungspunkten' });
+    }
     if (k.typ === 'zuordnung' && new Set(k.paare.map((x) => x.gruppe)).size < 2) {
       ctx.addIssue({ code: 'custom', path: [...pfad, 'paare'], message: 'Zuordnung braucht mindestens zwei Gruppen' });
     }
@@ -127,7 +142,7 @@ function meldung(issue: z.core.$ZodIssue): string {
     case 'invalid_value':
       return `hat einen ungültigen Wert (erlaubt: ${issue.values.map((v) => JSON.stringify(v)).join(', ')})`;
     case 'invalid_union':
-      return 'hat einen unbekannten Kartentyp (erlaubt: basic, cloze, mc, reihenfolge, zuordnung, bildverdecken)';
+      return 'hat einen unbekannten Kartentyp (erlaubt: basic, cloze, mc, reihenfolge, zuordnung, bildverdecken, fall)';
     case 'too_small':
       return issue.origin === 'array' ? `braucht mindestens ${issue.minimum} Einträge` : 'ist leer oder zu klein';
     case 'custom':
@@ -173,7 +188,7 @@ function inhaltAusPaket(p: Kartenpaket, k: Kartenpaket['karten'][number]): Karte
     lernpfadId: p.lernpfad.id,
     stationId: k.station,
     typ: k.typ,
-    vorne: k.vorne,
+    vorne: k.typ === 'fall' ? (k.situation ?? k.vorne ?? '') : k.vorne,
     quelle: { dokumentDateiname: k.quelle.dokumentDateiname ?? p.paket.quelle.dokumentDateiname, seiten: k.quelle.seiten },
   };
   if (k.hinten !== undefined && k.hinten !== '') basis.hinten = k.hinten;
@@ -183,13 +198,17 @@ function inhaltAusPaket(p: Kartenpaket, k: Kartenpaket['karten'][number]): Karte
   if (k.typ === 'reihenfolge') basis.elemente = k.elemente;
   if (k.typ === 'zuordnung') basis.paare = k.paare;
   if (k.typ === 'bildverdecken') { basis.bildId = paketBildId(p.paket.id, k.id); basis.verdeckungen = k.verdeckungen; basis.modus = k.modus; }
+  if (k.typ === 'fall') {
+    basis.leitfragen = k.leitfragen; basis.erwartung = k.erwartung;
+    if (k.schwerpunkte?.length) basis.schwerpunkte = k.schwerpunkte;
+  }
   return basis;
 }
 
 export const paketBildId = (paketId: string, karteId: string) => `${paketId}/bild/${karteId}`;
 
 const INHALTSFELDER = ['lernpfadId', 'stationId', 'typ', 'vorne', 'hinten', 'optionen', 'richtig', 'elemente',
-  'paare', 'quelle', 'hinweis', 'konfliktIds', 'bildId', 'verdeckungen', 'modus'] as const;
+  'paare', 'quelle', 'hinweis', 'konfliktIds', 'bildId', 'verdeckungen', 'modus', 'leitfragen', 'erwartung', 'schwerpunkte'] as const;
 
 export function gleicherInhalt(a: Partial<Karte>, b: Partial<Karte>): boolean {
   return INHALTSFELDER.every((f) => JSON.stringify(a[f] ?? null) === JSON.stringify(b[f] ?? null));

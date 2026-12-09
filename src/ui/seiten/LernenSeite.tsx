@@ -199,8 +199,8 @@ export function LernenSeite({ modus }: { modus: string | null }) {
   const links = (
     <section className="stapel">
       {kopf}
-      <LernKarte karte={aktuell.karte} luecke={aktuell.abfrage.luecke} verdeckung={aktuell.abfrage.verdeckung} aufgedeckt={aufgedeckt}
-                 durchgang={aktuell.durchgang} onErgebnis={(r) => setVorgeschlagen(vorschlag(r))} />
+      <LernKarte karte={aktuell.karte} luecke={aktuell.abfrage.luecke} verdeckung={aktuell.abfrage.verdeckung} leitfrage={aktuell.abfrage.leitfrage} aufgedeckt={aufgedeckt}
+                 durchgang={aktuell.durchgang} onErgebnis={(r) => setVorgeschlagen(vorschlag(r))} onVorschlag={setVorgeschlagen} />
       {kiBereit(ki) && aktuell.karte.typ === 'basic' && !aufgedeckt && (
         <label className="beschriftung">Deine Antwort (optional, tippen oder diktieren)
           <textarea rows={2} value={eigeneAntwort} onChange={(ev) => setEigeneAntwort(ev.target.value)} />
@@ -225,9 +225,9 @@ export function LernenSeite({ modus }: { modus: string | null }) {
           <div className="bewertungen" role="group" aria-label="Bewertung">
             {BEWERTUNGEN.map((b) => (
               <button key={b.wert} className={`knopf bewertung b${b.wert}` + (vorgeschlagen === b.wert ? ' vorschlag' : '')}
-                      onClick={() => void bewerte(b.wert)} aria-label={`${b.text} (${intervallText(new Date(), faelligkeiten[b.wert])})`}
+                      onClick={() => void bewerte(b.wert)}
                       data-vorschlag={vorgeschlagen === b.wert || undefined}>
-                {b.text}
+                {b.text}{' '}
                 <small>{intervallText(new Date(), faelligkeiten[b.wert])}</small>
               </button>
             ))}

@@ -4,7 +4,7 @@ import { BildFlaeche } from './BildFlaeche';
 
 export const TYP_NAME: Record<Kartentyp, string> = {
   basic: 'Frage', cloze: 'Lückentext', mc: 'Auswahl', reihenfolge: 'Reihenfolge', zuordnung: 'Zuordnung',
-  bildverdecken: 'Bild verdecken',
+  bildverdecken: 'Bild verdecken', fall: 'Fall',
 };
 
 /** Lückentext mit hervorgehobenen Antworten. */
@@ -42,6 +42,14 @@ export function KartenVorschau({ karte }: { karte: Karte }) {
           <div className="leise">{karte.modus === 'alle' ? 'Alle verdecken, eins abfragen' : 'Eins verdecken, Rest sichtbar'}</div>
         </>
       )}
+      {karte.typ === 'fall' && (
+        <ol data-testid="fall-vorschau">{karte.leitfragen?.map((l, i) => (
+          <li key={i}><strong>{l}</strong>
+            <ul>{(karte.erwartung?.[i] ?? []).map((e, j) => <li key={j}>{e}</li>)}</ul>
+          </li>
+        ))}</ol>
+      )}
+      {karte.typ === 'fall' && !!karte.schwerpunkte?.length && <div className="leise">SP {karte.schwerpunkte.join(', ')}</div>}
       {karte.typ === 'zuordnung' && <ul>{karte.paare?.map((p, i) => <li key={i}>{p.element} → <strong>{p.gruppe}</strong></li>)}</ul>}
       {karte.hinten && <div><span className="leise">{karte.typ === 'basic' ? 'Antwort: ' : 'Zusatz: '}</span><strong className="mehrzeilig">{karte.hinten}</strong></div>}
       {karte.hinweis && <div className="leise">Hinweis: {karte.hinweis}</div>}

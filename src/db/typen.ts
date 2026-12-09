@@ -3,7 +3,7 @@ import type { Card as FsrsCard } from 'ts-fsrs';
 
 export type Herkunft = 'kartenpaket' | 'regel' | 'hand' | 'ki';
 export type Status = 'vorgeschlagen' | 'geprueft' | 'verworfen' | 'gemeldet';
-export type Kartentyp = 'basic' | 'cloze' | 'mc' | 'reihenfolge' | 'zuordnung' | 'bildverdecken';
+export type Kartentyp = 'basic' | 'cloze' | 'mc' | 'reihenfolge' | 'zuordnung' | 'bildverdecken' | 'fall';
 export type Bewertung = 1 | 2 | 3 | 4;
 
 export interface Dokument {
@@ -69,6 +69,12 @@ export interface Karte {
   modus?: 'eins' | 'alle';
   /** Phase 3: Herkunft aus dem Regel-Import (Regel und normalisierte Überschrift) für das Regel-Feedback. */
   regel?: { name: string; muster: string };
+  /** Phase 3 (M19), Typ `fall`: `vorne` = Situation (fiktiver Fall); je Leitfrage eine Abfrage karteId#f1 … */
+  leitfragen?: string[];
+  /** Erwartungshorizont je Leitfrage (je Punkt eine Zeile) */
+  erwartung?: string[][];
+  /** Kompetenzschwerpunkte des Falls (sonst die der Station) */
+  schwerpunkte?: number[];
 }
 
 /** Rechteck relativ zur Bildgröße (0–1). id = o1, o2 … (stabil, ergibt die Abfrage karteId#o1). */

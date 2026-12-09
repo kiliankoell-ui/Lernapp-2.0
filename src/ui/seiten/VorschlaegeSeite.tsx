@@ -11,6 +11,7 @@ import { liesTextAus } from '../dienste/pdfImport';
 import { useEinstellungen } from '../hooks';
 import { euro, kiBereit } from '../../domain/ki';
 import { kiKartenVorschlagen, type KiVorschlagBericht } from '../../domain/kifunktionen';
+import { FALL_MAX_SEITEN, kiFaelleVorschlagen, type KiFallBericht } from '../../domain/kipruefer';
 import type { Dokument } from '../../db/typen';
 import { KiAusHinweis, useKi } from '../komponenten/Ki';
 import { spNummern } from '../../domain/schwerpunkte';
@@ -55,6 +56,38 @@ function KiVorschlagBlock({ dokument, von, bis }: { dokument: Dokument; von: num
             {bericht.aufrufe > 0 && ` Kosten: ${euro(bericht.euro)}.`}
             {bericht.aufrufe === 0 && !bericht.fehler && bericht.uebersprungen.length > 0 && ' Alle Seiten waren schon ausgewertet.'}
           </p>
+          {bericht.fehler && <p className="fehler" role="alert">{bericht.fehler}</p>}
+          {bericht.neu > 0 && <a href={link('pruefen')}>Jetzt prüfen →</a>}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** „Fall vorschlagen (KI)“ (Phase 3, M19): fiktive Fälle aus höchstens 5 Seiten, Erwartungspunkte nur aus dem Text. */
+function KiFallBlock({ dokument, von, bis }: { dokument: Dokument; von: number; bis: number }) {
+  const ki = useKi();
+  const [laeuft, setLaeuft] = useState(false);
+  const [bericht, setBericht] = useState<KiFallBericht | null>(null);
+  if (!kiBereit(ki)) return null;
+  const bisWirklich = Math.min(bis, von + FALL_MAX_SEITEN - 1);
+  async function starten() {
+    setBericht(null);
+    setLaeuft(true);
+    setBericht(await kiFaelleVorschlagen(db, dokument, { von, bis }, new Date()));
+    setLaeuft(false);
+  }
+  return (
+    <div className="flaeche stapel" data-testid="ki-fall">
+      <p className="leise">Die KI entwirft fiktive Fälle für die mündliche Prüfung aus den Seiten {von}–{bisWirklich}
+        {bisWirklich < bis ? ` (höchstens ${FALL_MAX_SEITEN} Seiten)` : ''}. Erwartungspunkte, die nicht im Text stehen, werden verworfen.</p>
+      <button className="knopf" onClick={() => void starten()} disabled={laeuft}>{laeuft ? 'KI entwirft Fälle …' : 'Fall vorschlagen (KI)'}</button>
+      {bericht && (
+        <div role="status" data-testid="ki-fall-bericht">
+          <p><strong className={bericht.neu ? 'erfolg' : undefined}>{bericht.neu} {bericht.neu === 1 ? 'neuer Fall' : 'neue Fälle'} in der Prüf-Warteschlange.</strong>
+            {bericht.verworfen > 0 && ` ${bericht.verworfen} ungültige verworfen.`}
+            {bericht.punkteVerworfen > 0 && ` ${bericht.punkteVerworfen} Erwartungspunkte ohne Beleg im Text entfernt.`}
+            {bericht.vorhanden > 0 && ` ${bericht.vorhanden} gab es schon.`}</p>
           {bericht.fehler && <p className="fehler" role="alert">{bericht.fehler}</p>}
           {bericht.neu > 0 && <a href={link('pruefen')}>Jetzt prüfen →</a>}
         </div>
@@ -358,6 +391,7 @@ export function VorschlaegeSeite({ dokumentId }: { dokumentId: string }) {
 
           <h2>Karten vorschlagen (KI)</h2>
           <KiVorschlagBlock dokument={dokument} von={von} bis={bis} />
+          <KiFallBlock dokument={dokument} von={von} bis={bis} />
         </>
       )}
     </section>

@@ -12,7 +12,7 @@ export const EIGENE_LERNPFAD: Lernpfad = {
 };
 
 export type KartenEntwurf = Pick<Karte, 'typ' | 'vorne' | 'lernpfadId' | 'stationId' | 'quelle'>
-  & Partial<Pick<Karte, 'hinten' | 'optionen' | 'richtig' | 'elemente' | 'paare' | 'hinweis' | 'bildId' | 'verdeckungen' | 'modus'>>;
+  & Partial<Pick<Karte, 'hinten' | 'optionen' | 'richtig' | 'elemente' | 'paare' | 'hinweis' | 'bildId' | 'verdeckungen' | 'modus' | 'leitfragen' | 'erwartung' | 'schwerpunkte'>>;
 
 export type ErstellErgebnis = { ok: true; karte: Karte } | { ok: false; fehler: string[] };
 
@@ -27,6 +27,15 @@ export function bereinigeEntwurf(e: KartenEntwurf): KartenEntwurf {
   if (k.typ !== 'reihenfolge') delete k.elemente;
   if (k.typ !== 'zuordnung') delete k.paare;
   if (k.typ !== 'bildverdecken') { delete k.bildId; delete k.verdeckungen; delete k.modus; }
+  if (k.typ !== 'fall') { delete k.leitfragen; delete k.erwartung; delete k.schwerpunkte; }
+  if (k.typ === 'fall') {
+    // Leere Leitfragen samt ihren Erwartungen fallen weg; Erwartungspunkte je Zeile
+    const paare = (k.leitfragen ?? []).map((l, i) => ({ l: l.trim(), e: (k.erwartung?.[i] ?? []).map((x) => x.trim()).filter(Boolean) }))
+      .filter((p) => p.l || p.e.length);
+    k.leitfragen = paare.map((p) => p.l);
+    k.erwartung = paare.map((p) => p.e);
+    if (!k.schwerpunkte?.length) delete k.schwerpunkte;
+  }
   if (k.typ === 'mc') { k.optionen = (k.optionen ?? []).map((o) => o.trim()).filter(Boolean); k.richtig = [...(k.richtig ?? [])].sort((a, b) => a - b); }
   if (k.typ === 'reihenfolge') k.elemente = (k.elemente ?? []).map((x) => x.trim()).filter(Boolean);
   if (k.typ === 'zuordnung') k.paare = (k.paare ?? []).map((p) => ({ element: p.element.trim(), gruppe: p.gruppe.trim() })).filter((p) => p.element && p.gruppe);

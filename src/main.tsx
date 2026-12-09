@@ -4,6 +4,7 @@ import { registerSW } from 'virtual:pwa-register';
 import { App } from './ui/App';
 import { db } from './db/db';
 import { fordereDauerhaftBeimErstenStart } from './domain/speicher';
+import { raeumeAufnahmenAuf } from './domain/fall';
 import { neueVersionBereit } from './ui/update';
 import './ui/stil.css';
 
@@ -27,6 +28,8 @@ function aktiviereNeueVersion(): void {
 }
 
 void fordereDauerhaftBeimErstenStart(db);
+// Sprachaufnahmen der Simulationen bleiben höchstens 30 Tage (Phase 3, M19)
+void raeumeAufnahmenAuf(db, new Date()).catch(() => {});
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

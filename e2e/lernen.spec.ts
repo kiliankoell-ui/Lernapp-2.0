@@ -86,5 +86,5 @@ test('Bewertungsknöpfe zeigen die nächste Fälligkeit', async ({ page }) => {
   await page.goto('./#/lernen');
   await page.getByRole('button', { name: /Aufdecken|Auflösen/ }).click();
   const leiste = page.getByRole('group', { name: 'Bewertung' });
-  await expect(leiste.getByRole('button')).toHaveText([/Nochmal1 Min\./, /Schwer\d+ Min\./, /Gut10 Min\./, /Leicht\d+ Tage?/]);
+  await expect(leiste.getByRole('button')).toHaveText([/Nochmal ?1 Min\./, /Schwer ?\d+ Min\./, /Gut ?10 Min\./, /Leicht ?\d+ Tage?/]);
 });

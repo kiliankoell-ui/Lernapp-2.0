@@ -20,7 +20,15 @@ async function mockeKi(page: Page): Promise<Aufruf[]> {
     const inhalt = body.messages[body.messages.length - 1]!.content;
     aufrufe.push({ url: req.url(), schluessel: req.headers()['x-api-key'], system: body.system, inhalt });
     let text = 'OK';
-    if (body.system.includes('Karteikarten')) {
+    if (body.system.includes('Übungsfälle')) {
+      // Erwartungspunkte aus dem gesendeten Text, dazu einer ohne Beleg (muss verworfen werden)
+      const zeilen = inhalt.split('\n').filter((z) => z.trim() && !z.startsWith('===') && !z.startsWith('Unterlage'));
+      const seite = Number(/=== Seite (\d+) ===/.exec(inhalt)![1]);
+      text = JSON.stringify({ faelle: [{ situation: 'Erfundener Übungsfall im OP. Alles ist fiktiv.', leitfragen: ['Was ist wichtig?', 'Was noch?'],
+        erwartung: [[zeilen[0], 'Quantenverschränkung beim Zahnarztbesuch'], [zeilen[1]]], seiten: [seite] }] });
+    } else if (body.system.includes('Prüferin')) {
+      text = inhalt.includes('Rückfrage, die') ? 'Woran erkennst du das noch?' : '{"genannt":[0,1]}';
+    } else if (body.system.includes('Karteikarten')) {
       const seite = Number(/=== Seite (\d+) ===/.exec(inhalt)![1]);
       text = '```json\n' + JSON.stringify({ karten: [
         { typ: 'basic', vorne: `KI-Frage zu Seite ${seite}`, hinten: 'KI-Antwort', seiten: [seite] },
@@ -148,4 +156,55 @@ test('KI: Budgetsperre bei erreichtem Monatsdeckel, ohne Netzaufruf', async ({ p
   await page.getByRole('button', { name: 'Verbindung testen' }).click();
   await expect(page.getByTestId('ki-test')).toContainText('Verbindung klappt');
   expect(aufrufe).toHaveLength(1);
+});
+
+test('KI-Prüfer in der mündlichen Simulation und „Fall vorschlagen (KI)“ (gemockt)', async ({ page }) => {
+  const aufrufe = await mockeKi(page);
+  await kiEinschalten(page);
+
+  // Fall vorschlagen aus Seiten 21–30 → nur 5 Seiten, unbelegter Punkt verworfen, Fall in der Prüf-Warteschlange
+  await page.goto('./#/bibliothek');
+  await page.getByLabel('PDF-Datei wählen').setInputFiles(BEISPIEL_PDF);
+  await expect(page.getByText('„beispiel-unterlage.pdf“ importiert.')).toBeVisible();
+  await page.getByRole('link', { name: 'beispiel-unterlage' }).first().click();
+  await page.getByRole('link', { name: 'Karten vorschlagen' }).click();
+  await page.getByLabel('Von Seite').fill('21');
+  await page.getByLabel('Bis Seite').fill('30');
+  await expect(page.getByTestId('ki-fall')).toContainText('Seiten 21–25 (höchstens 5 Seiten)');
+  await page.getByRole('button', { name: 'Fall vorschlagen (KI)' }).click();
+  const bericht = page.getByTestId('ki-fall-bericht');
+  await expect(bericht).toContainText('1 neuer Fall in der Prüf-Warteschlange.');
+  await expect(bericht).toContainText('1 Erwartungspunkte ohne Beleg im Text entfernt.');
+  const fallAufruf = aufrufe.find((a) => a.system.includes('Übungsfälle'))!;
+  expect(fallAufruf.inhalt).toContain('=== Seite 25 ===');
+  expect(fallAufruf.inhalt).not.toContain('=== Seite 26 ===');
+  await nimmAlleAn(page);
+
+  // Simulation mit KI-Prüfer: Rückfrage, danach Vorschlag der genannten Punkte (bestätigen)
+  await page.goto('./#/simulation');
+  // Fall ohne SP → keine SP wählen
+  for (const cb of await page.getByTestId('sim-sp').getByRole('checkbox').all()) if (await cb.isChecked()) await cb.click();
+  await expect(page.getByTestId('sim-verfuegbar')).toContainText('1 passende Fälle');
+  await page.getByLabel(/KI-Prüfer/).click();
+  await page.getByRole('button', { name: 'Simulation starten' }).click();
+  await page.getByRole('textbox', { name: /Deine Antwort/ }).first().fill('Meine Antwort (erfunden)');
+  await page.getByRole('button', { name: 'Antwort fertig' }).click();
+  await expect(page.getByTestId('ki-rueckfrage')).toContainText('Woran erkennst du das noch?');
+  await expect(page.getByTestId('ki-rueckfrage').getByText('Nur fiktive Fälle, keine Patientendaten.')).toBeVisible();
+  await page.getByLabel('Deine Antwort auf die Rückfrage').fill('Noch etwas (erfunden)');
+  await page.getByRole('button', { name: 'Nächste Frage' }).click();
+  await page.getByRole('button', { name: 'Antwort fertig' }).click();
+  await expect(page.getByTestId('ki-rueckfrage')).toContainText('Woran');
+  await page.getByRole('button', { name: 'Fertig – abhaken' }).click();
+  await expect(page.getByTestId('ki-vorschlag').first()).toBeVisible();
+  const erste = page.getByTestId('sim-leitfrage').first();
+  await expect(erste.getByRole('checkbox')).toHaveCount(1);
+  await expect(erste.getByRole('checkbox').first()).toBeChecked();
+  await page.getByRole('button', { name: 'Auswerten' }).click();
+  await expect(page.getByTestId('sim-anteil')).toHaveText('100 %');
+
+  const pruefer = aufrufe.filter((a) => a.system.includes('Prüferin'));
+  expect(pruefer).toHaveLength(4); // je Leitfrage Rückfrage + Bewertung
+  expect(pruefer[0]!.system).toContain('genau eine Frage');
+  for (const a of aufrufe) expect(new URL(a.url).host).toBe('api.anthropic.com');
 });

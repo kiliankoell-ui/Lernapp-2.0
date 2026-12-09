@@ -349,6 +349,23 @@ e2e/           Playwright-Tests
     2: SP 2, 3: SP 5+8; mündlich SP 3, 4, 6; praktisch keine), änderbar. Neue schriftliche: Termine der anderen beiden
     Klausuren gleich mit anlegen (Titel „… – Klausur n“). `Dokument.schwerpunkte` reist nur mit, wenn das PDF im ZIP ist.
   - Bild-Verdecken: Endmaß eines Rechtecks aus dem `pointerup` (WebKit rendert den letzten Move sonst evtl. nicht mehr).
+- **Mündliche Fallsimulation M19** (Phase 3, entschieden):
+  - Kartentyp `fall`: `vorne` = Situation (im Paket `situation`), `leitfragen` (2–6), `erwartung[]` je Leitfrage, optional
+    `schwerpunkte` (sonst die der Station). Abfragen `karteId#f1 …`. Fall-Karten kommen nicht in die Probeklausur.
+  - Lernen: Situation + eine Leitfrage, Antwortfeld optional; nach „Aufdecken“ Erwartungspunkte als Checkliste,
+    Vorschlag ≥ 80 % Gut / 50–79 % Schwer / < 50 % Nochmal (`fallBewertungsVorschlag`), änderbar.
+  - Simulation `#/simulation` (unter „Mehr“ als „Mündliche Prüfung“; aus dem Prüfungskalender bei „staatlich mündlich“ mit
+    `?pruefung=`, Vorwahl = mündliche SP der Prüfung, sonst 3/4/6): 2–3 angenommene Fälle der gewählten SP, 30–45 Min.
+    **Während der Zeit nur antworten** (und KI-Rückfrage); das Abhaken der genannten Punkte folgt danach ohne Zeitdruck
+    (sonst kostet das Abhaken Prüfungszeit). Zeit je Frage = Anzeige bis „Antwort fertig“/„Nächste Frage“ (inkl. Rückfrage).
+    Zeit um → automatisch zum Abhaken. Abbrechen verwirft Antworten und Aufnahmen der Simulation. Auswertung `#/simulation/<id>`.
+  - Aufnahme je Leitfrage per Knopf (MediaRecorder, nur wenn vorhanden), stoppt beim Weitergehen; `aufnahmen` mit `simulationId`.
+    Abspielen/Löschen (einzeln, alle) in der Auswertung; Aufräumen > 30 Tage beim App-Start. E2E legt die Aufnahme direkt in
+    die IndexedDB (kein Mikrofon im Testbrowser) und prüft den Export.
+  - KI-Prüfer: Rückfrage nach „Antwort fertig“, Bewertungsvorschlag im Hintergrund nach der Rückfrage, beim Abhaken vorausgewählt
+    (bis man selbst ändert). „Fall vorschlagen (KI)“ im Vorschlag-Bildschirm: höchstens 5 Seiten ab „Von“, Erwartungspunkte
+    zählen nur, wenn ≥ die Hälfte ihrer Wörter (≥ 4 Buchstaben) im gesendeten Text steht; ID `ki/<dok>/fall/<hash>`, Station „Fälle“.
+  - Bewertungsknöpfe beim Lernen ohne eigenes `aria-label` (axe: Name muss den sichtbaren Text enthalten).
 - **Dexie v3** (Phase 3, entschieden): alle neuen Tabellen (`regelfeedback`, `simulationen`, `ablaufplaene`, `aufnahmen`) in einer
   Version, wie in Phase 2.
 
@@ -374,7 +391,7 @@ e2e/           Playwright-Tests
 | M16 | Regel-Import 2.0 (B1–B13), `npm run regelcheck`, „Warum?“, „Ähnliche verwerfen“, Regel-Feedback | Struktur-Regressionstests grün; `regelcheck` am echten PDF: kein Titel mit Fußzeile, 0 falsche Widersprüche in der Stichprobe; Zahlen vorher/nachher | erledigt (echtes PDF: Kilian misst) |
 | M17 | Härtung (Home-Bildschirm-Hinweis, Sicherungs-Erinnerung, `accept`, Exportname mit Zeit, Import-Zusammenfassung, Stift, Wake Lock, Timer ab Startzeit) + Befunde aus `docs/GERAETETEST.md` | Befunde erledigt/begründet offen; Erinnerung, Zusammenfassung, Stift-Test, robuste Timer getestet | Härtung erledigt; Befunde aus GERAETETEST.md offen |
 | M18 | Kompetenzschwerpunkte (Felder, Ausbildung-Bildschirm, Prüfungskalender, SP beim PDF-/Regel-Import) | 8 SP sichtbar; Paket mit `schwerpunkte` importiert; Prüfungstermin übernimmt SP-Stoff | erledigt |
-| M19 | Mündliche Fallsimulation (Kartentyp `fall`, Simulation, Aufnahmen lokal, KI-Prüfer) | Fall mit 3 Leitfragen = 3 Abfragen; Simulation mit Timer; Auswertung; Aufnahme nicht im Export; KI gemockt | offen |
+| M19 | Mündliche Fallsimulation (Kartentyp `fall`, Simulation, Aufnahmen lokal, KI-Prüfer) | Fall mit 3 Leitfragen = 3 Abfragen; Simulation mit Timer; Auswertung; Aufnahme nicht im Export; KI gemockt | erledigt |
 | M20 | Praktische Prüfung (Ablaufplan-Editor, 90-Min-Übung + Vergleich, Druck, Fallvorstellung, Reflexion) | anlegen, üben, vergleichen, drucken; Fallvorstellung mit Timer; Reflexion als Simulation | offen |
 | M21 | Lerngruppe (Karten als Paket teilen, Autor, fehlende PDFs) | Paket A → B in Warteschlange mit Autor; kein Lernstand enthalten | offen |
 | M22 | Feinschliff (Hilfe, README, Leistung, Geräte-/axe-Tests, `docs/BERICHT_PHASE3.md`) | alles grün, Abschlussbericht | offen |
@@ -395,7 +412,7 @@ Nach jedem Meilenstein: `npm run lint && npm run test && npm run test:e2e` grün
 
 Phase 2 (§6): 2. Migration → `src/db/migration.test.ts` · 3. Regel-Vorschläge mit Seitenangaben →
 
-Phase 3: M16 → `regelimport.test.ts` (Struktur-Testdokument), E2E `regelimport.spec.ts` · M17 → `zeiger.test.ts`, `zeit.test.tsx`, `lernstand.test.ts`, `heute.test.ts`, E2E `haertung.spec.ts`, `bildverdecken.spec.ts` · M18 → `schwerpunkte.test.ts`, E2E `ausbildung.spec.ts`
+Phase 3: M16 → `regelimport.test.ts` (Struktur-Testdokument), E2E `regelimport.spec.ts` · M17 → `zeiger.test.ts`, `zeit.test.tsx`, `lernstand.test.ts`, `heute.test.ts`, E2E `haertung.spec.ts`, `bildverdecken.spec.ts` · M18 → `schwerpunkte.test.ts`, E2E `ausbildung.spec.ts` · M19 → `fall.test.ts`, `ki.test.ts`, `komponenten.test.tsx`, E2E `fall.spec.ts`, `ki.spec.ts`
 `regelimport.test.ts`, E2E `regelimport.spec.ts` · M8 → `karten.test.ts`, `rueckgaengig.test.ts`, E2E `editor.spec.ts` · M9 → `bilder.test.ts`, E2E `bildverdecken.spec.ts` · M10 → `suche.test.ts`, E2E `suche.spec.ts` · M11 → `pruefungen.test.ts`, E2E `pruefungen.spec.ts` · M12 → `probeklausur.test.ts`, E2E `probeklausur.spec.ts` · M13 → `statistik.test.ts`, E2E `statistik.spec.ts` · M14 → `ki.test.ts` (Kosten, Budgetgrenze, Monatswechsel, Schema, Schlüssel nicht im Export), E2E `ki.spec.ts` · M15 → `sitzung.test.ts`, `leistung.test.ts`, E2E `feinschliff.spec.ts`
 
 ## Konventionen

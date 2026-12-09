@@ -21,13 +21,19 @@ export const verwerfen = (d: LernDb, ids: string[], jetzt = new Date()) => setze
 export const melden = (d: LernDb, ids: string[], jetzt = new Date()) => setzeStatus(d, ids, 'gemeldet', jetzt);
 
 export type KartenAenderung = Partial<Pick<Karte,
-  'vorne' | 'hinten' | 'optionen' | 'richtig' | 'elemente' | 'paare' | 'hinweis' | 'quelle' | 'verdeckungen' | 'modus'>>;
+  'vorne' | 'hinten' | 'optionen' | 'richtig' | 'elemente' | 'paare' | 'hinweis' | 'quelle' | 'verdeckungen' | 'modus' | 'leitfragen' | 'erwartung' | 'schwerpunkte'>>;
 
 /** Prüft einen bearbeiteten Karteninhalt; liefert deutsche Fehlermeldungen (leer = in Ordnung). */
 export function pruefeKartenInhalt(k: Pick<Karte, 'typ' | 'vorne' | 'hinten' | 'optionen' | 'richtig' | 'elemente' | 'paare' | 'quelle'>
-  & Partial<Pick<Karte, 'bildId' | 'verdeckungen'>>): string[] {
+  & Partial<Pick<Karte, 'bildId' | 'verdeckungen' | 'leitfragen' | 'erwartung'>>): string[] {
   const f: string[] = [];
-  if (!k.vorne.trim()) f.push('Die Vorderseite darf nicht leer sein.');
+  if (k.typ === 'fall') {
+    if (!k.vorne.trim()) f.push('Beschreibe die Situation des Falls.');
+    const n = k.leitfragen?.length ?? 0;
+    if (n < 2 || n > 6) f.push('Ein Fall braucht 2 bis 6 Leitfragen.');
+    if (k.leitfragen?.some((l) => !l.trim())) f.push('Eine Leitfrage ist leer.');
+    if ((k.erwartung?.length ?? 0) !== n || k.erwartung?.some((e) => !e.some((x) => x.trim()))) f.push('Jede Leitfrage braucht mindestens einen Erwartungspunkt.');
+  } else if (!k.vorne.trim()) f.push('Die Vorderseite darf nicht leer sein.');
   if (k.typ === 'bildverdecken') {
     if (!k.bildId) f.push('Es fehlt ein Bild.');
     if (!k.verdeckungen?.length) f.push('Ziehe mindestens ein Rechteck über eine Beschriftung.');

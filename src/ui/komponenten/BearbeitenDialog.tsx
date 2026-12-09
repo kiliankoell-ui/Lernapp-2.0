@@ -3,6 +3,7 @@ import { db } from '../../db/db';
 import type { Karte } from '../../db/typen';
 import { bearbeiten, type KartenAenderung } from '../../domain/pruefen';
 import { TYP_NAME } from './KartenVorschau';
+import { PATIENTENDATEN_HINWEIS } from '../../domain/fall';
 
 const zeilen = (t: string) => t.split('\n').map((z) => z.trim()).filter(Boolean);
 
@@ -15,6 +16,7 @@ export function BearbeitenDialog({ karte, onFertig }: { karte: Karte; onFertig: 
   const [richtig, setRichtig] = useState<number[]>(karte.richtig ?? []);
   const [elemente, setElemente] = useState((karte.elemente ?? []).join('\n'));
   const [paare, setPaare] = useState((karte.paare ?? []).map((p) => `${p.element} = ${p.gruppe}`).join('\n'));
+  const [fall, setFall] = useState((karte.leitfragen ?? []).map((l, i) => ({ frage: l, erwartung: (karte.erwartung?.[i] ?? []).join('\n') })));
   const [fehler, setFehler] = useState<string[]>([]);
   const erstes = useRef<HTMLTextAreaElement>(null);
   useEffect(() => erstes.current?.focus(), []);
@@ -29,6 +31,7 @@ export function BearbeitenDialog({ karte, onFertig }: { karte: Karte; onFertig: 
     if (karte.typ === 'zuordnung') {
       a.paare = zeilen(paare).map((z) => { const [e = '', g = ''] = z.split('='); return { element: e.trim(), gruppe: g.trim() }; });
     }
+    if (karte.typ === 'fall') { a.leitfragen = fall.map((x) => x.frage.trim()); a.erwartung = fall.map((x) => zeilen(x.erwartung)); }
     const f = await bearbeiten(db, karte.id, a);
     if (f.length) setFehler(f); else onFertig();
   }
@@ -41,9 +44,22 @@ export function BearbeitenDialog({ karte, onFertig }: { karte: Karte; onFertig: 
         <form className="stapel" style={{ maxWidth: 720, margin: '0 auto' }} onSubmit={(e) => { e.preventDefault(); void speichern(); }}>
           <h1 id="bearbeiten-titel">Karte bearbeiten <span className="leise">({TYP_NAME[karte.typ]})</span></h1>
           <p className="hinweis" role="note"><strong>Keine Patientendaten eintragen.</strong></p>
-          <label className="beschriftung">{karte.typ === 'cloze' ? 'Lückentext (Lücken als {{c1::Antwort}})' : 'Vorderseite / Frage'}
+          <label className="beschriftung">{karte.typ === 'cloze' ? 'Lückentext (Lücken als {{c1::Antwort}})' : karte.typ === 'fall' ? 'Situation (fiktiver Fall)' : 'Vorderseite / Frage'}
             <textarea ref={erstes} value={vorne} onChange={(e) => setVorne(e.target.value)} />
+            {karte.typ === 'fall' && <span className="leise">{PATIENTENDATEN_HINWEIS}</span>}
           </label>
+          {karte.typ === 'fall' && fall.map((x, i) => (
+            <fieldset key={i} className="feld stapel">
+              <legend>Leitfrage {i + 1}</legend>
+              <label className="beschriftung">Frage
+                <input type="text" value={x.frage} onChange={(e) => setFall((f) => f.map((y, j) => (j === i ? { ...y, frage: e.target.value } : y)))} />
+              </label>
+              <label className="beschriftung">Erwartungshorizont (ein Punkt pro Zeile)
+                <textarea value={x.erwartung} onChange={(e) => setFall((f) => f.map((y, j) => (j === i ? { ...y, erwartung: e.target.value } : y)))} />
+                <span className="leise">{PATIENTENDATEN_HINWEIS}</span>
+              </label>
+            </fieldset>
+          ))}
           {karte.typ === 'mc' && (
             <>
               <label className="beschriftung">Antwortmöglichkeiten (eine pro Zeile)
