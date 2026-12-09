@@ -386,3 +386,14 @@ describe('Seiten mit Abbildung', () => {
     expect(e.bildKandidaten.map((b) => [b.seite, !!b.ohneText])).toEqual([[2, true], [4, true]]);
   });
 });
+
+describe('Aufzählung mit Kontext', () => {
+  it('allgemeine Überschrift bekommt das Thema, Dokumenttitel wird zum Thema', () => {
+    const vorne = (z: string[]) => regelAufzaehlung(z).map((k) => k.vorne);
+    expect(vorne(['Testorgan', 'Lage:', '• oben', '• hinten'])).toEqual(['Nenne: Lage (Testorgan)']);
+    expect(vorne(['Lernzettel A/P Testorgan', 'Teilbereich X', 'Funktion:', '• Schutz', '• Transport'])).toEqual(['Nenne: Funktion (Teilbereich X)']);
+    expect(vorne(['Lernzettel A/P Testorgan', '• eins', '• zwei'])).toEqual(['Nenne: Testorgan']);
+    expect(vorne(['Lernzettel A/P Testorgan', 'Einleitung', '• eins', '• zwei'])).toEqual(['Nenne: Einleitung']);
+    expect(vorne(['Aufgaben des Testorgans', '• eins', '• zwei'])).toEqual(['Nenne: Aufgaben des Testorgans']);
+  });
+});

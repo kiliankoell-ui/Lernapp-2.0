@@ -714,6 +714,25 @@ export function taugtAlsUeberschrift(z: string | undefined): z is string {
     && !/^[\p{Ll}(&]/u.test(t) && /\p{L}/u.test(t) && t.length <= 100;
 }
 
+const ALLGEMEINE_UEBERSCHRIFT = /^(?:allgemein(?:es)?|funktion(?:en)?|aufgabe(?:n)?|lage|aufbau|besteht aus|bestandteile|eigenschaften|gefäßversorgung|versorgung|blutversorgung|innervation|merke|feinbau|einteilung|arten|formen|ursachen|symptome|therapie|diagnostik|komplikationen|definition|vorkommen|wichtig|übersicht|aussehen|wirkung|bildung|abbau|regulation|gliederung|unterteilung)$/i;
+
+/**
+ * Lernzettel: Allgemeine Überschriften („Lage“, „Funktion“) bekommen ihr Thema dazu („Lage (Uterus)“) – die nächste
+ * spezifische Überschrift darüber, sonst das Thema der Seite. Ist die Überschrift der Dokumenttitel, gilt nur das Thema.
+ */
+function mitKontext(ueberschrift: string, zeilen: string[], kopfIndex: number): string {
+  const thema = (z: string | undefined) => (z ? organAusTitel(z.replace(/[:]$/, '').trim()) : null);
+  if (kopfIndex === 0 && new RegExp(DOKUMENT_ZUSATZ.source, 'i').test(ueberschrift)) return thema(ueberschrift) ?? ueberschrift;
+  if (!ALLGEMEINE_UEBERSCHRIFT.test(ueberschrift)) return ueberschrift;
+  for (let k = kopfIndex - 1; k >= 0; k--) {
+    const z = zeilen[k]!.replace(/[:]$/, '').trim();
+    if (!taugtAlsUeberschrift(zeilen[k]) || ALLGEMEINE_UEBERSCHRIFT.test(z)) continue;
+    const t = k === 0 ? thema(z) : z;
+    if (t && normalisiere(t) !== normalisiere(ueberschrift)) return `${ueberschrift} (${t})`;
+  }
+  return ueberschrift;
+}
+
 /**
  * Blöcke aus 2 bis 8 Listenpunkten. Überschrift = Zeile direkt davor, sonst die erste Zeile der Seite (B9).
  * Keine Blöcke auf Agenda-, Inhalts-, Lernziel- und Überblicksfolien.
@@ -730,7 +749,7 @@ export function findeListenBloecke(zeilen: string[]): ListenBlock[] {
     if (punkte.length >= 2 && punkte.length <= 8) {
       const kopf = taugtAlsUeberschrift(zeilen[i - 1]) ? zeilen[i - 1]! : taugtAlsUeberschrift(zeilen[0]) && i > 0 ? zeilen[0]! : null;
       if (kopf && !KEINE_LISTENKARTEN.test(kopf.trim())) {
-        const ueberschrift = kopf.replace(/[:]$/, '').trim();
+        const ueberschrift = mitKontext(kopf.replace(/[:]$/, '').trim(), zeilen, i - 1);
         const nummeriert = punkte.every((p) => NUMMER_MARKER.test(p));
         const reihenfolge = nummeriert || legtReihenfolgeNahe(ueberschrift) || seitenSignal
           || punkte.some((p) => /\bvon\b.*\bnach\b/i.test(p) && REIHENFOLGE_WORT.test(p));
