@@ -1,8 +1,9 @@
 name: CI
 
+# Nur bei push: Pull Requests kommen aus Branches dieses Repositorys, der push-Lauf prüft also denselben Stand.
+# Ein zusätzlicher pull_request-Lauf testete alles doppelt und brach zweimal am Zeitlimit ab.
 on:
   push:
-  pull_request:
 
 jobs:
   test:
