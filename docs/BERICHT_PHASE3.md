@@ -22,8 +22,8 @@ bleiben erhalten – `src/db/migration.test.ts`).
 
 - `npm run lint` (tsc, strict) grün.
 - Vitest: 31 Testdateien, 204 Tests grün (u. a. `regelimport`, `schwerpunkte`, `fall`, `ablaufplan`, `teilen`, `ki`, `leistung`).
-- Playwright in Chromium und WebKit: 25 Spezifikationen (136 Testläufe), alle grün; 2 Tests sind in WebKit bewusst übersprungen
-  (Service-Worker-Grenzen des Linux-WebKit, siehe `CLAUDE.md`).
+- Playwright in Chromium und WebKit: 26 Spezifikationen, 137 Testläufe grün, 3 bewusst übersprungen (2 × Service-Worker-Grenzen
+  des Linux-WebKit, 1 × Sprachaufnahme in WebKit ohne simuliertes Mikrofon; siehe `CLAUDE.md`).
 
 Abnahmekriterien §6:
 
@@ -80,21 +80,24 @@ Unit: Fallauswahl aus 5.300 Karten < 50 ms, 50 Plan-Vergleiche < 0,5 s, Lernstan
 
 ## 4. Offene Punkte
 
-1. **`docs/GERAETETEST.md` fehlt.** Die vorbeugende Härtung (M17) ist gebaut; die Befunde aus dem Gerätetest an Surface,
-   iPad und iPhone stehen aus. Sobald die Datei da ist: Befunde abarbeiten oder begründet offen lassen.
+1. **Gerätetest:** `docs/GERAETETEST.md` ist jetzt eine Checkliste (20 Punkte je Gerät) zum Ausfüllen an iPhone, iPad und
+   Surface. Die vorbeugende Härtung (M17) ist gebaut; eingetragene Befunde werden danach abgearbeitet oder begründet offen gelassen.
 2. **Regel-Import am echten PDF** messen (siehe Abschnitt 3) und die Zahlen hier eintragen.
-3. **§§ 28/29 und 34/35 APrV** konnten nicht gegengelesen werden (gesetze-im-internet.de aus dem Container gesperrt).
-   SP-Kurztitel, Stunden und Prüfungsteile stammen aus der Tabelle im Bauauftrag; Langtitel = Kurztitel, ergänzbar in
-   `src/domain/schwerpunkte.ts`. Die SP-Zuordnung der Prüfungsteile (schriftlich SP 1 / 2 / 5+8, mündlich 3, 4, 6) bitte prüfen.
+3. **APrV gegengelesen** (Nachtrag, gesetze-im-internet.de freigegeben): Langtitel und Stunden der 8 SP = Wortlaut Anlage 3;
+   schriftlich SP 1 / 2 / 5+8 je 120 Minuten (§ 28 Abs. 4, 7), mündlich SP 3, 4, 6 mit 30–45 Minuten (§§ 34, 35), praktisch
+   Ablaufplan 90 / Fallvorstellung ≤ 20 / Reflexion ≤ 20 Minuten (§ 41) – alles wie gebaut. Korrigiert: Der praktische Teil
+   erstreckt sich auf SP 1–8 (§ 39 Abs. 3); ein Termin „staatlich praktisch“ übernimmt jetzt alle SP als Stoff.
 4. **Lernstand-Version:** Der Bauauftrag spricht von `version: 1`; der Export ist seit Phase 2 `version: 2` und bleibt es
    (nur optionale Felder/Tabellen kamen dazu). Eine Phase-2-App lehnt einen Lernstand mit Fall-Karten ab (Typ-Enum);
    ab Phase 3 werden Karten unbekannten Typs übersprungen (mit Kilian abgestimmt).
 5. **Geteilte Pakete und ältere Apps:** Für eigene Karten ohne Unterlage wurde das Kartenpaket-Schema gelockert
    (leere Seitenliste, `paket.quelle` optional). Eine Phase-2-App lehnt solche Pakete ab; alle Geräte der Lerngruppe
    brauchen den Phase-3-Stand.
-6. **Sprachaufnahme** ist in Playwright nicht echt testbar (kein Mikrofon); geprüft werden Speicherung, Anzeige, Löschen und
-   „nicht im Export“. Bitte am iPhone/iPad einmal von Hand aufnehmen (Safari: MP4/AAC).
-7. **Drucken** ist per Druckansicht-Test abgesichert, das tatsächliche Seitenbild (A4, Ränder) bitte einmal am Surface prüfen.
+6. **Sprachaufnahme** ist seit dem Nachtrag mit dem simulierten Mikrofon von Chromium echt getestet (`aufnahme.spec.ts`:
+   aufnehmen, speichern, abspielen, löschen, keine fremden Anfragen). Am iPhone/iPad (Safari, MP4/AAC, echte
+   Mikrofon-Erlaubnis) bleibt ein Handtest – Punkt 13 in `docs/GERAETETEST.md`.
+7. **Drucken:** Die Druckansicht wurde als A4-PDF aus Chromium erzeugt und angesehen (45 lange Zeilen = 3 Seiten, keine
+   Bedienelemente, Abschnitte nicht zerrissen). Der echte Druck am Surface bleibt Punkt 16 der Checkliste.
 8. **Erinnerungen ohne Server:** weiterhin keine Benachrichtigungen (Notification-API ohne Push wäre keine echte Erinnerung).
 
 ## 5. Vorschläge für Phase 4

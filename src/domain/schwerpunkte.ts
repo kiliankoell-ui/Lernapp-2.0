@@ -4,8 +4,8 @@ import { karteSicher } from './fortschritt';
 
 // Kompetenzschwerpunkte (SP) der OTA-Ausbildung (Phase 3, M18) nach ATA-OTA-APrV, Anlage 3.
 // Nur öffentliche Rechtsangaben (Nummer, Titel, Stunden, Prüfungsteil), keine Inhalte.
-// Hinweis: Die Langtitel sind vorerst die Kurztitel aus dem Bauauftrag (gesetze-im-internet.de war beim Bauen nicht
-// erreichbar). Den Wortlaut der Anlage 3 hier in `langtitel` eintragen.
+// Langtitel und Stunden: Wortlaut der Anlage 3; Prüfungsteile: § 28 Abs. 4 (schriftlich), § 34 Abs. 3 (mündlich),
+// § 39 Abs. 3 (praktisch: SP 1–8). Gegengelesen am 2026-12-09 auf gesetze-im-internet.de.
 
 export type Pruefungsteil = 'schriftlich' | 'muendlich' | 'praxis';
 
@@ -22,14 +22,14 @@ export interface Schwerpunkt {
 }
 
 export const SCHWERPUNKTE: readonly Schwerpunkt[] = [
-  { nr: 1, kurztitel: 'Berufsaufgaben planen und ausführen', langtitel: 'Berufsaufgaben planen und ausführen', stunden: 880, teil: 'schriftlich', klausur: 1, pruefung: 'schriftlich (Klausur 1)' },
-  { nr: 2, kurztitel: 'Diagnostik und Therapie', langtitel: 'Diagnostik und Therapie', stunden: 340, teil: 'schriftlich', klausur: 2, pruefung: 'schriftlich (Klausur 2)' },
-  { nr: 3, kurztitel: 'Interdisziplinär handeln', langtitel: 'Interdisziplinär handeln', stunden: 120, teil: 'muendlich', pruefung: 'mündlich' },
-  { nr: 4, kurztitel: 'Persönlichkeit und Berufsverständnis', langtitel: 'Persönlichkeit und Berufsverständnis', stunden: 120, teil: 'muendlich', pruefung: 'mündlich' },
-  { nr: 5, kurztitel: 'Recht und Qualität', langtitel: 'Recht und Qualität', stunden: 140, teil: 'schriftlich', klausur: 3, pruefung: 'schriftlich (Klausur 3, mit SP 8)' },
-  { nr: 6, kurztitel: 'Kommunikation mit Patienten und Angehörigen', langtitel: 'Kommunikation mit Patienten und Angehörigen', stunden: 120, teil: 'muendlich', pruefung: 'mündlich' },
-  { nr: 7, kurztitel: 'Krisen und Notfälle', langtitel: 'Krisen und Notfälle', stunden: 40, teil: 'praxis', pruefung: '– (in Praxis/Unterricht)' },
-  { nr: 8, kurztitel: 'Hygiene', langtitel: 'Hygiene', stunden: 140, teil: 'schriftlich', klausur: 3, pruefung: 'schriftlich (Klausur 3, mit SP 5)' },
+  { nr: 1, kurztitel: 'Berufsaufgaben planen und ausführen', langtitel: 'Berufsbezogene Aufgaben im ambulanten und stationären Bereich eigenverantwortlich planen und strukturiert ausführen', stunden: 880, teil: 'schriftlich', klausur: 1, pruefung: 'schriftlich (Klausur 1)' },
+  { nr: 2, kurztitel: 'Diagnostik und Therapie', langtitel: 'Bei der medizinischen Diagnostik und Therapie mitwirken und ärztliche Anordnungen eigenständig durchführen', stunden: 340, teil: 'schriftlich', klausur: 2, pruefung: 'schriftlich (Klausur 2)' },
+  { nr: 3, kurztitel: 'Interdisziplinär handeln', langtitel: 'Interdisziplinäres und interprofessionelles Handeln verantwortlich mitgestalten', stunden: 120, teil: 'muendlich', pruefung: 'mündlich' },
+  { nr: 4, kurztitel: 'Persönlichkeit und Berufsverständnis', langtitel: 'Verantwortung für die Entwicklung der eigenen Persönlichkeit übernehmen (lebenslanges Lernen), berufliches Selbstverständnis entwickeln und berufliche Anforderungen bewältigen', stunden: 120, teil: 'muendlich', pruefung: 'mündlich' },
+  { nr: 5, kurztitel: 'Recht und Qualität', langtitel: 'Das eigene Handeln an rechtlichen Vorgaben und Qualitätskriterien ausrichten', stunden: 140, teil: 'schriftlich', klausur: 3, pruefung: 'schriftlich (Klausur 3, mit SP 8)' },
+  { nr: 6, kurztitel: 'Kommunikation mit Patienten und Angehörigen', langtitel: 'Mit Patientinnen und Patienten aller Altersstufen und deren Bezugspersonen unter Berücksichtigung soziologischer, psychologischer, kognitiver, kultureller und ethischer Aspekte kommunizieren und interagieren', stunden: 120, teil: 'muendlich', pruefung: 'mündlich' },
+  { nr: 7, kurztitel: 'Krisen und Notfälle', langtitel: 'In lebensbedrohlichen Krisen- und Katastrophensituationen zielgerichtet handeln', stunden: 40, teil: 'praxis', pruefung: 'praktisch (wie alle SP)' },
+  { nr: 8, kurztitel: 'Hygiene', langtitel: 'Hygienische Arbeitsweisen umfassend beherrschen und beachten', stunden: 140, teil: 'schriftlich', klausur: 3, pruefung: 'schriftlich (Klausur 3, mit SP 5)' },
 ];
 
 /** Stunden zur freien Verteilung (nicht einem SP zugeordnet) */
@@ -38,7 +38,7 @@ export const FREIE_STUNDEN = 200;
 export const PRUEFUNGSTEILE: { teil: Pruefungsteil; titel: string }[] = [
   { teil: 'schriftlich', titel: 'Schriftliche Prüfung' },
   { teil: 'muendlich', titel: 'Mündliche Prüfung' },
-  { teil: 'praxis', titel: 'Praxis und Unterricht (ohne eigenen Prüfungsteil)' },
+  { teil: 'praxis', titel: 'Nur im praktischen Teil (dort zusammen mit allen SP)' },
 ];
 
 export const schwerpunkt = (nr: number) => SCHWERPUNKTE.find((s) => s.nr === nr);
@@ -82,6 +82,8 @@ export function vorgeschlageneSchwerpunkte(art: PruefungsArt, klausur?: number):
     return (klausur ? teil.filter((s) => s.klausur === klausur) : teil).map((s) => s.nr);
   }
   if (art === 'staatlich_muendlich') return SCHWERPUNKTE.filter((s) => s.teil === 'muendlich').map((s) => s.nr);
+  // § 39 Abs. 3: Der praktische Teil erstreckt sich auf die Kompetenzschwerpunkte 1 bis 8.
+  if (art === 'staatlich_praktisch') return SCHWERPUNKTE.map((s) => s.nr);
   return [];
 }
 

@@ -9,7 +9,7 @@ test('Ausbildung: 8 SP sichtbar; Paket mit schwerpunkte; PDF und Regel-Import ü
   await page.goto('./#/mehr');
   await page.getByRole('link', { name: /Ausbildung/ }).click();
   await expect(page.getByTestId('sp-kachel')).toHaveCount(8);
-  for (const t of ['Schriftliche Prüfung', 'Mündliche Prüfung', 'Praxis und Unterricht (ohne eigenen Prüfungsteil)']) {
+  for (const t of ['Schriftliche Prüfung', 'Mündliche Prüfung', 'Nur im praktischen Teil (dort zusammen mit allen SP)']) {
     await expect(page.getByRole('heading', { name: t })).toBeVisible();
   }
   await expect(kachel(page, 3)).toContainText('Noch keine Unterlagen');
@@ -58,7 +58,7 @@ test('SP-Detail: Lernpfad und einzelne Station zuordnen', async ({ page }) => {
   await expect(page.getByText('„Beispielpaket Verdauung (erfunden)“ importiert.')).toBeVisible();
   await page.goto('./#/ausbildung');
   await page.getByRole('link', { name: 'SP 1 – Details und Zuordnung' }).click();
-  await expect(page.getByTestId('sp-langtitel')).toHaveText('Berufsaufgaben planen und ausführen');
+  await expect(page.getByTestId('sp-langtitel')).toHaveText('Berufsbezogene Aufgaben im ambulanten und stationären Bereich eigenverantwortlich planen und strukturiert ausführen');
   const pfad = page.getByTestId('sp-lernpfad');
   // Gesteuerte Schalter: Zustand kommt erst nach dem Speichern zurück → klicken, dann warten
   await pfad.getByLabel('Verdauungstrakt – Beispiel').click();

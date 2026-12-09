@@ -25,6 +25,7 @@ describe('Kompetenzschwerpunkte (M18)', () => {
     expect(vorgeschlageneSchwerpunkte('staatlich_schriftlich', 1)).toEqual([1]);
     expect(vorgeschlageneSchwerpunkte('staatlich_schriftlich', 3)).toEqual([5, 8]);
     expect(vorgeschlageneSchwerpunkte('staatlich_muendlich')).toEqual([3, 4, 6]);
+    expect(vorgeschlageneSchwerpunkte('staatlich_praktisch')).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
     expect(vorgeschlageneSchwerpunkte('schulklausur')).toEqual([]);
   });
 
