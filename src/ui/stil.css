@@ -304,3 +304,18 @@ input[type='search'] { width: 100%; min-height: var(--tipp); padding: 0.5rem 0.7
 .tutor-antwort { max-width: 100%; }
 .tutor-quellen { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.4rem 0 0; padding: 0; list-style: none; }
 .beleg { display: inline-flex; align-items: center; min-height: 28px; padding: 0 0.4rem; border-radius: 6px; background: var(--flaeche-2); text-decoration: none; font-size: 0.85em; }
+
+/* M15: Sitzungsabschluss, Erste Schritte, Schriftgröße, Fokus */
+.zusammenfassung { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0.5rem; margin: 0; width: 100%; }
+.zusammenfassung div { background: var(--flaeche-2); border-radius: var(--radius); padding: 0.6rem; }
+.zusammenfassung dt { color: var(--leise); font-size: 0.85rem; }
+.zusammenfassung dd { margin: 0; font-size: 1.25rem; font-weight: 700; }
+.erste-schritte ol.punkte { display: flex; gap: 0.4rem; list-style: none; padding: 0; margin: 0; }
+.erste-schritte ol.punkte li { width: 10px; height: 10px; border-radius: 50%; background: var(--rand); }
+.erste-schritte ol.punkte li.aktiv { background: var(--akzent); }
+:root[data-schrift='gross'] { font-size: 19.5px; }
+:root[data-schrift='sehrgross'] { font-size: 22px; }
+button:focus-visible, summary:focus-visible, [tabindex]:focus-visible, .segment-teil:focus-within, .schalter:focus-within {
+  outline: 3px solid var(--akzent); outline-offset: 2px;
+}
+.zusammenfassung div:last-child { grid-column: 1 / -1; }

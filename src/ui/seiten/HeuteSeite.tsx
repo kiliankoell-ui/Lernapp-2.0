@@ -6,6 +6,7 @@ import { link } from '../../router';
 import { countdownText, datumLang, LernplanEmpfehlung } from './PruefungenSeite';
 import { useFsrsZustaende } from '../daten';
 import { useEinstellungen } from '../hooks';
+import { ErsteSchritte } from '../komponenten/ErsteSchritte';
 
 function Ring({ anteil, text }: { anteil: number; text: string }) {
   const r = 50;
@@ -26,15 +27,20 @@ export function HeuteSeite() {
   const ereignisse = useLiveQuery(() => db.lernereignisse.toArray(), []);
   const pruefungen = useLiveQuery(() => db.pruefungen.toArray(), []);
   const letzterExport = useLiveQuery(() => leseMeta<string>('letzterExport'), [], undefined);
+  const ersteSchritte = useLiveQuery(async () => (await leseMeta<string>('ersteSchritte')) ?? 'neu', [], 'laedt');
   const zustaende = useFsrsZustaende();
   const einstellungen = useEinstellungen();
 
   if (!karten || !lernpfade || !ereignisse || !zustaende || !pruefungen) return <section><h1>Heute</h1></section>;
 
+  // Beim ersten Start (noch keine Karten) und nach „Erste Schritte erneut zeigen“
+  const anleitung = ersteSchritte === 'zeigen' || (ersteSchritte === 'neu' && karten.length === 0) ? <ErsteSchritte /> : null;
+
   if (karten.length === 0) {
     return (
       <section className="stapel">
         <h1>Heute</h1>
+        {anleitung}
         <div className="flaeche stapel">
           <p>Willkommen! Noch keine Karten vorhanden.</p>
           <p className="leise">Importiere zuerst ein Kartenpaket und das passende PDF in der Bibliothek.</p>
@@ -54,6 +60,7 @@ export function HeuteSeite() {
   return (
     <section className="stapel">
       <h1>Heute</h1>
+      {anleitung}
 
       {z.pruefWartend > 0 && (
         <a className="hinweis" href={link('pruefen')} data-testid="hinweis-pruefen" style={{ display: 'block', textDecoration: 'none', color: 'inherit' }}>
@@ -105,7 +112,9 @@ export function HeuteSeite() {
       <div className="start-aktionen stapel">
         {nichtsZuTun
           ? <p className="mitte leise">Für heute ist alles erledigt. {z.pruefWartend > 0 ? 'Prüfe neue Karten, um weiterzulernen.' : ''}</p>
-          : null}
+          : z.gelerntMin < z.tageszielMin
+            ? <p className="mitte" data-testid="hinweis-ziel">Noch {z.tageszielMin - z.gelerntMin} {z.tageszielMin - z.gelerntMin === 1 ? 'Minute' : 'Minuten'} bis zum Tagesziel.</p>
+            : <p className="mitte erfolg" data-testid="hinweis-ziel">Tagesziel erreicht – stark!</p>}
         <a className={'knopf primaer gross' + (nichtsZuTun ? ' deaktiviert' : '')} href={link('lernen')} aria-disabled={nichtsZuTun || undefined}>Lernen</a>
         <a className="knopf gross" href={link('lernen') + '?modus=5min'}>Nur 5 Minuten</a>
       </div>

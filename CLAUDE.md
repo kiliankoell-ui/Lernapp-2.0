@@ -214,6 +214,22 @@ e2e/           Playwright-Tests
   Verlauf nur im Arbeitsspeicher, die letzten 6 Nachrichten gehen als Kontext mit. KI-Knöpfe erscheinen nur, wenn KI an + Schlüssel da.
 - **E2E mit KI:** Fixture-Option `erlaubteHosts` (nur `api.anthropic.com` in `ki.spec.ts`), Messages-API per `page.route` gemockt,
   Service Worker dort blockiert. Alle anderen Specs bleiben bei „keine fremden Anfragen“.
+- **Erste Schritte** (Phase 2, entschieden): keine blockierende Einblendung, sondern eine blätterbare Karte (3 Schritte) oben auf
+  „Heute“ – erscheint beim ersten Start, solange keine Karten da sind, bis „Los geht’s“/„Überspringen“ (`meta.ersteSchritte =
+  'erledigt'`); „Erste Schritte erneut zeigen“ in den Einstellungen setzt `'zeigen'` (dann auch mit Karten sichtbar).
+- **Erinnerung** (Phase 2, entschieden): Zeile über dem Lernen-Knopf auf „Heute“ („Noch N Minuten bis zum Tagesziel.“ bzw. „Tagesziel
+  erreicht“), nur wenn es etwas zu lernen gibt. **Keine Benachrichtigungen:** Ohne Server/Push feuert die Notification-API nur bei
+  geöffneter App – das wäre keine echte Erinnerung, deshalb weggelassen (Bauauftrag erlaubt das).
+- **Sitzung** (Phase 2, entschieden): Fortschritt = bewertet / (bewertet + noch offene Abfragen inkl. vorgezogener Lernschritte), wird
+  nach jeder Bewertung neu berechnet (wiederkehrende Lernschritte verlängern die Sitzung ehrlich); im 5-Minuten-Modus läuft der Balken
+  mit der Zeit, im Schwächen-Modus gibt es keinen. Abschluss: Lernzeit (Summe der gekappten Dauern), Trefferquote (Gut/Leicht wie in
+  der Statistik), Verteilung der vier Bewertungen; Rückgängig nimmt die letzte Bewertung auch aus der Zusammenfassung.
+- **Schriftgröße** (Phase 2, entschieden): Grundschrift 17 / 19,5 / 22 px über `html[data-schrift]` (alles in rem skaliert mit).
+  Fokusrahmen 3 px in Akzentfarbe für alle fokussierbaren Elemente (`:focus-visible`, Segmente/Schalter per `:focus-within`).
+  E2E prüft auf allen Hauptseiten, dass jedes Bedienelement einen zugänglichen Namen hat.
+- **Leistung** (Phase 2, entschieden): Messdaten aus `src/test/leistungsdaten.ts` (erfunden); Unit-Test misst Filtern/Index/Suche,
+  E2E schreibt 5.000 Karten + 2.000 Folien direkt in die IndexedDB und misst Kartenbrowser (Laden < 3 s, Filtern < 1 s) und Suche
+  (Öffnen inkl. Indexaufbau < 5 s, neue Anfrage < 1,5 s). Gemessen (Chromium, Cloud-Container): ~0,5 s / 0,03 s / ~1 s / 0,04 s.
 - **Kartenbrowser:** 50 Karten je Seite („Weitere anzeigen“); Station ändern gilt als Bearbeitung
   (`bearbeitet = true`, Paket-Re-Import überschreibt nicht).
 
@@ -235,7 +251,7 @@ e2e/           Playwright-Tests
 | M12 | Probeklausur, Auswertung, Schwächen-Pfad | Zeitlimit, Note, Schwächen-Pfad | erledigt |
 | M13 | Statistik | Diagramme mit Testdatensatz korrekt | erledigt |
 | M14 | KI-Funktionen mit Budget | gemockte Aufrufe, Budgetsperre 5 €, ohne KI keine Netzaufrufe | erledigt |
-| M15 | Feinschliff | Erste Schritte, Sitzungsabschluss, Schriftgröße, Leistungstest | offen |
+| M15 | Feinschliff | Erste Schritte, Sitzungsabschluss, Schriftgröße, Leistungstest | erledigt |
 
 Nach jedem Meilenstein: `npm run lint && npm run test && npm run test:e2e` grün, kurzer Bericht, Commit.
 
@@ -252,7 +268,7 @@ Nach jedem Meilenstein: `npm run lint && npm run test && npm run test:e2e` grün
 9. Einhandbedienung iPhone 14 → E2E prüft Lage der Hauptknöpfe
 
 Phase 2 (§6): 2. Migration → `src/db/migration.test.ts` · 3. Regel-Vorschläge mit Seitenangaben →
-`regelimport.test.ts`, E2E `regelimport.spec.ts` · M8 → `karten.test.ts`, `rueckgaengig.test.ts`, E2E `editor.spec.ts` · M9 → `bilder.test.ts`, E2E `bildverdecken.spec.ts` · M10 → `suche.test.ts`, E2E `suche.spec.ts` · M11 → `pruefungen.test.ts`, E2E `pruefungen.spec.ts` · M12 → `probeklausur.test.ts`, E2E `probeklausur.spec.ts` · M13 → `statistik.test.ts`, E2E `statistik.spec.ts` · M14 → `ki.test.ts` (Kosten, Budgetgrenze, Monatswechsel, Schema, Schlüssel nicht im Export), E2E `ki.spec.ts`
+`regelimport.test.ts`, E2E `regelimport.spec.ts` · M8 → `karten.test.ts`, `rueckgaengig.test.ts`, E2E `editor.spec.ts` · M9 → `bilder.test.ts`, E2E `bildverdecken.spec.ts` · M10 → `suche.test.ts`, E2E `suche.spec.ts` · M11 → `pruefungen.test.ts`, E2E `pruefungen.spec.ts` · M12 → `probeklausur.test.ts`, E2E `probeklausur.spec.ts` · M13 → `statistik.test.ts`, E2E `statistik.spec.ts` · M14 → `ki.test.ts` (Kosten, Budgetgrenze, Monatswechsel, Schema, Schlüssel nicht im Export), E2E `ki.spec.ts` · M15 → `sitzung.test.ts`, `leistung.test.ts`, E2E `feinschliff.spec.ts`
 
 ## Konventionen
 

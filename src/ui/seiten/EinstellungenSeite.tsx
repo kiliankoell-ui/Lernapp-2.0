@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { speichereEinstellungen } from '../../db/db';
+import { schreibeMeta, speichereEinstellungen } from '../../db/db';
+import { link, navigiere } from '../../router';
 import type { Einstellungen } from '../../db/typen';
 import { useEinstellungen } from '../hooks';
 import { LernstandBereich } from '../komponenten/LernstandBereich';
@@ -67,6 +68,22 @@ export function EinstellungenSeite() {
           ))}
         </div>
       </fieldset>
+
+      <fieldset className="feld">
+        <legend>Schriftgröße</legend>
+        <div className="segment" role="radiogroup" aria-label="Schriftgröße">
+          {(['normal', 'gross', 'sehrgross'] as Einstellungen['schrift'][]).map((w) => (
+            <label key={w} className={'segment-teil' + (e.schrift === w ? ' aktiv' : '')}>
+              <input type="radio" name="schrift" value={w} checked={e.schrift === w}
+                     onChange={() => speichereEinstellungen({ schrift: w })} />
+              {w === 'normal' ? 'Normal' : w === 'gross' ? 'Groß' : 'Sehr groß'}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <button type="button" className="knopf" onClick={() => { void schreibeMeta('ersteSchritte', 'zeigen').then(() => navigiere(link('heute'))); }}>
+        Erste Schritte erneut zeigen
+      </button>
 
       <h2>KI</h2>
       <KiBereich />

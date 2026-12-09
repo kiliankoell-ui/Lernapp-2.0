@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useRoute } from '../router';
 import { useEinstellungen } from './hooks';
-import { wendeThemaAn } from './thema';
+import { wendeSchriftAn, wendeThemaAn } from './thema';
 import { Navigation } from './Navigation';
 import { HeuteSeite } from './seiten/HeuteSeite';
 import { LernenSeite } from './seiten/LernenSeite';
@@ -27,6 +27,7 @@ export function App() {
   const route = useRoute();
   const einstellungen = useEinstellungen();
   useEffect(() => wendeThemaAn(einstellungen.dunkel), [einstellungen.dunkel]);
+  useEffect(() => wendeSchriftAn(einstellungen.schrift), [einstellungen.schrift]);
 
   const [seite, param] = route.pfad;
   let inhalt;

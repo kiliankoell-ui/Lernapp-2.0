@@ -4,7 +4,8 @@ import { db, ladeEinstellungen } from '../../db/db';
 import type { Bewertung, Karte } from '../../db/typen';
 import type { Abfrage } from '../../domain/abfragen';
 import { normalisiereCard, vorschau } from '../../domain/fsrs';
-import { bewerteAbfrage, intervallText, ladeWarteschlangenEingabe, naechsteAbfrage, storniereEreignis, vorschlag } from '../../domain/lernen';
+import { baueWarteschlange, bewerteAbfrage, intervallText, ladeWarteschlangenEingabe, naechsteAbfrage, storniereEreignis, vorschlag } from '../../domain/lernen';
+import { sitzungsZusammenfassung, type SitzungsBewertung } from '../../domain/sitzung';
 import { melden } from '../../domain/pruefen';
 import { link } from '../../router';
 import { useBreit } from '../hooks';
@@ -43,6 +44,10 @@ export function LernenSeite({ modus }: { modus: string | null }) {
   const ki = useKi();
   const [beendet, setBeendet] = useState(false);
   const [anzahl, setAnzahl] = useState(0);
+  /** Noch offene Abfragen der Sitzung (einschließlich der gezeigten) für den Fortschrittsbalken. */
+  const [rest, setRest] = useState<number | null>(null);
+  /** Bewertungen dieser Sitzung für die Zusammenfassung. */
+  const bewertungen = useRef<SitzungsBewertung[]>([]);
   const [jetztMs, setJetztMs] = useState(() => Date.now());
   /** Letzte Bewertung dieser Sitzung (für „Rückgängig“). */
   const [letztes, setLetztes] = useState<{ ereignisId: string; abfrage: Abfrage } | null>(null);
@@ -66,11 +71,15 @@ export function LernenSeite({ modus }: { modus: string | null }) {
   const ladeNaechste = useCallback(async (zuletzt?: string) => {
     if (schwaechen) {
       const [karten, fsrs] = await Promise.all([db.karten.where('status').equals('geprueft').toArray(), db.fsrs.toArray()]);
+      setRest(null);
       await zeige(naechsteSchwaeche(karten, new Map(fsrs.map((z) => [z.abfrageId, normalisiereCard(z.card)])), zuletzt));
       return;
     }
     const e = await ladeEinstellungen();
-    await zeige(naechsteAbfrage(await ladeWarteschlangenEingabe(db, effektiveNeueProTag(e, new Date()), new Date(), zuletzt)));
+    const eingabe = await ladeWarteschlangenEingabe(db, effektiveNeueProTag(e, new Date()), new Date(), zuletzt);
+    const w = baueWarteschlange(eingabe);
+    setRest(w.faellig.length + w.neu.length + w.baldFaellig.length);
+    await zeige(naechsteAbfrage(eingabe));
   }, [zeige, schwaechen]);
 
   useEffect(() => { void ladeNaechste(); }, [ladeNaechste]);
@@ -91,6 +100,7 @@ export function LernenSeite({ modus }: { modus: string | null }) {
       const e = await ladeEinstellungen();
       const { ereignis } = await bewerteAbfrage(db, { abfrage: aktuell.abfrage, bewertung: b, dauerMs: Date.now() - aktuell.gezeigtUm, geraet: e.geraeteName, jetzt: new Date() });
       setLetztes({ ereignisId: ereignis.id, abfrage: aktuell.abfrage });
+      bewertungen.current.push({ bewertung: b, dauerMs: ereignis.dauerMs });
       setAnzahl((n) => n + 1);
       if (fuenfMinuten && Date.now() - sitzungStart.current >= FUENF_MINUTEN) { setBeendet(true); return; }
       await ladeNaechste(aktuell.abfrage.abfrageId);
@@ -106,6 +116,7 @@ export function LernenSeite({ modus }: { modus: string | null }) {
       const e = await ladeEinstellungen();
       await storniereEreignis(db, letztes.ereignisId, e.geraeteName, new Date());
       setAnzahl((n) => Math.max(0, n - 1));
+      bewertungen.current.pop();
       setBeendet(false);
       const abfrage = letztes.abfrage;
       setLetztes(null);
@@ -144,12 +155,22 @@ export function LernenSeite({ modus }: { modus: string | null }) {
   }, [aufdecken, aufgedeckt, bewerte]);
 
   const restMs = Math.max(0, FUENF_MINUTEN - (jetztMs - sitzungStart.current));
+  const gesamt = rest === null ? null : anzahl + rest;
+  const fortschritt = fuenfMinuten ? 1 - restMs / FUENF_MINUTEN : gesamt ? anzahl / gesamt : null;
   const kopf = (
-    <div className="pdf-leiste" style={{ justifyContent: 'space-between' }}>
-      <h1 style={{ margin: 0 }}>{schwaechen ? 'Meine Schwächen' : 'Lernen'}</h1>
-      <span className="leise" aria-live="off">
-        {anzahl} bewertet{fuenfMinuten && ` · noch ${Math.floor(restMs / 60000)}:${String(Math.floor(restMs / 1000) % 60).padStart(2, '0')}`}
-      </span>
+    <div className="stapel" style={{ gap: '0.35rem' }}>
+      <div className="pdf-leiste" style={{ justifyContent: 'space-between' }}>
+        <h1 style={{ margin: 0 }}>{schwaechen ? 'Meine Schwächen' : 'Lernen'}</h1>
+        <span className="leise" aria-live="off">
+          {anzahl} bewertet{!fuenfMinuten && gesamt ? ` von ${gesamt}` : ''}{fuenfMinuten && ` · noch ${Math.floor(restMs / 60000)}:${String(Math.floor(restMs / 1000) % 60).padStart(2, '0')}`}
+        </span>
+      </div>
+      {fortschritt !== null && !beendet && aktuell && (
+        <div className="balken" role="progressbar" aria-label="Fortschritt der Sitzung" aria-valuemin={0} aria-valuemax={100}
+             aria-valuenow={Math.round(fortschritt * 100)} data-testid="sitzung-fortschritt">
+          <span style={{ width: `${fortschritt * 100}%` }} />
+        </div>
+      )}
     </div>
   );
 
@@ -160,6 +181,16 @@ export function LernenSeite({ modus }: { modus: string | null }) {
         <div className="flaeche stapel mitte" data-testid="sitzung-ende">
           <p className="zahl">{beendet ? 'Zeit um!' : anzahl > 0 ? 'Geschafft!' : 'Gerade nichts zu lernen.'}</p>
           <p>{anzahl > 0 ? `${anzahl} Karten bewertet.` : 'Keine fälligen oder neuen Karten. Neue Karten erscheinen erst nach dem Annehmen in „Prüfen“.'}</p>
+          {anzahl > 0 && (() => {
+            const z = sitzungsZusammenfassung(bewertungen.current);
+            return (
+              <dl className="zusammenfassung" data-testid="sitzung-zusammenfassung">
+                <div><dt>Lernzeit</dt><dd>{z.zeitText}</dd></div>
+                <div><dt>Trefferquote</dt><dd>{z.quoteText}</dd></div>
+                <div><dt>Nochmal / Schwer / Gut / Leicht</dt><dd>{z.verteilung.join(' / ')}</dd></div>
+              </dl>
+            );
+          })()}
           <a className="knopf primaer gross" href={link('heute')}>Zur Übersicht</a>
           {rueckgaengigKnopf}
         </div>
