@@ -188,6 +188,12 @@ e2e/           Playwright-Tests
   Fälligkeit zuerst, Bewertungen zählen normal für FSRS). Das Flag fällt nach zwei wirksamen Bewertungen Gut/Leicht in
   Folge seit der Markierung (über alle Abfragen der Karte, in jeder Sitzungsart). Rückgängig setzt ein bereits
   entferntes Flag nicht wieder. Lernstand enthält `probeklausuren`; das Flag reist mit der Karte (`geaendertAm`).
+- **Statistik** (Phase 2, entschieden): eigene SVG/HTML-Diagramme nach dem Daten-Visualisierungs-Leitfaden: einfarbige
+  Balken (Blau `#257de0`, dunkel `#338ced`), Kartenbestand als geordnete Blau-Rampe hell → dunkel (je Modus eigene,
+  geprüfte Stufen), Ziellinie gestrichelt, Tooltip bei Hover/Antippen, „Als Tabelle“ unter jedem Diagramm. Lernzeit zählt
+  wie „Heute“ auch zurückgenommene Bewertungen. Prognose: überfällige Abfragen zählen zu heute. Trefferquote: Wiederholung =
+  jede wirksame Bewertung einer Abfrage außer der ersten. Bestand in **Abfragen** angenommener Karten (FSRS-Stand gilt je
+  Abfrage): neu / Lernschritte (Learning, Relearning) / Wiederholung / sicher.
 - **Kartenbrowser:** 50 Karten je Seite („Weitere anzeigen“); Station ändern gilt als Bearbeitung
   (`bearbeitet = true`, Paket-Re-Import überschreibt nicht).
 
@@ -207,7 +213,7 @@ e2e/           Playwright-Tests
 | M10 | Volltextsuche, Glossar-Bildschirm | „oesophagus“ findet „Ösophagus“ | erledigt |
 | M11 | Prüfungskalender, Countdown, Lernplan, .ics | Empfehlung stimmt, .ics importierbar | erledigt |
 | M12 | Probeklausur, Auswertung, Schwächen-Pfad | Zeitlimit, Note, Schwächen-Pfad | erledigt |
-| M13 | Statistik | Diagramme mit Testdatensatz korrekt | offen |
+| M13 | Statistik | Diagramme mit Testdatensatz korrekt | erledigt |
 | M14 | KI-Funktionen mit Budget | gemockte Aufrufe, Budgetsperre 5 €, ohne KI keine Netzaufrufe | offen |
 | M15 | Feinschliff | Erste Schritte, Sitzungsabschluss, Schriftgröße, Leistungstest | offen |
 
@@ -226,7 +232,7 @@ Nach jedem Meilenstein: `npm run lint && npm run test && npm run test:e2e` grün
 9. Einhandbedienung iPhone 14 → E2E prüft Lage der Hauptknöpfe
 
 Phase 2 (§6): 2. Migration → `src/db/migration.test.ts` · 3. Regel-Vorschläge mit Seitenangaben →
-`regelimport.test.ts`, E2E `regelimport.spec.ts` · M8 → `karten.test.ts`, `rueckgaengig.test.ts`, E2E `editor.spec.ts` · M9 → `bilder.test.ts`, E2E `bildverdecken.spec.ts` · M10 → `suche.test.ts`, E2E `suche.spec.ts` · M11 → `pruefungen.test.ts`, E2E `pruefungen.spec.ts` · M12 → `probeklausur.test.ts`, E2E `probeklausur.spec.ts`
+`regelimport.test.ts`, E2E `regelimport.spec.ts` · M8 → `karten.test.ts`, `rueckgaengig.test.ts`, E2E `editor.spec.ts` · M9 → `bilder.test.ts`, E2E `bildverdecken.spec.ts` · M10 → `suche.test.ts`, E2E `suche.spec.ts` · M11 → `pruefungen.test.ts`, E2E `pruefungen.spec.ts` · M12 → `probeklausur.test.ts`, E2E `probeklausur.spec.ts` · M13 → `statistik.test.ts`, E2E `statistik.spec.ts`
 
 ## Konventionen
 

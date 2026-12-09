@@ -242,3 +242,52 @@ input[type='search'] { width: 100%; min-height: var(--tipp); padding: 0.5rem 0.7
 .frage-raster { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 0.5rem; }
 .frage-raster .knopf.markiert { outline: 3px solid var(--b2); }
 .luecke-eingabe { display: inline-block; width: auto; min-width: 7rem; max-width: 14rem; min-height: 40px; margin: 0 0.25rem; }
+
+/* Diagramme (Statistik). Blau aus der Referenzpalette; dunkel eigene, gegen die dunkle Fläche geprüfte Stufen. */
+:root { --viz-1: #257de0; --viz-s1: #84b9f3; --viz-s2: #338ced; --viz-s3: #1b64be; --viz-s4: #0e3d7e; --viz-s-text: #ffffff; --viz-s1-text: #0b0b0b; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-thema='hell']) { --viz-1: #338ced; --viz-s1: #1757ac; --viz-s2: #2370cd; --viz-s3: #519ced; --viz-s4: #9dc8f7; --viz-s1-text: #ffffff; --viz-s-text: #0b0b0b; }
+}
+:root[data-thema='dunkel'] { --viz-1: #338ced; --viz-s1: #1757ac; --viz-s2: #2370cd; --viz-s3: #519ced; --viz-s4: #9dc8f7; --viz-s1-text: #ffffff; --viz-s-text: #0b0b0b; }
+.diagramm { margin: 0; background: var(--flaeche); border: 1px solid var(--rand); border-radius: var(--radius); padding: 0.75rem 1rem; }
+.diagramm figcaption { font-weight: 600; margin-bottom: 0.5rem; }
+.diagramm-flaeche { position: relative; }
+.diagramm svg { display: block; width: 100%; height: auto; overflow: visible; }
+.diagramm .gitter { stroke: var(--rand); stroke-width: 1; }
+.diagramm .grundlinie { stroke: var(--leise); stroke-width: 1; }
+.diagramm .achse { fill: var(--leise); font-size: 12px; }
+.diagramm .zieltext { fill: var(--text); }
+.diagramm .ziellinie { stroke: var(--text); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.diagramm .marke { fill: var(--viz-1); }
+.diagramm .marke.aktiv { opacity: 0.8; }
+.diagramm .linie { fill: none; stroke: var(--viz-1); stroke-width: 2; }
+.diagramm .punkt { fill: var(--viz-1); stroke: var(--flaeche); stroke-width: 2; }
+.diagramm .wertlabel { fill: var(--text); font-size: 13px; font-weight: 600; }
+.diagramm .treffzone { fill: transparent; }
+.diagramm-tipp { position: absolute; transform: translate(-50%, calc(-100% - 10px)); background: var(--text); color: var(--hg); padding: 0.3rem 0.55rem;
+  border-radius: 6px; font-size: 0.8rem; pointer-events: none; white-space: nowrap; z-index: 2; }
+.diagramm-tabelle summary { cursor: pointer; min-height: var(--tipp); display: flex; align-items: center; color: var(--leise); }
+.diagramm-tabelle table { border-collapse: collapse; font-size: 0.9rem; margin-bottom: 0.5rem; }
+.diagramm-tabelle th, .diagramm-tabelle td { border-bottom: 1px solid var(--rand); padding: 0.2rem 0.6rem; text-align: left; }
+.diagramm-tabelle td { text-align: right; font-variant-numeric: tabular-nums; }
+.anteil-liste, .stapel-liste, .legende { list-style: none; margin: 0; padding: 0; }
+.anteil-liste li, .stapel-liste li { margin-bottom: 0.6rem; }
+.anteil-kopf { display: flex; justify-content: space-between; gap: 0.5rem; }
+.anteil-kopf .wert { font-variant-numeric: tabular-nums; font-weight: 600; }
+.anteil-spur { height: 12px; background: var(--flaeche-2); border-radius: 4px; overflow: hidden; }
+.anteil-spur span { display: block; height: 100%; background: var(--viz-1); border-radius: 0 4px 4px 0; }
+.anteil-achse { display: flex; justify-content: space-between; }
+.klein { font-size: 0.8rem; }
+.legende { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; margin-bottom: 0.5rem; font-size: 0.9rem; }
+.legende li { display: flex; align-items: center; gap: 0.35rem; }
+.farbfeld { width: 14px; height: 14px; border-radius: 3px; display: inline-block; }
+.stapel-spur { display: flex; gap: 2px; height: 28px; }
+.stapel-spur span { display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 600; min-width: 4px; flex-basis: 0; }
+.stapel-spur span:first-child { border-radius: 4px 0 0 4px; }
+.stapel-spur span:last-child { border-radius: 0 4px 4px 0; }
+.stapel-spur span.aktiv { outline: 2px solid var(--text); outline-offset: 1px; }
+.stufe-1 { background: var(--viz-s1); color: var(--viz-s1-text); }
+.stufe-2 { background: var(--viz-s2); color: #fff; }
+.stufe-3 { background: var(--viz-s3); color: var(--viz-s-text); }
+.stufe-4 { background: var(--viz-s4); color: var(--viz-s-text); }
+@media (forced-colors: active) { .diagramm .marke, .anteil-spur span, .stapel-spur span { forced-color-adjust: none; } }
