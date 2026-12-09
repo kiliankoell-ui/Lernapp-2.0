@@ -331,6 +331,11 @@ e2e/           Playwright-Tests
   Überschrift + Bild bleiben unerkannt (dafür müsste der PDF-Import „Seite hat Bild“ speichern – offen).
   Aufzählung: allgemeine Überschriften (Lage, Funktion, Aufgaben, Aufbau, Eigenschaften …) bekommen das Thema in Klammern
   (nächste spezifische Überschrift darüber, sonst Thema der Seite); ein Dokumenttitel als Überschrift wird zum Thema.
+  Nachtrag (15 PDFs): „X sind/ist/enthält/gibt …:“ ist kein Steckbrief-Feld; Fragewort-Felder heißen sprechend (Was → „Was ist das“,
+  Warum → „Ursache“, Wer → „Wer ist betroffen“, Äußerung → „Symptome“); Wert ganz in Klammern verliert sie; Modulnummer („M4 …“)
+  zählt zum Dokumentzusatz. Aufzählung: Punkt „Bestandteile:“ (≤ 4 Wörter, endet auf „:“) ist kein Punkt; Überschrift mit > 8 Wörtern
+  (ohne Klammerinhalt) ist ein Satz → vorne ohne „Nenne:“. Reihenfolge-Signal nur im Plural („Schichten“, „Abschnitte“, „Phasen“,
+  „Schritte“) – „Glanzschicht“ oder „Abschnitt“ allein ist ein einzelnes Teil, keine Folge.
 - **Härtung M17 (vorbeugend)** (Phase 3, entschieden; `docs/GERAETETEST.md` fehlt noch → Befunde folgen am Ende):
   - Installations-Hinweis auf „Heute“, wenn nicht `display-mode: standalone` / `navigator.standalone`; Safari-Text
     „Teilen → Zum Home-Bildschirm“, sonst „App installieren“. **Unter** den Lernen-Knöpfen (Einhandbedienung iPhone),

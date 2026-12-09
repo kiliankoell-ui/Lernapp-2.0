@@ -396,4 +396,30 @@ describe('Aufzählung mit Kontext', () => {
     expect(vorne(['Lernzettel A/P Testorgan', 'Einleitung', '• eins', '• zwei'])).toEqual(['Nenne: Einleitung']);
     expect(vorne(['Aufgaben des Testorgans', '• eins', '• zwei'])).toEqual(['Nenne: Aufgaben des Testorgans']);
   });
+  it('Satz als Überschrift ohne „Nenne:“, Zwischenüberschrift ist kein Punkt', () => {
+    expect(regelAufzaehlung(['Das erledigt vor allem der vordere Teil mit seinen beiden kleinen Klappen:', '• eins', '• zwei']).map((k) => k.vorne))
+      .toEqual(['Das erledigt vor allem der vordere Teil mit seinen beiden kleinen Klappen:']);
+    const k = regelAufzaehlung(['Aufbau des Testorgans', '• Hülle aus Gewebe', '• Kern aus Masse', '• Bestandteile:']);
+    expect(k.map((x) => x.hinten)).toEqual(['Hülle aus Gewebe\nKern aus Masse']);
+    expect(regelAufzaehlung(['Testorgan', '• eins', '• Bestandteile:'])).toEqual([]);
+  });
+  it('Fragewort-Felder, Wert in Klammern, Modulnummer im Titel', () => {
+    const k = regelSteckbrief(['M9 Testkrankheiten', 'Krankheit X', '• Was: Entzündung der Testwand', '• Warum: unbekannte Ursache', '• Lage: (hinter der Testwand)']);
+    expect(k.map((x) => x.vorne)).toEqual([
+      'Was ist das (Krankheit X, Testkrankheiten): {{c1::Entzündung der Testwand}}',
+      'Ursache (Krankheit X, Testkrankheiten): {{c1::unbekannte Ursache}}',
+      'Lage (Krankheit X, Testkrankheiten): {{c1::hinter der Testwand}}',
+    ]);
+    expect(regelAufzaehlung(['M9 Testorgan', '• eins', '• zwei']).map((x) => x.vorne)).toEqual(['Nenne: Testorgan']);
+  });
+  it('einzelne Schicht ist keine Reihenfolge, Klammerliste macht keinen Satz', () => {
+    expect(regelReihenfolge(['Testschicht', '• enthält Zellen', '• schützt'])).toEqual([]);
+    expect(regelReihenfolge(['Schichten der Testwand', '• innen', '• mitte', '• außen'])).toHaveLength(1);
+    expect(regelAufzaehlung(['Testdarm (Teil eins, Teil zwei, Teil drei, Teil vier, Teil fünf)', '• eins', '• zwei']).map((x) => x.vorne))
+      .toEqual(['Nenne: Testdarm (Teil eins, Teil zwei, Teil drei, Teil vier, Teil fünf)']);
+  });
+  it('„X sind: …“ ist kein Steckbrief-Feld', () => {
+    const k = regelSteckbrief(['Testorgan', '• Länge: 10 cm', '• Wichtige Teile sind: A, B und C', '• Gewicht: 30 g']);
+    expect(k.map((x) => x.steckbrief?.feld)).toEqual(['Länge', 'Gewicht']);
+  });
 });

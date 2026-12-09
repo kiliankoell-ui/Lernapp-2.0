@@ -597,7 +597,7 @@ export function genitivForm(organ: string): string {
 }
 
 // Lernzettel-Titel („Lernzettel A/P …“, „Anatomie und Physiologie …“): nur das Thema zählt.
-const DOKUMENT_ZUSATZ = /\b(?:lernzettel|skript|zusammenfassung|a\s?\/\s?p|anatomie\s+und\s+physiologie|anatomie\s*\/\s*physiologie)(?=\s|$)/gi;
+const DOKUMENT_ZUSATZ = /\b(?:lernzettel|skript|zusammenfassung|m\d{1,2}|modul\s+\d{1,2}|a\s?\/\s?p|anatomie\s+und\s+physiologie|anatomie\s*\/\s*physiologie)(?=\s|$)/gi;
 const TITEL_ZUSATZ = /\b(?:steckbrief|überblick|übersicht|abschnitte|aufbau|gefäße|gefäßversorgung|versorgung|anatomie|allgemein|lage|zusammenfassung)\b/gi;
 
 /** B7: Organ aus dem Folientitel – ohne Zusätze nach „ - “, „ – “, „:“, Klammern und Wörter wie Steckbrief/Überblick. */
@@ -626,6 +626,13 @@ const MEHRERE_FELDER = /(?<=[.;])\s+(?=[\p{Lu}][\p{L}\-/]*(?:\s[\p{L}\-/.]+){0,2
 const ADJEKTIV_TEIL = /^(?:arteriell|venös|lymphatisch|nerval|innervation|lymphabfluss)$/i;
 const TEIL_NAME = /^(?:pars\b|abschnitt\b|teil\b|\d+\.\s|arteriell|venös|lymph|innervation)/i;
 const AUSGENOMMENE_FELDER = /^(quelle|hinweis|merke|achtung|beispiel|abb|abbildung)\.?$/i;
+/** Lernzettel: „Wichtige Teile sind: …“ ist ein Satzanfang, kein Steckbrief-Feld. */
+const SATZ_FELD = /\b(?:ist|sind|wird|werden|hat|haben|gibt|gibt es|bilden|bildet|besteht|bestehen|enthält|enthalten|dient|dienen)$/i;
+/** Lernzettel-Steckbriefe mit Fragewörtern („Was: …“, „Warum: …“) bekommen ein sprechendes Feld. */
+const FRAGEWORT_FELD: Record<string, string> = {
+  was: 'Was ist das', warum: 'Ursache', wieso: 'Ursache', weshalb: 'Ursache', wer: 'Wer ist betroffen',
+  wann: 'Wann tritt es auf', wo: 'Wo', wie: 'Wie', äußerung: 'Symptome', äusserung: 'Symptome',
+};
 
 /** B6: Unter-Überschrift eines Steckbriefs („Pars cervicalis“, „Arteriell“, „1. Abschnitt“) vor einem Feld-Block. */
 function istTeilUeberschrift(z: string, naechste: string | undefined): boolean {
@@ -677,7 +684,11 @@ export function regelSteckbrief(zeilen: string[]): Roh[] {
         const f = FELD.exec(teilstueck.trim());
         if (!f) continue;
         const feld = f[1]!.trim();
-        if (!AUSGENOMMENE_FELDER.test(feld)) felder.push({ feld, wert: f[2]!.trim().replace(/[.;]$/, ''), teil, zeile: z, teilZeile });
+        if (!AUSGENOMMENE_FELDER.test(feld) && !SATZ_FELD.test(feld)) {
+          // „(liegen hinter …)“ – ein Wert ganz in Klammern verliert die Klammern
+          const wert = f[2]!.trim().replace(/[.;]$/, '').replace(/^\(([^()]*)\)$/, '$1').trim();
+          if (wert) felder.push({ feld: FRAGEWORT_FELD[feld.toLowerCase()] ?? feld, wert, teil, zeile: z, teilZeile });
+        }
       }
       return;
     }
@@ -692,7 +703,7 @@ export function regelSteckbrief(zeilen: string[]): Roh[] {
   }));
 }
 
-const REIHENFOLGE_WORT = /(abschnitt|enge\b|engen\b|engstelle|schicht|ablauf|reihenfolge|phase|schritt|von oben nach unten|von unten nach oben|von innen nach au(?:ß|ss)en|von au(?:ß|ss)en nach innen|von oral nach aboral|von proximal nach distal|von distal nach proximal|von kranial nach kaudal|von kaudal nach kranial)/i;
+const REIHENFOLGE_WORT = /(abschnitte|engen\b|engstellen|schichten|schichtung|ablauf|reihenfolge|phasen|schritte|von oben nach unten|von unten nach oben|von innen nach au(?:ß|ss)en|von au(?:ß|ss)en nach innen|von oral nach aboral|von proximal nach distal|von distal nach proximal|von kranial nach kaudal|von kaudal nach kranial)/i;
 export const legtReihenfolgeNahe = (text: string) => REIHENFOLGE_WORT.test(text);
 
 const KEINE_LISTENKARTEN = /^(?:agenda|inhalt|inhaltsverzeichnis|gliederung|lernziele|ziele|überblick|übersicht|themen|heute)\b/i;
@@ -745,7 +756,8 @@ export function findeListenBloecke(zeilen: string[]): ListenBlock[] {
     if (!istListenpunkt(zeilen[i]!)) continue;
     let j = i;
     while (j < zeilen.length && istListenpunkt(zeilen[j]!)) j++;
-    const punkte = zeilen.slice(i, j);
+    // Lernzettel: ein Punkt, der nur eine Zwischenüberschrift ist („● Bestandteile:“), ist kein Aufzählungspunkt.
+    const punkte = zeilen.slice(i, j).filter((p) => !/:\s*$/.test(p) || wortZahl(ohneMarker(p)) > 4);
     if (punkte.length >= 2 && punkte.length <= 8) {
       const kopf = taugtAlsUeberschrift(zeilen[i - 1]) ? zeilen[i - 1]! : taugtAlsUeberschrift(zeilen[0]) && i > 0 ? zeilen[0]! : null;
       if (kopf && !KEINE_LISTENKARTEN.test(kopf.trim())) {
@@ -753,7 +765,7 @@ export function findeListenBloecke(zeilen: string[]): ListenBlock[] {
         const nummeriert = punkte.every((p) => NUMMER_MARKER.test(p));
         const reihenfolge = nummeriert || legtReihenfolgeNahe(ueberschrift) || seitenSignal
           || punkte.some((p) => /\bvon\b.*\bnach\b/i.test(p) && REIHENFOLGE_WORT.test(p));
-        bloecke.push({ ueberschrift, punkte: punkte.map(ohneMarker), nummeriert, reihenfolge, quellzeilen: [kopf, ...punkte] });
+        bloecke.push({ ueberschrift, punkte: punkte.map(ohneMarker), nummeriert, reihenfolge, quellzeilen: [kopf, ...zeilen.slice(i, j)] });
       }
     }
     i = j - 1;
@@ -781,6 +793,8 @@ export function findeNummerierteZeilen(zeilen: string[]): ListenBlock[] {
 }
 
 const LANGER_PUNKT = 25;
+/** Überschrift mit mehr Wörtern ist ein Satz („Das übernimmt vor allem …:“) – dann ohne „Nenne:“ davor. */
+const SATZ_UEBERSCHRIFT = 8;
 
 /** Regel 4: Überschrift + 2 bis 8 Punkte → „Nenne: …“. Reihenfolgen und Begriffslisten übernehmen andere Regeln. */
 export function regelAufzaehlung(zeilen: string[]): Roh[] {
@@ -788,7 +802,7 @@ export function regelAufzaehlung(zeilen: string[]): Roh[] {
     .filter((b) => !b.reihenfolge)
     .filter((b) => !b.punkte.every((p) => KLAMMER.test(p) || PFEIL.test(p)))
     .map((b) => ({
-      regel: 'aufzaehlung' as const, typ: 'basic' as const, vorne: `Nenne: ${b.ueberschrift}`, hinten: b.punkte.join('\n'),
+      regel: 'aufzaehlung' as const, typ: 'basic' as const, vorne: wortZahl(b.ueberschrift.replace(/\([^)]*\)/g, '')) > SATZ_UEBERSCHRIFT ? `${b.ueberschrift}:` : `Nenne: ${b.ueberschrift}`, hinten: b.punkte.join('\n'),
       quellzeilen: b.quellzeilen, muster: normalisiere(b.ueberschrift),
       ...(b.punkte.some((p) => wortZahl(p) > LANGER_PUNKT) ? { kennzeichen: 'Langer Punkt – besser als Lückentext' } : {}),
     }));
