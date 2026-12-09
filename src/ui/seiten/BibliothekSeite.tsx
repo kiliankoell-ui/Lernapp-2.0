@@ -3,6 +3,7 @@ import { useRef, useState, type DragEvent } from 'react';
 import { db } from '../../db/db';
 import { importierePdfMitText } from '../dienste/pdfImport';
 import { importiereKartenpaket, type ImportErgebnis } from '../../domain/kartenpaket';
+import { kartenpaketText } from '../../domain/teilen';
 import { link, useRoute } from '../../router';
 import { schwerpunkt } from '../../domain/schwerpunkte';
 import { setzeDokumentSchwerpunkte } from '../../domain/schwerpunktzuordnung';
@@ -40,8 +41,10 @@ export function BibliothekSeite() {
     const neu: Meldung[] = [];
     const pdfs: { id: string; name: string }[] = [];
     for (const f of dateien) {
-      if (/\.json$/i.test(f.name) || f.type === 'application/json') {
-        neu.push(paketMeldung(await importiereKartenpaket(await f.text(), db), f.name));
+      if (/\.(json|zip)$/i.test(f.name) || f.type === 'application/json' || /zip/.test(f.type)) {
+        const t = kartenpaketText(new Uint8Array(await f.arrayBuffer()));
+        neu.push(t.ok ? paketMeldung(await importiereKartenpaket(t.text, db), f.name)
+          : { art: 'fehler', titel: `„${f.name}“ wurde nicht importiert.`, zeilen: [t.fehler] });
       } else if (/\.pdf$/i.test(f.name) || f.type === 'application/pdf') {
         try {
           const r = await importierePdfMitText(f, f.name);
@@ -52,7 +55,7 @@ export function BibliothekSeite() {
           neu.push({ art: 'fehler', titel: `„${f.name}“ wurde nicht importiert.`, zeilen: [(e as Error).message] });
         }
       } else {
-        neu.push({ art: 'fehler', titel: `„${f.name}“ wurde nicht importiert.`, zeilen: ['Nur Kartenpakete (.json) und PDFs werden unterstützt.'] });
+        neu.push({ art: 'fehler', titel: `„${f.name}“ wurde nicht importiert.`, zeilen: ['Nur Kartenpakete (.json, .zip) und PDFs werden unterstützt.'] });
       }
     }
     setMeldungen((alt) => [...neu.reverse(), ...alt].slice(0, 6));
@@ -123,8 +126,8 @@ export function BibliothekSeite() {
             const dok = dokumente.find((d) => d.dateiname === p.dokumentDateiname);
             return (
               <li key={p.id} className="stapel">
-                <div><strong>{p.titel}</strong> <span className="leise">· erstellt {p.erstellt}</span></div>
-                {dok
+                <div><strong>{p.titel}</strong> <span className="leise">· erstellt {p.erstellt}{p.autor ? ` · von ${p.autor}` : ''}</span></div>
+                {!p.dokumentDateiname ? null : dok
                   ? <div>Unterlage: <a href={link('dokument', dok.id)}>{dok.titel}</a> <span className="leise">({dok.seiten} Seiten)</span></div>
                   : <div className="stapel"><div>Unterlage: {p.dokumentDateiname} <span className="leise">(PDF nicht importiert)</span></div>
                       <PdfZuordnen dateiname={p.dokumentDateiname} /></div>}

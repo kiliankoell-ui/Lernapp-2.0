@@ -243,6 +243,8 @@ export interface Paket {
   seiten: number;
   lernpfadId: string;
   importiertAm: string;
+  /** Phase 3 (M21): Autor eines geteilten Pakets */
+  autor?: string;
 }
 
 /** Ergänzung: lokale Schlüssel-Wert-Daten (Einstellungen, letzter Export, Persistenz-Anfrage). */

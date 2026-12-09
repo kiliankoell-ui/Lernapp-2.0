@@ -101,7 +101,7 @@ const lernstandSchema = z.object({
   })),
   pakete: z.array(z.object({
     id: text, titel: z.string(), erstellt: z.string(), dokumentDateiname: z.string(), seiten: z.number(),
-    lernpfadId: z.string(), importiertAm: iso,
+    lernpfadId: z.string(), importiertAm: iso, autor: z.string().optional(),
   })).default([]),
   dokumente: z.array(z.object({
     id: text, titel: z.string(), dateiname: text, seiten: z.number(), sha256: z.string().regex(/^[0-9a-f]{64}$/),

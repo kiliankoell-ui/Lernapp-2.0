@@ -10,11 +10,11 @@ const spNummer = z.number().int().min(1).max(8);
 export const FALL_MIN_LEITFRAGEN = 2;
 export const FALL_MAX_LEITFRAGEN = 6;
 const text = z.string().trim().min(1);
-const seitenListe = z.array(z.number().int().positive()).min(1);
 
+// Phase 3 (M21): Eigene Karten ohne Unterlage (keine Seiten, Dateiname leer) können geteilt werden.
 const quelleKarte = z.object({
-  seiten: seitenListe,
-  dokumentDateiname: text.optional(),
+  seiten: z.array(z.number().int().positive()),
+  dokumentDateiname: z.string().trim().optional(),
 });
 
 const basisKarte = {
@@ -66,7 +66,9 @@ export const kartenpaketSchema = z.object({
     id: text,
     titel: text,
     erstellt: text,
-    quelle: z.object({ dokumentDateiname: text, seiten: z.number().int().positive() }),
+    // Geteilte Pakete (M21): Autor; ohne gemeinsame Unterlage fehlt `quelle`
+    autor: z.string().trim().max(80).optional(),
+    quelle: z.object({ dokumentDateiname: text, seiten: z.number().int().positive() }).optional(),
   }),
   lernpfad: z.object({
     id: text,
@@ -115,9 +117,12 @@ export const kartenpaketSchema = z.object({
       ctx.addIssue({ code: 'custom', path: [...pfad, 'paare'], message: 'Zuordnung braucht mindestens zwei Gruppen' });
     }
     for (const s of k.quelle.seiten) {
-      if (!k.quelle.dokumentDateiname && s > p.paket.quelle.seiten) {
+      if (k.quelle.dokumentDateiname === undefined && p.paket.quelle && s > p.paket.quelle.seiten) {
         ctx.addIssue({ code: 'custom', path: [...pfad, 'quelle', 'seiten'], message: `Seite ${s} liegt hinter dem Ende der Unterlage (${p.paket.quelle.seiten} Seiten)` });
       }
+    }
+    if (k.quelle.seiten.length > 0 && !(k.quelle.dokumentDateiname ?? p.paket.quelle?.dokumentDateiname)) {
+      ctx.addIssue({ code: 'custom', path: [...pfad, 'quelle'], message: 'Seitenangabe ohne Unterlage (Dateiname fehlt)' });
     }
   });
 });
@@ -190,7 +195,7 @@ function inhaltAusPaket(p: Kartenpaket, k: Kartenpaket['karten'][number]): Karte
     stationId: k.station,
     typ: k.typ,
     vorne: k.typ === 'fall' ? (k.situation ?? k.vorne ?? '') : k.vorne,
-    quelle: { dokumentDateiname: k.quelle.dokumentDateiname ?? p.paket.quelle.dokumentDateiname, seiten: k.quelle.seiten },
+    quelle: { dokumentDateiname: k.quelle.dokumentDateiname ?? p.paket.quelle?.dokumentDateiname ?? '', seiten: k.quelle.seiten },
   };
   if (k.hinten !== undefined && k.hinten !== '') basis.hinten = k.hinten;
   if (k.hinweis) basis.hinweis = k.hinweis;
@@ -256,9 +261,10 @@ export async function uebernehmeKartenpaket(p: Kartenpaket, d: LernDb, jetzt: Da
 
     const paket: Paket = {
       id: p.paket.id, titel: p.paket.titel, erstellt: p.paket.erstellt,
-      dokumentDateiname: p.paket.quelle.dokumentDateiname, seiten: p.paket.quelle.seiten,
+      dokumentDateiname: p.paket.quelle?.dokumentDateiname ?? '', seiten: p.paket.quelle?.seiten ?? 0,
       lernpfadId: p.lernpfad.id, importiertAm: zeit,
     };
+    if (p.paket.autor) paket.autor = p.paket.autor;
     await d.pakete.put(paket);
 
     for (const k of p.karten) {

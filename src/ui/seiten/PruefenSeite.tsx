@@ -22,6 +22,8 @@ interface Gruppe {
 export function PruefenSeite() {
   const karten = useLiveQuery(() => db.karten.where('status').anyOf(WARTESCHLANGE).toArray(), []);
   const lernpfade = useLiveQuery(() => db.lernpfade.toArray(), []);
+  // Geteilte Pakete (M21): „von <autor>“
+  const autoren = useLiveQuery(async () => new Map((await db.pakete.toArray()).filter((p) => p.autor).map((p) => [p.id, p.autor!])), [], new Map<string, string>());
   const [offen, setOffen] = useState<string | null>(null);
   const [gesehen, setGesehen] = useState<Set<string>>(new Set());
   const [bearbeiteId, setBearbeiteId] = useState<string | null>(null);
@@ -83,6 +85,7 @@ export function PruefenSeite() {
                   <button className="knopf option" aria-expanded={offen === k.id} onClick={() => oeffne(k)}
                           style={{ fontWeight: offen === k.id ? 600 : 400 }}>
                     {gesehen.has(k.id) ? '✓ ' : ''}{k.status === 'gemeldet' ? '⚑ ' : ''}{k.typ === 'cloze' ? clozeKlartext(k.vorne) : k.vorne}
+                    {k.paketId && autoren.has(k.paketId) && <small className="leise" data-testid="pruef-autor"> · von {autoren.get(k.paketId)}</small>}
                   </button>
                   {offen === k.id && (
                     <div className="flaeche stapel" style={{ marginTop: '0.5rem' }}>

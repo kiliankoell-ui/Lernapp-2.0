@@ -388,6 +388,19 @@ e2e/           Playwright-Tests
     `muendlich` (Standard), `#/simulation?art=reflexion` nur Reflexionsfragen, ohne SP-Filter, fest 20 Minuten.
     Testdaten `testdaten/reflexion.kartenpaket.json` (erfunden).
   - Prüfungskalender „staatlich praktisch“: Links Ablaufplan · Fallvorstellung · Reflexion und „Ablaufplan geübt: n-mal“.
+- **Lerngruppe M21** (Phase 3, entschieden):
+  - Kartenbrowser: Sammelaktion „Als Kartenpaket teilen“ und „Ganzen Lernpfad teilen“ (alle nicht verworfenen Karten).
+    Paket = Kartenpaket v1 mit `paket.autor` (Standard Gerätename, änderbar), nur Karteninhalte: kein Lernstand, kein
+    `status`/`schwaeche`/`bearbeitet`/`herkunft`, keine Aufnahmen, keine PDFs, keine Widersprüche. Hinweis „Nur eigene Karten teilen …“.
+  - Bilder als data:-URL im JSON; mit Bildern wird die JSON-Datei gezippt (`<titel>.kartenpaket.zip`, sonst `.json`). Die Bibliothek
+    nimmt Kartenpakete als `.json` oder `.zip` (erste `*.json` im ZIP).
+  - Stabil: `paket.id = geteilt-<hash(Geräte-Kennung | Titel)>` (zufällige Kennung nur lokal in `meta.geraeteKennung`) → gleicher
+    Titel vom selben Gerät aktualisiert beim Empfänger dasselbe Paket; Karten-IDs = IDs beim Absender (Empfänger: `<paket>/<id>`).
+    Lernpfad-ID = Paket-ID; Stationen = (Lernpfad, Station) der Karten, bei mehreren Lernpfaden „Lernpfad › Station“, mit wirksamen SP.
+  - Schema gelockert (Phase 3): Karten dürfen ohne Seiten/Unterlage sein (`seiten: []`, `dokumentDateiname: ''`), `paket.quelle` ist
+    optional; Seiten ohne Dateiname sind ein Fehler. Karten, die das Schema nicht erfüllen (Frage ohne Antwort …), fallen beim Teilen
+    heraus und werden als „ausgelassen“ gezählt.
+  - Warteschlange und Bibliothek zeigen „von <autor>“; fehlendes PDF: „Folie n aus <Dateiname> (nicht vorhanden)“ (+ PDF zuordnen).
 - **Dexie v3** (Phase 3, entschieden): alle neuen Tabellen (`regelfeedback`, `simulationen`, `ablaufplaene`, `aufnahmen`) in einer
   Version, wie in Phase 2.
 
@@ -415,7 +428,7 @@ e2e/           Playwright-Tests
 | M18 | Kompetenzschwerpunkte (Felder, Ausbildung-Bildschirm, Prüfungskalender, SP beim PDF-/Regel-Import) | 8 SP sichtbar; Paket mit `schwerpunkte` importiert; Prüfungstermin übernimmt SP-Stoff | erledigt |
 | M19 | Mündliche Fallsimulation (Kartentyp `fall`, Simulation, Aufnahmen lokal, KI-Prüfer) | Fall mit 3 Leitfragen = 3 Abfragen; Simulation mit Timer; Auswertung; Aufnahme nicht im Export; KI gemockt | erledigt |
 | M20 | Praktische Prüfung (Ablaufplan-Editor, 90-Min-Übung + Vergleich, Druck, Fallvorstellung, Reflexion) | anlegen, üben, vergleichen, drucken; Fallvorstellung mit Timer; Reflexion als Simulation | erledigt |
-| M21 | Lerngruppe (Karten als Paket teilen, Autor, fehlende PDFs) | Paket A → B in Warteschlange mit Autor; kein Lernstand enthalten | offen |
+| M21 | Lerngruppe (Karten als Paket teilen, Autor, fehlende PDFs) | Paket A → B in Warteschlange mit Autor; kein Lernstand enthalten | erledigt |
 | M22 | Feinschliff (Hilfe, README, Leistung, Geräte-/axe-Tests, `docs/BERICHT_PHASE3.md`) | alles grün, Abschlussbericht | offen |
 
 Nach jedem Meilenstein: `npm run lint && npm run test && npm run test:e2e` grün, kurzer Bericht, Commit.
@@ -434,7 +447,7 @@ Nach jedem Meilenstein: `npm run lint && npm run test && npm run test:e2e` grün
 
 Phase 2 (§6): 2. Migration → `src/db/migration.test.ts` · 3. Regel-Vorschläge mit Seitenangaben →
 
-Phase 3: M16 → `regelimport.test.ts` (Struktur-Testdokument), E2E `regelimport.spec.ts` · M17 → `zeiger.test.ts`, `zeit.test.tsx`, `lernstand.test.ts`, `heute.test.ts`, E2E `haertung.spec.ts`, `bildverdecken.spec.ts` · M18 → `schwerpunkte.test.ts`, E2E `ausbildung.spec.ts` · M19 → `fall.test.ts`, `ki.test.ts`, `komponenten.test.tsx`, E2E `fall.spec.ts`, `ki.spec.ts` · M20 → `ablaufplan.test.ts`, E2E `praxis.spec.ts`
+Phase 3: M16 → `regelimport.test.ts` (Struktur-Testdokument), E2E `regelimport.spec.ts` · M17 → `zeiger.test.ts`, `zeit.test.tsx`, `lernstand.test.ts`, `heute.test.ts`, E2E `haertung.spec.ts`, `bildverdecken.spec.ts` · M18 → `schwerpunkte.test.ts`, E2E `ausbildung.spec.ts` · M19 → `fall.test.ts`, `ki.test.ts`, `komponenten.test.tsx`, E2E `fall.spec.ts`, `ki.spec.ts` · M20 → `ablaufplan.test.ts`, E2E `praxis.spec.ts` · M21 → `teilen.test.ts`, E2E `lerngruppe.spec.ts`
 `regelimport.test.ts`, E2E `regelimport.spec.ts` · M8 → `karten.test.ts`, `rueckgaengig.test.ts`, E2E `editor.spec.ts` · M9 → `bilder.test.ts`, E2E `bildverdecken.spec.ts` · M10 → `suche.test.ts`, E2E `suche.spec.ts` · M11 → `pruefungen.test.ts`, E2E `pruefungen.spec.ts` · M12 → `probeklausur.test.ts`, E2E `probeklausur.spec.ts` · M13 → `statistik.test.ts`, E2E `statistik.spec.ts` · M14 → `ki.test.ts` (Kosten, Budgetgrenze, Monatswechsel, Schema, Schlüssel nicht im Export), E2E `ki.spec.ts` · M15 → `sitzung.test.ts`, `leistung.test.ts`, E2E `feinschliff.spec.ts`
 
 ## Konventionen

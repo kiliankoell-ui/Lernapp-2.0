@@ -183,7 +183,8 @@ test('KI-Prüfer in der mündlichen Simulation und „Fall vorschlagen (KI)“ (
   // Simulation mit KI-Prüfer: Rückfrage, danach Vorschlag der genannten Punkte (bestätigen)
   await page.goto('./#/simulation');
   // Fall ohne SP → keine SP wählen
-  for (const cb of await page.getByTestId('sim-sp').getByRole('checkbox').all()) if (await cb.isChecked()) await cb.click();
+  await expect(page.getByTestId('sim-sp').getByRole('checkbox', { checked: true }).first()).toBeVisible(); // Vorwahl geladen
+  for (const cb of await page.getByTestId('sim-sp').getByRole('checkbox').all()) await cb.uncheck();
   await expect(page.getByTestId('sim-verfuegbar')).toContainText('1 passende Fälle');
   await page.getByLabel(/KI-Prüfer/).click();
   await page.getByRole('button', { name: 'Simulation starten' }).click();

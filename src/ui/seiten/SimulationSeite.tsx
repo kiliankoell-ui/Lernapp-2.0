@@ -149,7 +149,7 @@ function SimulationStart({ pruefungId, art }: { pruefungId?: string; art: FallAr
         {pruefung ? ` Für: ${pruefung.titel}.` : ''}</p>
       <p className="hinweis" role="note">{PATIENTENDATEN_HINWEIS}</p>
       <form className="stapel flaeche" onSubmit={(e) => { e.preventDefault(); starten(); }}>
-        {!reflexion && <fieldset className="feld" data-testid="sim-sp">
+        {!reflexion && sp !== null && <fieldset className="feld" data-testid="sim-sp">
           <legend>Kompetenzschwerpunkte</legend>
           {MUENDLICHE_SP.map((n) => (
             <label key={n} className="schalter">
