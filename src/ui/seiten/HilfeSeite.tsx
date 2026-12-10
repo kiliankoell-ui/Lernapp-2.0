@@ -66,6 +66,9 @@ export function HilfeSeite() {
       <p>Eigene Karten teilen: <a href={link('karten')}>Karten</a> auswählen (oder „Ganzen Lernpfad teilen“) → „Als Kartenpaket
         teilen“. Das Paket enthält nur Karten, nie deinen Lernstand. Die anderen importieren es in der Bibliothek; die Karten warten
         dann mit deinem Namen in „Prüfen“. Nur eigene Karten teilen – Folieninhalte der Schule nicht weitergeben, wenn das nicht erlaubt ist.</p>
+      <p>Gemeinsames Wochenziel: unter <a href={link('erfolge')}>Erfolge</a> eine Gruppe gründen und „Meinen Stand teilen“ – die kleine
+        Datei ist zugleich die Einladung. Die anderen öffnen sie mit „Einladung öffnen“ bzw. „Stand einlesen“. Die App zählt alle Karten
+        der Woche zusammen; es gibt keine Rangliste, geteilt werden nur Name, Woche, Anzahl Karten und Minuten.</p>
     </section>
   );
 }

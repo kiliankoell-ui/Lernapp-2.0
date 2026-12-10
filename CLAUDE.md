@@ -516,6 +516,12 @@ e2e/           Playwright-Tests
   Vorfilter über Eimer (Wortzahl + erste zwei Buchstaben bzw. „alle Wörter bis auf eins“). Sortiert nach „Nochmal“ beider Karten.
   „Anlegen“ erzeugt eine Zuordnungs-Karte „Nicht verwechseln: A oder B?“ (ID `verwechslungen/<hash>`, stabil, Lernpfad
   „Verwechslungsgefahr“ › „Ähnliche Begriffe“, `herkunft: 'regel'`, `vorgeschlagen`); vorhandene bleiben unangetastet.
+- **Lerngruppen-Wochenziel** (2026-12-10, Ideenliste Punkt 8): `src/domain/lerngruppe.ts`, Bereich auf „Erfolge“, Zeile auf „Heute“.
+  Ohne Server: jede Person teilt eine kleine JSON-Datei (`ota-lernapp-lerngruppe` v1: Gruppe {id, name, ziel} + eigener Beitrag {name,
+  woche, bewertungen, minuten, stand}); sie ist zugleich Einladung. Je Name (ohne Groß-/Klein) und Woche gilt der jüngste Stand; der Name
+  statt der Geräte-Kennung, damit iPad und iPhone einer Person zusammenfallen. Angezeigt: Summe zum Ziel und alphabetisch, wer beigetragen
+  hat – keine Einzelzahlen anderer, keine Rangliste. Gruppe nur in `meta.lerngruppe` (lokal, nie im Lernstand); ältere Wochen als die
+  vorige werden beim Speichern aufgeräumt. Teilen in einem Schritt (Datei entsteht synchron, Safari-Nutzeraktion bleibt erhalten).
 - **Wissenspakete** (Kilian, 2026-12-10: „Hintergrundwissen auch aus dem Internet“, „fest in der App“, alle SP, Medizinstudium
   vorbereiten): `wissen/basis.kartenpaket.json` (SP 1–8, je Station ein SP), `wissen/op-praxis.kartenpaket.json` (Instrumente, Lagerung,
   Naht, Notfälle, Sterilgut; Stationen mit SP 1/7/8) und `wissen/vertiefung.kartenpaket.json`
