@@ -726,3 +726,18 @@ a.level-karte:focus-visible { outline: 3px solid var(--akzent); outline-offset: 
 
 /* Lange deutsche Wörter in großen Titeln („Verwechslungsgefahr“) dürfen auf schmalen Bildschirmen trennen statt überzulaufen */
 h1, h2 { hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; }
+
+/* Platzhalter, solange pdf.js nachlädt (erstes Öffnen einer Folie) */
+.pdf-laedt { min-height: 12rem; display: grid; place-items: center; background: var(--flaeche-2); border-radius: var(--radius-klein); }
+
+/* Lernkalender (2026-12-10): Stufen = Blau-Rampe der Statistik, leer = Fläche */
+.kal-stufe-0 { fill: var(--flaeche-2); background: var(--flaeche-2); }
+.kal-stufe-1 { fill: var(--viz-s1); background: var(--viz-s1); }
+.kal-stufe-2 { fill: var(--viz-s2); background: var(--viz-s2); }
+.kal-stufe-3 { fill: var(--viz-s3); background: var(--viz-s3); }
+.kal-stufe-4 { fill: var(--viz-s4); background: var(--viz-s4); }
+.lernkalender rect.aktiv { stroke: var(--text); stroke-width: 2; }
+.kal-fuss { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 1rem; margin-top: 0.35rem; }
+.kal-legende { display: inline-flex; align-items: center; gap: 3px; }
+.kal-legende i { display: inline-block; width: 11px; height: 11px; border-radius: 2px; }
+.kal-legende i.kal-stufe-0 { outline: 1px solid var(--rand); }

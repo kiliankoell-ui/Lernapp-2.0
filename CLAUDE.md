@@ -543,6 +543,21 @@ e2e/           Playwright-Tests
   aus der Cloud nicht prüfbar waren. E2E: Fixture `mitWissen` (Standard aus; sonst setzt ein Init-Skript `ota-ohne-wissen`).
   Inhalte ändern → Quelle prüfen, `WISSEN_STAND` erhöhen, `src/domain/wissen.test.ts` muss grün bleiben.
 
+- **Nachtschicht 2026-12-11** (Kilian: „Entwickel weiter bis morgen früh“; ohne Rückfrage entschieden, nicht gemergt):
+  - **Ladezeit:** pdf.js (`PdfSeite` → lazy `PdfSeiteInhalt`, `pdfImport`/`LoeschenBereich` per `import()`) und alle selten genutzten
+    Seiten (`React.lazy` in `App.tsx`) laden bei Bedarf. Eager bleiben Heute, Lernen, Prüfen, Lernpfad, Bibliothek, Mehr. Start-Paket
+    1.313 → 705 kB (gzip 403 → 226 kB). Alle Teile stehen im Workbox-Precache (offline weiter vollständig).
+  - **Lernkalender** (`src/domain/lernkalender.ts`, Karte auf „Erfolge“): letzte 26 Wochen Mo–So, Stufe nach Lernzeit relativ zum
+    Tagesziel (1 < ½ Ziel, 2 < Ziel, 3 ≥ Ziel, 4 ≥ 2 × Ziel), Farben = Blau-Rampe der Statistik, Antippen zeigt den Tag, „Als Tabelle“
+    je Woche. Lernzeit inkl. zurückgenommener Bewertungen (wie „Heute“).
+  - **Vorlesen** (`src/domain/vorlesen.ts`, Knopf neben „Quelle“): `speechSynthesis` nur mit deutscher Stimme `localService` – sonst
+    kein Knopf (Netzstimmen würden Kartentext an Server schicken). Vor dem Aufdecken nur die Frage (Lücke = „Lücke“), danach mit Antwort;
+    Kartenwechsel/Aufdecken beendet das Vorlesen.
+  - **Lerngruppe:** Beitritt ohne Gerätenamen → „Ich“, mit dem Namen der einladenden Person → „<Name> 2“ (sonst galt deren Stand als eigener).
+  - **Wissenspaket Grundlagen** +10 Karten (SP 2: Blutleere/-sperre, Probenversand, Pneumoperitoneum; SP 7: 4 H und HITS, Defibrillation,
+    Brandschutzordnung, Notfall-Kommunikation; SP 8: Reinigung/Desinfektion/Sterilisation, Asepsis/Antisepsis, chirurgische Händedesinfektion),
+    `WISSEN_STAND = '2026-12-11.1'`.
+
 ## Meilensteine (Bauauftrag §9)
 
 | Nr. | Inhalt | Fertig, wenn | Stand |
