@@ -1,0 +1,1215 @@
+{
+ "format": "ota-lernapp-kartenpaket",
+ "version": 1,
+ "paket": {
+  "id": "wissen-ota-basis",
+  "titel": "Wissenspaket OTA – Grundlagen",
+  "erstellt": "2026-12-10",
+  "autor": "OTA-Lern-App"
+ },
+ "lernpfad": {
+  "id": "wissen-ota-basis",
+  "titel": "Wissen OTA – Grundlagen",
+  "schwerpunkte": [],
+  "stationen": [
+   {
+    "id": "sp1",
+    "titel": "SP 1 · Arbeiten im OP",
+    "reihenfolge": 1,
+    "schwerpunkte": [
+     1
+    ]
+   },
+   {
+    "id": "sp2",
+    "titel": "SP 2 · Diagnostik und Therapie",
+    "reihenfolge": 2,
+    "schwerpunkte": [
+     2
+    ]
+   },
+   {
+    "id": "sp3",
+    "titel": "SP 3 · Im Team",
+    "reihenfolge": 3,
+    "schwerpunkte": [
+     3
+    ]
+   },
+   {
+    "id": "sp4",
+    "titel": "SP 4 · Beruf und Ich",
+    "reihenfolge": 4,
+    "schwerpunkte": [
+     4
+    ]
+   },
+   {
+    "id": "sp5",
+    "titel": "SP 5 · Recht und Qualität",
+    "reihenfolge": 5,
+    "schwerpunkte": [
+     5
+    ]
+   },
+   {
+    "id": "sp6",
+    "titel": "SP 6 · Kommunikation",
+    "reihenfolge": 6,
+    "schwerpunkte": [
+     6
+    ]
+   },
+   {
+    "id": "sp7",
+    "titel": "SP 7 · Notfälle",
+    "reihenfolge": 7,
+    "schwerpunkte": [
+     7
+    ]
+   },
+   {
+    "id": "sp8",
+    "titel": "SP 8 · Hygiene",
+    "reihenfolge": 8,
+    "schwerpunkte": [
+     8
+    ]
+   }
+  ]
+ },
+ "karten": [
+  {
+   "id": "sp1-01",
+   "station": "sp1",
+   "typ": "reihenfolge",
+   "vorne": "Bringe die drei Phasen der WHO-Checkliste „Sichere Chirurgie“ in die richtige Reihenfolge.",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "elemente": [
+    "Sign In – vor der Narkoseeinleitung",
+    "Team Time Out – vor dem Hautschnitt",
+    "Sign Out – bevor der Patient den OP verlässt"
+   ],
+   "hintergrund": "Die WHO veröffentlichte die Checkliste 2009 im Programm „Safe Surgery Saves Lives“. Sie hat 19 Punkte in drei Phasen. In Studien sanken Komplikationen und Sterblichkeit deutlich, wenn das Team sie wirklich gemeinsam durchgeht – nicht nur abhakt.",
+   "quellen": [
+    {
+     "titel": "WHO: Surgical Safety Checklist, Implementation Manual 2009",
+     "url": "https://www.who.int/publications/i/item/9789241598590"
+    },
+    {
+     "titel": "WHO: Safe Surgery – Tool and Resources",
+     "url": "https://www.who.int/teams/integrated-health-services/patient-safety/research/safe-surgery/tool-and-resources"
+    }
+   ]
+  },
+  {
+   "id": "sp1-02",
+   "station": "sp1",
+   "typ": "basic",
+   "vorne": "Was wird beim Team Time Out vor dem Hautschnitt bestätigt?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Patient, Eingriff, Eingriffsort/Seite – alle Teammitglieder stellen sich vor; erwartete kritische Ereignisse (Operateur, Anästhesie, OP-Pflege) und Antibiotikaprophylaxe werden angesprochen.",
+   "hintergrund": "Das Time Out ist die letzte Sicherheitsbarriere gegen Verwechslungen. Jede Person im Raum darf und soll „Stopp“ sagen, wenn etwas nicht stimmt.",
+   "quellen": [
+    {
+     "titel": "WHO: Surgical Safety Checklist, Implementation Manual 2009",
+     "url": "https://www.who.int/publications/i/item/9789241598590"
+    }
+   ]
+  },
+  {
+   "id": "sp1-03",
+   "station": "sp1",
+   "typ": "basic",
+   "vorne": "Wann wird im OP gezählt (Zählkontrolle von Tüchern, Kompressen, Nadeln, Instrumenten)?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Vor Beginn des Eingriffs, vor dem Verschluss einer Körperhöhle, vor dem Hautverschluss – zusätzlich bei jedem Personalwechsel am Instrumentiertisch. Das Ergebnis wird dokumentiert.",
+   "hintergrund": "Zurückgelassene Fremdkörper („Retained Surgical Items“) gelten als vermeidbares Ereignis. Gezählt wird laut und gemeinsam (Instrumentierende + Springer). Die genaue Vorgabe steht im Klinikstandard.",
+   "quellen": [
+    {
+     "titel": "WHO: Surgical Safety Checklist, Implementation Manual 2009",
+     "url": "https://www.who.int/publications/i/item/9789241598590"
+    }
+   ]
+  },
+  {
+   "id": "sp1-04",
+   "station": "sp1",
+   "typ": "zuordnung",
+   "vorne": "Ordne der Lagerung den besonders gefährdeten Nerv zu.",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "paare": [
+    {
+     "element": "Rückenlage, Arm am Ellenbogen aufliegend",
+     "gruppe": "N. ulnaris"
+    },
+    {
+     "element": "Arm über 90° ausgelagert",
+     "gruppe": "Plexus brachialis"
+    },
+    {
+     "element": "Steinschnittlage, Druck am Fibulaköpfchen",
+     "gruppe": "N. fibularis (peroneus) communis"
+    }
+   ],
+   "hintergrund": "Lagerungsschäden entstehen durch Druck oder Zug über längere Zeit – die Patientin spürt in Narkose nichts. Deshalb: Polstern, Arme nicht über 90° abspreizen, Lagerung nach jedem Umlagern kontrollieren und dokumentieren.",
+   "wortherkunft": "Nervus ulnaris: lat. ulna = Elle. Fibula: lat. „Spange, Fibel“ (Wadenbein). Plexus: lat. „Geflecht“.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Lagerungsschaden",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Lagerungsschaden"
+    }
+   ]
+  },
+  {
+   "id": "sp1-05",
+   "station": "sp1",
+   "typ": "basic",
+   "vorne": "Wo klebt man die Neutralelektrode bei monopolarer HF-Chirurgie?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Möglichst nah am OP-Gebiet, auf gut durchblutete Muskulatur (z. B. Oberarm, Oberschenkel), ganzflächig, mit der langen Seite zum OP-Gebiet – nicht auf Knochenvorsprünge, Narben, behaarte Haut oder über Metallimplantate.",
+   "hintergrund": "Der Strom fließt vom Instrument durch den Körper zur Neutralelektrode zurück. Liegt sie nur teilweise an, steigt dort die Stromdichte – es drohen Verbrennungen. Bei bipolarer Technik fließt der Strom nur zwischen den beiden Branchen der Pinzette; eine Neutralelektrode ist nicht nötig.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Hochfrequenzchirurgie",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Hochfrequenzchirurgie"
+    }
+   ]
+  },
+  {
+   "id": "sp1-06",
+   "station": "sp1",
+   "typ": "zuordnung",
+   "vorne": "Monopolar oder bipolar?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "paare": [
+    {
+     "element": "Strom fließt durch den Körper zur Neutralelektrode",
+     "gruppe": "monopolar"
+    },
+    {
+     "element": "Strom fließt nur zwischen den Pinzettenspitzen",
+     "gruppe": "bipolar"
+    },
+    {
+     "element": "Geeigneter bei Herzschrittmacher und an feinen Strukturen",
+     "gruppe": "bipolar"
+    },
+    {
+     "element": "Schneiden und flächiges Koagulieren",
+     "gruppe": "monopolar"
+    }
+   ],
+   "quellen": [
+    {
+     "titel": "Wikipedia: Hochfrequenzchirurgie",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Hochfrequenzchirurgie"
+    }
+   ]
+  },
+  {
+   "id": "sp1-07",
+   "station": "sp1",
+   "typ": "cloze",
+   "vorne": "Bei Nahtmaterial nach USP ist ein Faden der Stärke {{c1::6-0}} dünner als einer der Stärke {{c2::2-0}}: Je mehr Nullen, desto {{c3::dünner}}.",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hintergrund": "USP steht für United States Pharmacopeia. Daneben gibt es die metrische Angabe (EP): 1 metric = 0,1 mm Durchmesser.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Chirurgisches Nahtmaterial",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Chirurgisches%20Nahtmaterial"
+    }
+   ]
+  },
+  {
+   "id": "sp1-08",
+   "station": "sp1",
+   "typ": "zuordnung",
+   "vorne": "Resorbierbar oder nicht resorbierbar?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "paare": [
+    {
+     "element": "Polyglactin 910",
+     "gruppe": "resorbierbar"
+    },
+    {
+     "element": "Polydioxanon",
+     "gruppe": "resorbierbar"
+    },
+    {
+     "element": "Polypropylen",
+     "gruppe": "nicht resorbierbar"
+    },
+    {
+     "element": "Polyester",
+     "gruppe": "nicht resorbierbar"
+    }
+   ],
+   "hintergrund": "Resorbierbare Fäden werden vom Körper abgebaut (meist durch Hydrolyse) und eignen sich für Subkutannähte oder Darmanastomosen. Nicht resorbierbare bleiben dauerhaft – z. B. für Gefäßnähte und Netzfixierung – oder werden als Hautnaht gezogen.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Chirurgisches Nahtmaterial",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Chirurgisches%20Nahtmaterial"
+    }
+   ]
+  },
+  {
+   "id": "sp1-09",
+   "station": "sp1",
+   "typ": "basic",
+   "vorne": "Was ist der Unterschied zwischen Blutleere und Blutsperre?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Blutleere: Die Extremität wird vor dem Aufpumpen der Manschette ausgewickelt (z. B. Esmarch-Binde) – das Gebiet ist nahezu blutfrei. Blutsperre: nur Hochlagern, dann Aufpumpen ohne Auswickeln – es bleibt etwas Blut im Gewebe (z. B. bei Infektion oder Tumor).",
+   "hintergrund": "In beiden Fällen werden Beginn, Druck und Dauer dokumentiert, weil zu lange Ischämie Nerven und Muskeln schädigt.",
+   "wortherkunft": "Esmarch: Friedrich von Esmarch (1823–1908), Kieler Chirurg.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Blutleere",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Blutleere"
+    }
+   ]
+  },
+  {
+   "id": "sp1-10",
+   "station": "sp1",
+   "typ": "basic",
+   "vorne": "Mit welchem Gas wird bei der Laparoskopie das Pneumoperitoneum angelegt – und warum?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Mit Kohlendioxid (CO₂): nicht brennbar und gut im Blut löslich, wird über die Lunge abgeatmet (geringeres Embolierisiko als Luft).",
+   "hintergrund": "Beim Erwachsenen werden meist 12–15 mmHg intraabdomineller Druck eingestellt; zu hoher Druck behindert den venösen Rückstrom und die Beatmung.",
+   "wortherkunft": "Laparoskopie: gr. lapara = Flanke, Weiche + skopein = betrachten. Pneuma = Luft, Peritoneum = Bauchfell.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Pneumoperitoneum",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Pneumoperitoneum"
+    }
+   ]
+  },
+  {
+   "id": "sp1-11",
+   "station": "sp1",
+   "typ": "basic",
+   "vorne": "Welche Bereiche eines sterilen OP-Kittels gelten nach dem Anziehen als steril?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Vorderseite von der Brust bis etwa zur Tischhöhe und die Ärmel bis knapp oberhalb des Ellenbogens. Rücken, Schultern, Achseln und alles unterhalb der Tischkante gelten als unsteril.",
+   "hintergrund": "Deshalb halten Instrumentierende die Hände über Tischhöhe und vor dem Körper und gehen Rücken an Rücken aneinander vorbei.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Asepsis",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Asepsis"
+    }
+   ],
+   "wortherkunft": "Asepsis: gr. a- = nicht + sēpsis = Fäulnis."
+  },
+  {
+   "id": "sp2-01",
+   "station": "sp2",
+   "typ": "basic",
+   "vorne": "Wie wird ein Präparat für den Schnellschnitt verschickt?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Nativ, also ohne Formalin, sofort und gut beschriftet in die Pathologie – meist mit Telefonnummer des OPs für das Ergebnis.",
+   "hintergrund": "Beim Schnellschnitt wird das Gewebe gefroren und in Minuten beurteilt, z. B. ob ein Schnittrand tumorfrei ist. Formalin würde das Gewebe fixieren und das Gefrieren stören. Routine-Präparate kommen dagegen in gepufferte 4-%-Formaldehydlösung.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Schnellschnitt",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Schnellschnitt"
+    }
+   ]
+  },
+  {
+   "id": "sp2-02",
+   "station": "sp2",
+   "typ": "basic",
+   "vorne": "Was gehört auf jedes Präparategefäß?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Patientenidentifikation (Etikett), Art und Entnahmeort des Gewebes inkl. Seite, Datum – passend zum Begleitschein; Fixierlösung angeben.",
+   "hintergrund": "Verwechselte oder unbeschriftete Präparate können Fehldiagnosen und unnötige Eingriffe auslösen. Beschriftet wird sofort, nicht „gesammelt am Ende“.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Pathologie",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Pathologie"
+    }
+   ]
+  },
+  {
+   "id": "sp2-03",
+   "station": "sp2",
+   "typ": "cloze",
+   "vorne": "Strahlenschutz im OP: {{c1::Abstand}} halten, {{c2::Abschirmung}} tragen (Bleischürze, Schilddrüsenschutz), {{c3::Aufenthaltsdauer}} im Strahlenfeld kurz halten.",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hintergrund": "Die Dosis nimmt mit dem Quadrat des Abstands ab: doppelter Abstand – nur noch ein Viertel der Streustrahlung. Die meiste Streustrahlung entsteht am Patienten, nicht am Gerät.",
+   "quellen": [
+    {
+     "titel": "Strahlenschutzverordnung",
+     "url": "https://www.gesetze-im-internet.de/strlschv_2018/"
+    },
+    {
+     "titel": "Wikipedia: Strahlenschutz",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Strahlenschutz"
+    }
+   ]
+  },
+  {
+   "id": "sp2-04",
+   "station": "sp2",
+   "typ": "basic",
+   "vorne": "Wie wird ein Medikament am sterilen Tisch sicher angereicht?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Ampulle zeigen, Name und Konzentration laut vorlesen lassen und wiederholen (Vier-Augen-Prinzip), Spritze bzw. Schale sofort beschriften; unbeschriftete Spritzen nicht verwenden.",
+   "hintergrund": "Auf dem Instrumentiertisch liegen oft mehrere klare Flüssigkeiten (Lokalanästhetikum, Kochsalz, Kontrastmittel). Verwechslungen gehören zu den häufigsten vermeidbaren Medikationsfehlern.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Medikationsfehler",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Medikationsfehler"
+    }
+   ]
+  },
+  {
+   "id": "sp2-05",
+   "station": "sp2",
+   "typ": "reihenfolge",
+   "vorne": "Ordne die Phasen der Wundheilung.",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "elemente": [
+    "Exsudative Phase (Entzündung, Blutstillung)",
+    "Proliferative Phase (Granulationsgewebe)",
+    "Reparative Phase (Epithelisierung, Narbenumbau)"
+   ],
+   "hintergrund": "Die Entzündungsphase dauert etwa die ersten Tage; danach bildet sich Granulationsgewebe. Der Narbenumbau kann Monate bis über ein Jahr dauern – die Narbe erreicht nie die volle Reißfestigkeit der Haut.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Wundheilung",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Wundheilung"
+    }
+   ]
+  },
+  {
+   "id": "sp2-06",
+   "station": "sp2",
+   "typ": "zuordnung",
+   "vorne": "Primäre oder sekundäre Wundheilung?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "paare": [
+    {
+     "element": "Glatte, adaptierte Schnittwunde",
+     "gruppe": "primär"
+    },
+    {
+     "element": "Infizierte, offen behandelte Wunde",
+     "gruppe": "sekundär"
+    },
+    {
+     "element": "Heilt mit schmaler Narbe",
+     "gruppe": "primär"
+    },
+    {
+     "element": "Defekt füllt sich mit Granulationsgewebe",
+     "gruppe": "sekundär"
+    }
+   ],
+   "quellen": [
+    {
+     "titel": "Wikipedia: Wundheilung",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Wundheilung"
+    }
+   ],
+   "wortherkunft": "Granulation: lat. granulum = Körnchen (das Gewebe sieht körnig aus)."
+  },
+  {
+   "id": "sp2-07",
+   "station": "sp2",
+   "typ": "basic",
+   "vorne": "Wer führt den AB0-Identitätstest (Bedside-Test) vor einer Bluttransfusion durch – und wann?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Die transfundierende Ärztin bzw. der Arzt (oder unter ihrer direkten Aufsicht), unmittelbar vor der Transfusion am Patienten; das Ergebnis wird dokumentiert.",
+   "hintergrund": "Der Test prüft die AB0-Blutgruppe des Empfängers direkt am Bett. Verwechslungen von Blutkonserven sind selten, aber lebensgefährlich (hämolytische Transfusionsreaktion).",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Bedside-Test",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Bedside-Test"
+    }
+   ]
+  },
+  {
+   "id": "sp2-08",
+   "station": "sp2",
+   "typ": "basic",
+   "vorne": "Wie funktioniert eine Redon-Drainage?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Geschlossene Saugdrainage: Eine Vakuumflasche erzeugt Unterdruck und zieht Wundsekret ab; so legen sich die Wundflächen aneinander und Hämatome werden vermieden.",
+   "hintergrund": "Menge und Aussehen des Sekrets werden dokumentiert. Bei vollem Vakuum-Verlust (Flasche „voll“) wirkt sie nicht mehr.",
+   "wortherkunft": "Benannt nach dem französischen Chirurgen Henri Redon.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Redon-Drainage",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Redon-Drainage"
+    }
+   ]
+  },
+  {
+   "id": "sp3-01",
+   "station": "sp3",
+   "typ": "reihenfolge",
+   "vorne": "Ordne die Schritte einer Übergabe nach SBAR.",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "elemente": [
+    "Situation – was ist jetzt los?",
+    "Background – Vorgeschichte, Eingriff",
+    "Assessment – meine Einschätzung",
+    "Recommendation – was empfehle ich, was braucht es?"
+   ],
+   "hintergrund": "SBAR stammt aus der US-Marine und wurde für die Medizin übernommen. Eine feste Struktur verhindert, dass bei Übergaben (z. B. OP → Aufwachraum) Wichtiges verloren geht.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: SBAR",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=SBAR"
+    }
+   ]
+  },
+  {
+   "id": "sp3-02",
+   "station": "sp3",
+   "typ": "basic",
+   "vorne": "Was ist „Closed-Loop-Kommunikation“?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Eine Anweisung wird an eine benannte Person gerichtet, diese wiederholt sie laut und meldet die Ausführung zurück („Adrenalin 1 mg gegeben“).",
+   "hintergrund": "Die geschlossene Schleife stellt sicher, dass die Botschaft angekommen und richtig verstanden ist – besonders wichtig in Notfällen und bei Lärm im OP.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Crew Resource Management",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Crew%20Resource%20Management"
+    }
+   ]
+  },
+  {
+   "id": "sp3-03",
+   "station": "sp3",
+   "typ": "basic",
+   "vorne": "Wofür steht CIRS – und was ist das Besondere?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Critical Incident Reporting System: Beinahe-Fehler und kritische Ereignisse werden anonym und sanktionsfrei gemeldet, damit das Team aus ihnen lernt.",
+   "hintergrund": "Die Idee kommt aus der Luftfahrt: Viele kleine Beinahe-Ereignisse gehen einem schweren Unfall voraus. Wer sie meldet, hilft, Abläufe sicherer zu machen – es geht um Systeme, nicht um Schuld.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Critical Incident Reporting System",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Critical%20Incident%20Reporting%20System"
+    }
+   ]
+  },
+  {
+   "id": "sp3-04",
+   "station": "sp3",
+   "typ": "basic",
+   "vorne": "Welche Aufgaben hat die Springerin bzw. der Springer im OP?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Unsterile Assistenz: Materialien steril anreichen, Geräte bedienen, Lagerung mitkontrollieren, Zählkontrolle mitführen, Präparate versorgen, dokumentieren, Kontakt nach außen halten.",
+   "hintergrund": "Ohne den Springer könnte das sterile Team den Tisch nicht verlassen. Gute Absprache zwischen beiden spart Zeit und verhindert Kontaminationen.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Operationstechnischer Assistent",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Operationstechnischer%20Assistent"
+    }
+   ]
+  },
+  {
+   "id": "sp4-01",
+   "station": "sp4",
+   "typ": "basic",
+   "vorne": "Wie lange dauert die OTA-Ausbildung, und wie ist sie aufgeteilt?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Drei Jahre in Vollzeit (in Teilzeit bis zu fünf Jahre): mindestens 2 100 Stunden theoretischer und praktischer Unterricht und mindestens 2 500 Stunden praktische Ausbildung.",
+   "hintergrund": "Seit dem 1. Januar 2022 ist die Ausbildung bundesweit durch das ATA-OTA-Gesetz und die Ausbildungs- und Prüfungsverordnung geregelt. Die Berufsbezeichnung ist geschützt.",
+   "quellen": [
+    {
+     "titel": "ATA-OTA-Gesetz (gesetze-im-internet.de)",
+     "url": "https://www.gesetze-im-internet.de/ata-ota-g/"
+    },
+    {
+     "titel": "ATA-OTA-APrV (gesetze-im-internet.de)",
+     "url": "https://www.gesetze-im-internet.de/ata-ota-aprv/BJNR229510020.html"
+    }
+   ]
+  },
+  {
+   "id": "sp4-02",
+   "station": "sp4",
+   "typ": "basic",
+   "vorne": "Was bedeutet „Second Victim“?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Fachpersonen, die nach einem Fehler oder einem schweren Zwischenfall selbst seelisch belastet sind (Schuld, Schlafstörungen, Angst) – sie brauchen Unterstützung, z. B. kollegiale Gespräche.",
+   "hintergrund": "Der Begriff stammt vom US-Arzt Albert Wu (2000). Das erste Opfer ist der Patient – das zweite das Team. Viele Kliniken haben dafür Peer-Support-Programme.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Second Victim",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Second%20Victim"
+    }
+   ]
+  },
+  {
+   "id": "sp4-03",
+   "station": "sp4",
+   "typ": "basic",
+   "vorne": "Warum ist Reflexion nach einem schwierigen OP-Tag sinnvoll?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Erlebtes wird geordnet und verstanden; man erkennt, was gut lief und was man ändern will – das schützt vor Überforderung und macht sicherer.",
+   "hintergrund": "Ein bekanntes Modell ist der Reflexionszyklus nach Gibbs: Beschreibung – Gefühle – Bewertung – Analyse – Schlussfolgerung – Aktionsplan. In der mündlichen Prüfung (SP 4) wird genau diese Fähigkeit abgefragt.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Reflexionszyklus Gibbs",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Reflexionszyklus%20Gibbs"
+    }
+   ]
+  },
+  {
+   "id": "sp5-01",
+   "station": "sp5",
+   "typ": "basic",
+   "vorne": "Welche Voraussetzungen braucht eine wirksame Einwilligung in eine Operation?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Einwilligungsfähigkeit, vorherige ordnungsgemäße Aufklärung (mündlich, rechtzeitig, verständlich, durch eine fachkundige Person) und freie Entscheidung. Ohne Einwilligung ist der Eingriff eine Körperverletzung.",
+   "quellen": [
+    {
+     "titel": "BGB § 630d Einwilligung",
+     "url": "https://www.gesetze-im-internet.de/bgb/__630d.html"
+    },
+    {
+     "titel": "BGB § 630e Aufklärung",
+     "url": "https://www.gesetze-im-internet.de/bgb/__630e.html"
+    }
+   ]
+  },
+  {
+   "id": "sp5-02",
+   "station": "sp5",
+   "typ": "cloze",
+   "vorne": "Die Patientenakte muss nach Abschluss der Behandlung mindestens {{c1::zehn}} Jahre aufbewahrt werden (§ 630f BGB).",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hintergrund": "Was nicht dokumentiert ist, gilt im Streitfall als nicht gemacht. Deshalb gehören Zählkontrolle, Lagerung, Blutsperrezeiten und Implantate in die OP-Dokumentation.",
+   "quellen": [
+    {
+     "titel": "BGB § 630f Dokumentation",
+     "url": "https://www.gesetze-im-internet.de/bgb/__630f.html"
+    }
+   ]
+  },
+  {
+   "id": "sp5-03",
+   "station": "sp5",
+   "typ": "zuordnung",
+   "vorne": "Wer trägt welche Verantwortung bei der Delegation?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "paare": [
+    {
+     "element": "Die Ärztin ordnet eine Maßnahme an",
+     "gruppe": "Anordnungsverantwortung"
+    },
+    {
+     "element": "Die OTA führt die Maßnahme fachgerecht aus",
+     "gruppe": "Durchführungsverantwortung"
+    },
+    {
+     "element": "Eine Aufgabe übernehmen, der man nicht gewachsen ist",
+     "gruppe": "Übernahmeverschulden"
+    }
+   ],
+   "hintergrund": "Wer merkt, dass er eine angeordnete Tätigkeit nicht sicher beherrscht, muss das sagen und darf sie ablehnen – sonst haftet er selbst.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Delegation ärztlicher Leistungen",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Delegation%20%C3%A4rztlicher%20Leistungen"
+    }
+   ]
+  },
+  {
+   "id": "sp5-04",
+   "station": "sp5",
+   "typ": "basic",
+   "vorne": "Wo ist die Schweigepflicht geregelt, und gilt sie auch für OTA?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "§ 203 StGB – ja, sie gilt für alle Angehörigen von Heilberufen mit staatlich geregelter Ausbildung und für Auszubildende.",
+   "hintergrund": "Auch scheinbar harmlose Details (wer heute operiert wurde) fallen darunter. Fotos aus dem OP gehören nie aufs private Handy.",
+   "quellen": [
+    {
+     "titel": "StGB § 203 Verletzung von Privatgeheimnissen",
+     "url": "https://www.gesetze-im-internet.de/stgb/__203.html"
+    }
+   ]
+  },
+  {
+   "id": "sp5-05",
+   "station": "sp5",
+   "typ": "reihenfolge",
+   "vorne": "Ordne die Schritte des PDCA-Zyklus (Qualitätsmanagement).",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "elemente": [
+    "Plan – planen",
+    "Do – umsetzen",
+    "Check – überprüfen",
+    "Act – verbessern und festschreiben"
+   ],
+   "wortherkunft": "Auch „Deming-Kreis“ nach dem US-Statistiker W. Edwards Deming.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Demingkreis",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Demingkreis"
+    }
+   ]
+  },
+  {
+   "id": "sp5-06",
+   "station": "sp5",
+   "typ": "basic",
+   "vorne": "Wer darf ein Medizinprodukt (z. B. ein HF-Gerät) anwenden?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Nur, wer die nötige Ausbildung oder Kenntnis und Erfahrung hat – bei aktiven Medizinprodukten der Anlage 1 MPBetreibV zusätzlich nach dokumentierter Einweisung.",
+   "hintergrund": "Die Einweisung wird im Gerätebuch bzw. Medizinproduktebuch festgehalten. Vor jeder Anwendung: Funktionsprüfung und Sichtkontrolle.",
+   "quellen": [
+    {
+     "titel": "Medizinprodukte-Betreiberverordnung",
+     "url": "https://www.gesetze-im-internet.de/mpbetreibv/"
+    }
+   ]
+  },
+  {
+   "id": "sp6-01",
+   "station": "sp6",
+   "typ": "zuordnung",
+   "vorne": "Vier-Seiten-Modell (Schulz von Thun): Der Patient sagt „Mir ist kalt.“ Welche Seite ist gemeint?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "paare": [
+    {
+     "element": "Die Temperatur im OP ist niedrig.",
+     "gruppe": "Sachinhalt"
+    },
+    {
+     "element": "Ich fühle mich unwohl und ausgeliefert.",
+     "gruppe": "Selbstkundgabe"
+    },
+    {
+     "element": "Du kümmerst dich doch um mich, oder?",
+     "gruppe": "Beziehung"
+    },
+    {
+     "element": "Bitte gib mir eine Decke.",
+     "gruppe": "Appell"
+    }
+   ],
+   "hintergrund": "Jede Nachricht hat vier Seiten – und der Empfänger hört mit „vier Ohren“. Missverständnisse entstehen oft, wenn jemand nur ein Ohr benutzt.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Vier-Seiten-Modell",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Vier-Seiten-Modell"
+    }
+   ]
+  },
+  {
+   "id": "sp6-02",
+   "station": "sp6",
+   "typ": "basic",
+   "vorne": "Was hilft einer ängstlichen Patientin in der Einleitung?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Sich mit Namen und Funktion vorstellen, ruhig und in kurzen Sätzen sagen, was als Nächstes passiert, Fragen zulassen, Blickkontakt und – wenn passend – Berührung; Wärme und Intimsphäre wahren.",
+   "hintergrund": "Präoperative Angst ist häufig. Offene Fragen („Was beschäftigt Sie gerade?“) und aktives Zuhören wirken oft mehr als Beruhigungsfloskeln wie „Keine Sorge“.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Aktives Zuhören",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Aktives%20Zuh%C3%B6ren"
+    }
+   ]
+  },
+  {
+   "id": "sp6-03",
+   "station": "sp6",
+   "typ": "basic",
+   "vorne": "Wie lautet Watzlawicks erstes Axiom?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "„Man kann nicht nicht kommunizieren.“ – Auch Schweigen, Mimik und Körperhaltung senden Botschaften.",
+   "hintergrund": "Gerade im OP, wo Patienten vieles nur halb mitbekommen, wirken Gespräche über ihren Kopf hinweg und Gesten stark.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Paul Watzlawick",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Paul%20Watzlawick"
+    }
+   ]
+  },
+  {
+   "id": "sp7-01",
+   "station": "sp7",
+   "typ": "basic",
+   "vorne": "Erwachsenen-Reanimation: Verhältnis, Frequenz und Tiefe der Thoraxkompressionen?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "30 Kompressionen : 2 Beatmungen, 100–120 pro Minute, 5–6 cm tief, Mitte des Brustkorbs; Unterbrechungen minimieren, früh defibrillieren.",
+   "hintergrund": "Die Leitlinien des European Resuscitation Council werden alle fünf Jahre aktualisiert (zuletzt 2025); in Deutschland übersetzt und verbreitet sie der German Resuscitation Council.",
+   "quellen": [
+    {
+     "titel": "GRC: Reanimationsleitlinien 2025 kompakt",
+     "url": "https://www.grc-org.de/files/Contentpages/document/LeitlinienKompakt2025_22.10.2025.pdf"
+    }
+   ]
+  },
+  {
+   "id": "sp7-02",
+   "station": "sp7",
+   "typ": "reihenfolge",
+   "vorne": "Ordne das ABCDE-Schema der Notfalleinschätzung.",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "elemente": [
+    "A – Airway (Atemweg)",
+    "B – Breathing (Atmung)",
+    "C – Circulation (Kreislauf)",
+    "D – Disability (Neurologie)",
+    "E – Exposure/Environment (Untersuchung, Wärmeerhalt)"
+   ],
+   "hintergrund": "Was zuerst tötet, wird zuerst behandelt: Ein verlegter Atemweg ist schneller tödlich als eine Blutung. Nach jeder Maßnahme beginnt man wieder bei A.",
+   "quellen": [
+    {
+     "titel": "GRC: Reanimationsleitlinien 2025 kompakt",
+     "url": "https://www.grc-org.de/files/Contentpages/document/LeitlinienKompakt2025_22.10.2025.pdf"
+    },
+    {
+     "titel": "Wikipedia: ABCDE-Schema",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=ABCDE-Schema"
+    }
+   ]
+  },
+  {
+   "id": "sp7-03",
+   "station": "sp7",
+   "typ": "basic",
+   "vorne": "Maligne Hyperthermie: Auslöser, frühes Zeichen, Gegenmittel?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Auslöser: volatile Anästhetika und Succinylcholin. Frühes Zeichen: unerklärlicher Anstieg des endexspiratorischen CO₂, Tachykardie, Muskelrigor (Temperaturanstieg oft erst später). Gegenmittel: Dantrolen.",
+   "hintergrund": "Eine seltene, erbliche Störung des Kalziumhaushalts der Skelettmuskulatur. Jeder OP-Bereich mit Narkosen muss Dantrolen schnell verfügbar haben.",
+   "wortherkunft": "Hyperthermie: gr. hyper = über + thermē = Wärme.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Maligne Hyperthermie",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Maligne%20Hyperthermie"
+    }
+   ]
+  },
+  {
+   "id": "sp7-04",
+   "station": "sp7",
+   "typ": "basic",
+   "vorne": "Welche drei Dinge braucht ein Brand im OP (Feuerdreieck)?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Brennstoff (z. B. Abdecktücher, alkoholische Desinfektion), Sauerstoff (Oxidationsmittel) und eine Zündquelle (HF-Chirurgie, Laser).",
+   "hintergrund": "Vorbeugung: alkoholische Hautdesinfektion vollständig abtrocknen lassen, keine Pfützen unter dem Patienten, Sauerstoffanreicherung unter den Tüchern vermeiden, HF-Instrumente im Köcher ablegen.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Verbrennungsdreieck",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Verbrennungsdreieck"
+    }
+   ]
+  },
+  {
+   "id": "sp7-05",
+   "station": "sp7",
+   "typ": "zuordnung",
+   "vorne": "Sichtungskategorien beim Massenanfall von Verletzten (MANV):",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "paare": [
+    {
+     "element": "Akute vitale Bedrohung – Sofortbehandlung",
+     "gruppe": "T1 rot"
+    },
+    {
+     "element": "Schwer verletzt – aufgeschobene Behandlung",
+     "gruppe": "T2 gelb"
+    },
+    {
+     "element": "Leicht verletzt – spätere Behandlung",
+     "gruppe": "T3 grün"
+    },
+    {
+     "element": "Ohne Überlebenschance – betreuende Behandlung",
+     "gruppe": "T4 blau"
+    }
+   ],
+   "wortherkunft": "Triage: frz. trier = sortieren, auslesen.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Triage",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Triage"
+    }
+   ]
+  },
+  {
+   "id": "sp7-06",
+   "station": "sp7",
+   "typ": "basic",
+   "vorne": "Welches Medikament ist bei Anaphylaxie das wichtigste?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Adrenalin – dazu Allergen stoppen, Sauerstoff, Volumen, Lagerung; Antihistaminika und Kortison sind nur Ergänzung.",
+   "wortherkunft": "Anaphylaxie: gr. ana = gegen + phylaxis = Schutz – eine Reaktion „gegen den Schutz“.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Anaphylaxie",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Anaphylaxie"
+    }
+   ]
+  },
+  {
+   "id": "sp8-01",
+   "station": "sp8",
+   "typ": "basic",
+   "vorne": "Nenne die fünf Indikationen der Händedesinfektion.",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "1. Vor Patientenkontakt, 2. vor aseptischen Tätigkeiten, 3. nach Kontakt mit potenziell infektiösem Material, 4. nach Patientenkontakt, 5. nach Kontakt mit der unmittelbaren Patientenumgebung.",
+   "hintergrund": "Das Modell stammt von der WHO („My 5 Moments for Hand Hygiene“, 2009) und wird in Deutschland von der Aktion Saubere Hände verbreitet. Händedesinfektion ist die wichtigste Einzelmaßnahme gegen Krankenhausinfektionen.",
+   "quellen": [
+    {
+     "titel": "Aktion Saubere Hände",
+     "url": "https://www.aktion-sauberehaende.de/"
+    },
+    {
+     "titel": "KRINKO: Händehygiene in Einrichtungen des Gesundheitswesens (2016)",
+     "url": "https://rki.de/DE/Themen/Infektionskrankheiten/Krankenhaushygiene/KRINKO/Empfehlungen-der-KRINKO/Basishygiene/Tabelle_Haendehyg_Rili.html"
+    }
+   ]
+  },
+  {
+   "id": "sp8-02",
+   "station": "sp8",
+   "typ": "basic",
+   "vorne": "Wie lange dauert die hygienische Händedesinfektion?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "In der Regel 30 Sekunden (Herstellerangabe beachten); die Hände müssen während der gesamten Zeit feucht bleiben – Fingerkuppen und Daumen nicht vergessen.",
+   "hintergrund": "Die chirurgische Händedesinfektion vor dem Steril-Anziehen dauert länger (nach Herstellerangabe, häufig 1,5 Minuten). Schmuck, Uhren und künstliche Nägel sind tabu.",
+   "quellen": [
+    {
+     "titel": "KRINKO: Händehygiene in Einrichtungen des Gesundheitswesens (2016)",
+     "url": "https://rki.de/DE/Themen/Infektionskrankheiten/Krankenhaushygiene/KRINKO/Empfehlungen-der-KRINKO/Basishygiene/Tabelle_Haendehyg_Rili.html"
+    },
+    {
+     "titel": "BAuA: TRBA 250",
+     "url": "https://www.baua.de/DE/Angebote/Regelwerk/TRBA/TRBA-250"
+    }
+   ]
+  },
+  {
+   "id": "sp8-03",
+   "station": "sp8",
+   "typ": "zuordnung",
+   "vorne": "Einstufung von Medizinprodukten für die Aufbereitung:",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "paare": [
+    {
+     "element": "Blutdruckmanschette",
+     "gruppe": "unkritisch"
+    },
+    {
+     "element": "Flexibles Gastroskop",
+     "gruppe": "semikritisch B"
+    },
+    {
+     "element": "Präparierschere",
+     "gruppe": "kritisch A"
+    },
+    {
+     "element": "Laparoskopie-Instrument mit Hohlraum",
+     "gruppe": "kritisch B"
+    }
+   ],
+   "hintergrund": "Grundlage ist die Einteilung nach Spaulding: unkritisch = nur Kontakt mit intakter Haut, semikritisch = Schleimhaut, kritisch = dringt in Gewebe/Blutbahn ein. „B“ heißt: erhöhte Anforderungen an die Aufbereitung (Hohlräume, schwer zu reinigen).",
+   "quellen": [
+    {
+     "titel": "MPBetreibV § 8 Aufbereitung",
+     "url": "https://www.gesetze-im-internet.de/mpbetreibv/__8.html"
+    },
+    {
+     "titel": "Wikipedia: Aufbereitung von Medizinprodukten",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Aufbereitung%20von%20Medizinprodukten"
+    }
+   ]
+  },
+  {
+   "id": "sp8-04",
+   "station": "sp8",
+   "typ": "reihenfolge",
+   "vorne": "Ordne den Kreislauf der Instrumentenaufbereitung.",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "elemente": [
+    "Vorbereitung (Vorreinigung, Zerlegen)",
+    "Reinigung und Desinfektion",
+    "Spülung und Trocknung",
+    "Prüfung auf Sauberkeit, Unversehrtheit und Funktion; Pflege",
+    "Verpackung",
+    "Sterilisation",
+    "Dokumentierte Freigabe"
+   ],
+   "quellen": [
+    {
+     "titel": "MPBetreibV § 8 Aufbereitung",
+     "url": "https://www.gesetze-im-internet.de/mpbetreibv/__8.html"
+    },
+    {
+     "titel": "Wikipedia: Aufbereitung von Medizinprodukten",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Aufbereitung%20von%20Medizinprodukten"
+    }
+   ]
+  },
+  {
+   "id": "sp8-05",
+   "station": "sp8",
+   "typ": "basic",
+   "vorne": "Mit welchen Werten arbeitet die Dampfsterilisation typischerweise?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Gesättigter Wasserdampf mit 134 °C und mindestens 3 Minuten Haltezeit (in der Praxis meist 5 Minuten) oder 121 °C mit mindestens 15 Minuten – immer im validierten Verfahren.",
+   "hintergrund": "Der Bowie-Dick-Test prüft täglich vor der ersten Charge, ob die Luft vollständig entfernt wird und der Dampf durchdringt. Luftinseln würden die Sterilisation verhindern.",
+   "wortherkunft": "Sterilisation: lat. sterilis = unfruchtbar.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Dampfsterilisation",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Dampfsterilisation"
+    }
+   ]
+  },
+  {
+   "id": "sp8-06",
+   "station": "sp8",
+   "typ": "basic",
+   "vorne": "Wie werden Haare vor einer OP entfernt, wenn es nötig ist?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Nur wenn sie stören, möglichst kurz vor dem Eingriff und mit einem Clipper (elektrische Haarschneidemaschine) – keine Rasur mit Klinge.",
+   "hintergrund": "Rasieren verursacht Mikroverletzungen der Haut, in denen sich Bakterien vermehren – das erhöht die Rate postoperativer Wundinfektionen.",
+   "quellen": [
+    {
+     "titel": "KRINKO: Prävention postoperativer Wundinfektionen (2018)",
+     "url": "https://edoc.rki.de/handle/176904/6416"
+    }
+   ]
+  },
+  {
+   "id": "sp8-07",
+   "station": "sp8",
+   "typ": "cloze",
+   "vorne": "Die perioperative Antibiotikaprophylaxe wird in der Regel innerhalb von {{c1::60}} Minuten vor dem {{c2::Hautschnitt}} gegeben.",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hintergrund": "So ist der Wirkspiegel im Gewebe hoch, wenn Keime eindringen könnten. Bei langen Eingriffen wird je nach Halbwertszeit nachdosiert. Auch Normothermie (Wärmeerhalt) senkt das Infektionsrisiko.",
+   "quellen": [
+    {
+     "titel": "KRINKO: Prävention postoperativer Wundinfektionen (2018)",
+     "url": "https://edoc.rki.de/handle/176904/6416"
+    }
+   ]
+  },
+  {
+   "id": "sp8-08",
+   "station": "sp8",
+   "typ": "zuordnung",
+   "vorne": "Einteilung postoperativer Wundinfektionen:",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "paare": [
+    {
+     "element": "Nur Haut und Unterhaut betroffen",
+     "gruppe": "A1 oberflächlich"
+    },
+    {
+     "element": "Faszie und Muskel betroffen",
+     "gruppe": "A2 tief"
+    },
+    {
+     "element": "Organ oder Körperhöhle betroffen",
+     "gruppe": "A3 Organ/Körperhöhle"
+    }
+   ],
+   "hintergrund": "Die Einteilung (nach CDC, in Deutschland im KISS-Surveillance-System verwendet) macht Infektionsraten vergleichbar. Kliniken müssen nosokomiale Infektionen nach § 23 IfSG erfassen und bewerten.",
+   "quellen": [
+    {
+     "titel": "KRINKO: Prävention postoperativer Wundinfektionen (2018)",
+     "url": "https://edoc.rki.de/handle/176904/6416"
+    },
+    {
+     "titel": "IfSG § 23",
+     "url": "https://www.gesetze-im-internet.de/ifsg/__23.html"
+    }
+   ]
+  },
+  {
+   "id": "sp8-09",
+   "station": "sp8",
+   "typ": "basic",
+   "vorne": "Was ist beim Umgang mit gebrauchten Kanülen verboten – und was hilft gegen Stichverletzungen?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Verboten: Zurückstecken der Kappe (Recapping). Hilfreich: Sicherheitsprodukte, stichfeste Abwurfbehälter in Reichweite, Ablageschale statt Hand-zu-Hand-Übergabe, Doppelhandschuhe.",
+   "hintergrund": "Nadelstichverletzungen können HBV, HCV und HIV übertragen. Nach einer Verletzung: bluten lassen, desinfizieren, sofort D-Arzt bzw. Betriebsarzt – der Zeitpunkt zählt (Postexpositionsprophylaxe).",
+   "quellen": [
+    {
+     "titel": "BAuA: TRBA 250",
+     "url": "https://www.baua.de/DE/Angebote/Regelwerk/TRBA/TRBA-250"
+    }
+   ]
+  },
+  {
+   "id": "sp8-10",
+   "station": "sp8",
+   "typ": "basic",
+   "vorne": "Wofür steht MRSA, und wie wird es meist übertragen?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Methicillin-resistenter Staphylococcus aureus – meist über die Hände (Kontaktübertragung).",
+   "hintergrund": "Konsequente Händehygiene und Barrieremaßnahmen (Schutzkittel, Handschuhe) unterbrechen den Übertragungsweg. Viele Menschen tragen MRSA unbemerkt im Nasenvorhof.",
+   "wortherkunft": "Staphylococcus: gr. staphylē = Weintraube + kokkos = Kern (traubenförmige Haufen unter dem Mikroskop).",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Methicillin-resistenter Staphylococcus aureus",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Methicillin-resistenter%20Staphylococcus%20aureus"
+    }
+   ]
+  }
+ ]
+}

@@ -18,6 +18,8 @@ Ein Code für Surface Pro 7 (Edge), iPad Air und iPhone 14 (Safari). Oberfläche
   (keine CDNs, keine Webfonts von außen, pdf.js-Worker lokal gebündelt). Ein Playwright-Test prüft das.
 - **Keine Lerninhalte im Repository.** Echte Kartenpakete (`*.kartenpaket.json`), Schul-PDFs und
   Lernstände nie committen (`.gitignore` sperrt sie). Testdaten in `testdaten/` sind erfunden.
+  **Ausnahme (Kilian, 2026-12-10):** selbst geschriebene Wissenspakete in `wissen/` (eigene Formulierungen,
+  Quellen mit Link, nichts aus Schulunterlagen) – das Repository ist öffentlich.
 - Keine Eingabefelder für Patientendaten; Bearbeiten-Dialog zeigt „Keine Patientendaten eintragen.“
 - Touch zuerst, Treffflächen ≥ 44 px, Hauptknöpfe in der unteren Bildschirmhälfte (Einhandbedienung).
 - Tastatur: Leertaste = aufdecken, 1–4 = bewerten. Dunkelmodus (auto/an/aus).
@@ -479,6 +481,29 @@ e2e/           Playwright-Tests
   Schmale Bildschirme unverändert (Knopf „Quelle“ → Overlay). Testanleitung iPad: `docs/TEST_IPAD.md`.
 - **Dexie v3** (Phase 3, entschieden): alle neuen Tabellen (`regelfeedback`, `simulationen`, `ablaufplaene`, `aufnahmen`) in einer
   Version, wie in Phase 2.
+
+- **Erscheinungsbild 2026-12-10** (Kilian: „moderner, schicker, wie Apple“): iOS-Palette (`#f2f2f7`/`#000`, Akzent
+  `#005bb5` für Text – `#0071e3` nur als Knopffläche, sonst axe-Kontrast < 4,5), Systemschrift, große Titel mit Datumszeile,
+  schwebende Glas-Tab-Leiste mit Linien-Symbolen, „Mehr“ als App-Symbol-Liste, Seiten gleiten ein (nur Transform, reduziert
+  bei „Bewegung reduzieren“). Auf „Heute“ schwebt der Lernen-Block (fällig · neu · Minuten + Knöpfe) über der Tab-Leiste.
+- **Gamification** (Kilian, 2026-12-10: „XP, Level, Abzeichen“; keine Ranglisten): `src/domain/erfolge.ts` berechnet alles
+  aus vorhandenen Daten (Lernereignisse, Probeklausuren, Simulationen) – nichts Neues gespeichert, reist also mit dem Lernstand.
+  XP je wirksamer Bewertung 10 (+5 bei Gut/Leicht, +5 bei neuer Abfrage – ehrliches „Nochmal“ lohnt sich), Tagesziel 50,
+  Tagesaufgabe 20, alle drei 30, Probeklausur 100 + Prozent, Simulation 100. Level n ab 125·(n−1)·n XP, 20 Titel bis
+  „Medizin-Meister:in“. Drei Tagesaufgaben (erste immer Tagesziel, zwei aus einem Pool, deterministisch je Lerntag), drei Ringe
+  wie Apple Watch (Lernzeit/Tagesziel, 20 Bewertungen, Aufgaben), 25 Abzeichen. Beim Lernen „+N XP“ je Bewertung, am Ende
+  gesammelte XP, Level-Aufstieg, neue Abzeichen. Seite `#/erfolge` (unter „Mehr“, Level-Karte auf „Heute“ verlinkt).
+- **Wissenspakete** (Kilian, 2026-12-10: „Hintergrundwissen auch aus dem Internet“, „fest in der App“, alle SP, Medizinstudium
+  vorbereiten): `wissen/basis.kartenpaket.json` (SP 1–8, je Station ein SP) und `wissen/vertiefung.kartenpaket.json`
+  (Anatomie/Physiologie/Chirurgie auf Studienniveau). Neue optionale Kartenfelder `stufe` (basis/vertiefung), `hintergrund`,
+  `wortherkunft`, `quellen [{titel, url}]` (nur https; Kartenpaket, Lernstand, Teilen). Anzeige nach dem Aufdecken und in
+  „Prüfen“; Quellen sind normale Links (Navigation erst beim Antippen, kein Laufzeitaufruf). Laden automatisch beim Start
+  (`src/ui/dienste/wissen.ts`, Meta `wissenspakete` je Paket mit Stand `WISSEN_STAND`); neuer Stand → einmal neu importieren
+  (Paket-Re-Import-Regeln). „Entfernen“ merkt `entfernt` → kommt nicht zurück, Bibliothek bietet „Laden“. Karten landen wie
+  jedes Paket in „Prüfen“. Begrüßung/Beispiel zählen Wissenskarten nicht als eigene Karten. Vertiefung umschalten = Paket
+  laden/entfernen (keine eigene Einstellung). Wikipedia-Quellen als Such-Link (`Spezial:Suche?go=Artikel`), weil Artikelnamen
+  aus der Cloud nicht prüfbar waren. E2E: Fixture `mitWissen` (Standard aus; sonst setzt ein Init-Skript `ota-ohne-wissen`).
+  Inhalte ändern → Quelle prüfen, `WISSEN_STAND` erhöhen, `src/domain/wissen.test.ts` muss grün bleiben.
 
 ## Meilensteine (Bauauftrag §9)
 

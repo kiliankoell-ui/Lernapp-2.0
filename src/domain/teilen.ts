@@ -65,6 +65,10 @@ async function paketKarte(d: LernDb, k: Karte, station: string): Promise<Record<
   };
   if (k.hinten) basis.hinten = k.hinten;
   if (k.hinweis) basis.hinweis = k.hinweis;
+  if (k.stufe) basis.stufe = k.stufe;
+  if (k.hintergrund) basis.hintergrund = k.hintergrund;
+  if (k.wortherkunft) basis.wortherkunft = k.wortherkunft;
+  if (k.quellen?.length) basis.quellen = k.quellen.filter((q) => q.url.startsWith('https://'));
   switch (k.typ) {
     case 'mc': return { ...basis, optionen: k.optionen, richtig: k.richtig };
     case 'reihenfolge': return { ...basis, elemente: k.elemente };

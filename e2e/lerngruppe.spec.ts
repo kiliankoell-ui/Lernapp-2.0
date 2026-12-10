@@ -55,6 +55,7 @@ test('Geteiltes Paket A → B: Warteschlange zeigt Autor, Quelle „nicht vorhan
 
   // Gerät B: ohne PDF
   const kontextB = await browser.newContext({ baseURL, locale: 'de-DE', timezoneId: 'Europe/Berlin' });
+  await kontextB.addInitScript(() => localStorage.setItem('ota-ohne-wissen', '1')); // wie im Fixture: keine Wissenspakete
   const b = await kontextB.newPage();
   await b.goto('./#/bibliothek');
   await b.getByLabel('Kartenpaket-Datei wählen').setInputFiles({

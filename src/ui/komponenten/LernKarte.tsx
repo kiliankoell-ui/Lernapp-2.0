@@ -26,6 +26,7 @@ export const istInteraktiv = (k: Pick<Karte, 'typ'>) => k.typ === 'mc' || k.typ 
 export function LernKarte(p: Props) {
   return (
     <article className="flaeche lernkarte" data-testid="lernkarte" data-typ={p.karte.typ} aria-live="polite">
+      {p.karte.stufe === 'vertiefung' && <span className="marke vertiefung" data-testid="marke-vertiefung">Vertiefung · Medizinstudium</span>}
       {p.karte.typ === 'basic' && <Basic {...p} />}
       {p.karte.typ === 'cloze' && <Cloze {...p} />}
       {p.karte.typ === 'mc' && <Auswahl {...p} />}
@@ -34,7 +35,27 @@ export function LernKarte(p: Props) {
       {p.karte.typ === 'bildverdecken' && <BildVerdecken {...p} />}
       {p.karte.typ === 'fall' && <Fall {...p} />}
       {p.aufgedeckt && p.karte.hinweis && <p className="leise">Hinweis: {p.karte.hinweis}</p>}
+      {p.aufgedeckt && <Wissen karte={p.karte} />}
     </article>
+  );
+}
+
+/** Hintergrundwissen nach dem Aufdecken: Wortherkunft, kurzer Hintergrund, Quellen (nur https-Links, öffnen erst beim Antippen). */
+export function Wissen({ karte }: { karte: Karte }) {
+  const quellen = (karte.quellen ?? []).filter((q) => /^https:\/\//.test(q.url));
+  if (!karte.wortherkunft && !karte.hintergrund && !quellen.length) return null;
+  return (
+    <div className="wissen" data-testid="wissen">
+      {karte.wortherkunft && <p className="wortherkunft"><span className="wissen-titel">Wortherkunft</span>{karte.wortherkunft}</p>}
+      {karte.hintergrund && <p><span className="wissen-titel">Hintergrund</span>{karte.hintergrund}</p>}
+      {quellen.length > 0 && (
+        <p className="quellen leise"><span className="wissen-titel">Quellen</span>
+          {quellen.map((q, i) => (
+            <Fragment key={q.url}>{i > 0 && ' · '}<a href={q.url} target="_blank" rel="noopener noreferrer">{q.titel}</a></Fragment>
+          ))}
+        </p>
+      )}
+    </div>
   );
 }
 

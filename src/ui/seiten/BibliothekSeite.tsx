@@ -14,6 +14,7 @@ import { BeispielKnopf } from '../komponenten/BeispielKnopf';
 import { BEISPIEL_PAKET_IDS, entferneBeispiel } from '../dienste/beispiel';
 import { entfernePaket, paketUmfang } from '../../domain/paketentfernen';
 import { ACCEPT_KARTENPAKET, ACCEPT_PDF } from '../dateitypen';
+import { istWissenspaket, ladeWissenspaket, merkeWissenEntfernt, WISSENSPAKETE } from '../dienste/wissen';
 
 type Meldung = { art: 'ok' | 'fehler'; titel: string; zeilen: string[] };
 
@@ -37,6 +38,8 @@ export function BibliothekSeite() {
   const paketEingabe = useRef<HTMLInputElement>(null);
   const pdfEingabe = useRef<HTMLInputElement>(null);
   const breit = useBreit();
+  const eigenePakete = pakete.filter((p) => !istWissenspaket(p.id));
+  const fehlendeWissen = WISSENSPAKETE.filter((w) => !pakete.some((p) => p.id === w.id));
   // Kompetenzschwerpunkte für frisch importierte PDFs (Phase 3, M18); „PDF zuordnen“ aus „Ausbildung“ wählt den SP vor
   const spVorwahl = Number(useRoute().query.get('sp'));
   const vorwahl = schwerpunkt(spVorwahl) ? [spVorwahl] : [];
@@ -47,6 +50,16 @@ export function BibliothekSeite() {
     const verlauf = u.ereignisse ? ` und ${u.ereignisse} Bewertungen aus deinem Lernverlauf` : '';
     if (!confirm(`„${titel}“ mit ${u.karten} Karten${verlauf} von diesem Gerät entfernen?`)) return;
     await entfernePaket(db, id);
+    await merkeWissenEntfernt(id); // eingebautes Wissenspaket nicht beim nächsten Start zurückholen
+  }
+
+  async function wissenLaden(id: string) {
+    try {
+      const n = await ladeWissenspaket(id);
+      setMeldungen([{ art: 'ok', titel: 'Wissenspaket geladen.', zeilen: [`${n} Karten warten jetzt in „Prüfen“ auf deine Durchsicht.`] }]);
+    } catch (e) {
+      setMeldungen([{ art: 'fehler', titel: 'Wissenspaket konnte nicht geladen werden.', zeilen: [(e as Error).message] }]);
+    }
   }
 
   async function beispielWeg() {
@@ -140,12 +153,24 @@ export function BibliothekSeite() {
       ))}
 
       <h2>Kartenpakete</h2>
-      {pakete.length === 0 ? (
+      {fehlendeWissen.length > 0 && (
+        <div className="flaeche stapel" data-testid="wissen-laden">
+          <p style={{ margin: 0 }}>Eingebautes Wissen mit Hintergrund, Wortherkunft und Quellen – selbst geschrieben, nicht aus deinen Unterlagen:</p>
+          {fehlendeWissen.map((w) => (
+            <div key={w.id} className="stapel" style={{ gap: '0.3rem' }}>
+              <div><strong>{w.titel}</strong> <span className="leise">· {w.text}</span></div>
+              <div><button type="button" className="knopf" onClick={() => void wissenLaden(w.id)}>Laden</button></div>
+            </div>
+          ))}
+        </div>
+      )}
+      {eigenePakete.length === 0 && (
         <div className="stapel" style={{ gap: '0.5rem' }}>
-          <p className="leise" style={{ margin: 0 }}>Noch kein Kartenpaket importiert. Zum Kennenlernen gibt es erfundene Beispielkarten samt PDF.</p>
+          <p className="leise" style={{ margin: 0 }}>Noch kein eigenes Kartenpaket importiert. Zum Kennenlernen gibt es erfundene Beispielkarten samt PDF.</p>
           <BeispielKnopf />
         </div>
-      ) : (
+      )}
+      {pakete.length > 0 && (
         <>
         {pakete.some((p) => BEISPIEL_PAKET_IDS.includes(p.id)) && (
           <div className="flaeche stapel">
@@ -158,7 +183,7 @@ export function BibliothekSeite() {
             const dok = dokumente.find((d) => d.dateiname === p.dokumentDateiname);
             return (
               <li key={p.id} className="stapel">
-                <div><strong>{p.titel}</strong> <span className="leise">· erstellt {p.erstellt}{p.autor ? ` · von ${p.autor}` : ''}</span></div>
+                <div><strong>{p.titel}</strong> <span className="leise">· {istWissenspaket(p.id) ? 'eingebaut, mit Quellen' : `erstellt ${p.erstellt}${p.autor ? ` · von ${p.autor}` : ''}`}</span></div>
                 {!p.dokumentDateiname ? null : dok
                   ? <div>Unterlage: <a href={link('dokument', dok.id)}>{dok.titel}</a> <span className="leise">({dok.seiten} Seiten)</span></div>
                   : <div className="stapel"><div>Unterlage: {p.dokumentDateiname} <span className="leise">(PDF nicht importiert)</span></div>

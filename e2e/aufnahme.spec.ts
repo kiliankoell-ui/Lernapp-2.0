@@ -9,6 +9,7 @@ test('Sprachaufnahme in der mündlichen Simulation: aufnehmen, abspielen, lösch
   // eigener Browser mit simuliertem Mikrofon (Startoptionen gelten je Browser)
   const browser = await chromium.launch({ args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] });
   const kontext = await browser.newContext({ baseURL, locale: 'de-DE', timezoneId: 'Europe/Berlin', permissions: ['microphone'] });
+  await kontext.addInitScript(() => localStorage.setItem('ota-ohne-wissen', '1')); // wie im Fixture: keine Wissenspakete
   const fremde: string[] = [];
   kontext.on('request', (r) => { const u = new URL(r.url()); if (/^https?:$/.test(u.protocol) && u.host !== new URL(baseURL!).host) fremde.push(r.url()); });
   const page = await kontext.newPage();

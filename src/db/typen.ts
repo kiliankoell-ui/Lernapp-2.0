@@ -77,6 +77,14 @@ export interface Karte {
   fallArt?: 'muendlich' | 'reflexion';
   /** Kompetenzschwerpunkte des Falls (sonst die der Station) */
   schwerpunkte?: number[];
+  /** 2026-12-10: Wissensstufe – Basis (OTA-Ausbildung) oder Vertiefung (Medizinstudium); fehlt = Basis */
+  stufe?: 'basis' | 'vertiefung';
+  /** Hintergrundwissen nach dem Aufdecken (eigener Text, z. B. aus dem eingebauten Wissenspaket) */
+  hintergrund?: string;
+  /** Wortherkunft eines Fachbegriffs (lateinisch/griechisch) */
+  wortherkunft?: string;
+  /** Quellen für Hintergrundwissen (öffnen sich nur auf Antippen im Browser) */
+  quellen?: { titel: string; url: string }[];
 }
 
 /** Rechteck relativ zur Bildgröße (0–1). id = o1, o2 … (stabil, ergibt die Abfrage karteId#o1). */

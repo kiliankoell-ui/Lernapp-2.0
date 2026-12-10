@@ -5,6 +5,7 @@ import { App } from './ui/App';
 import { db } from './db/db';
 import { fordereDauerhaftBeimErstenStart } from './domain/speicher';
 import { raeumeAufnahmenAuf } from './domain/fall';
+import { ladeWissenAutomatisch } from './ui/dienste/wissen';
 import { neueVersionBereit, setzeUpdatePruefer } from './ui/update';
 import './ui/stil.css';
 
@@ -40,6 +41,8 @@ function aktiviereNeueVersion(): void {
 void fordereDauerhaftBeimErstenStart(db);
 // Sprachaufnahmen der Simulationen bleiben höchstens 30 Tage (Phase 3, M19)
 void raeumeAufnahmenAuf(db, new Date()).catch(() => {});
+// Eingebaute Wissenspakete landen beim ersten Start (und nach einer neuen Fassung) in „Prüfen“
+void ladeWissenAutomatisch().catch(() => {});
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

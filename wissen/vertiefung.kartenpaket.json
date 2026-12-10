@@ -1,0 +1,614 @@
+{
+ "format": "ota-lernapp-kartenpaket",
+ "version": 1,
+ "paket": {
+  "id": "wissen-vertiefung-medizin",
+  "titel": "Wissenspaket Vertiefung – fürs Medizinstudium",
+  "erstellt": "2026-12-10",
+  "autor": "OTA-Lern-App"
+ },
+ "lernpfad": {
+  "id": "wissen-vertiefung-medizin",
+  "titel": "Vertiefung Medizinstudium",
+  "schwerpunkte": [],
+  "stationen": [
+   {
+    "id": "anatomie",
+    "titel": "Anatomie Bauchraum",
+    "reihenfolge": 1
+   },
+   {
+    "id": "physiologie",
+    "titel": "Physiologie der Verdauung",
+    "reihenfolge": 2
+   },
+   {
+    "id": "chirurgie",
+    "titel": "Chirurgie verstehen",
+    "reihenfolge": 3
+   }
+  ]
+ },
+ "karten": [
+  {
+   "id": "an-01",
+   "station": "anatomie",
+   "typ": "reihenfolge",
+   "vorne": "Ordne die Abschnitte des Magens von oral nach aboral.",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "vertiefung",
+   "elemente": [
+    "Kardia (Mageneingang)",
+    "Fundus",
+    "Korpus",
+    "Antrum",
+    "Pylorus (Magenpförtner)"
+   ],
+   "wortherkunft": "Kardia: gr. kardia = Herz (der herznahe Teil). Fundus: lat. = Grund. Antrum: lat. = Höhle. Pylorus: gr. pylōros = Torwächter.",
+   "hintergrund": "Im Medizinstudium (Anatomie, Physikum) werden die Abschnitte mit Blutversorgung und Lymphabfluss verknüpft – Grundlage für die Magenchirurgie (z. B. Gastrektomie).",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Magen",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Magen"
+    }
+   ]
+  },
+  {
+   "id": "an-02",
+   "station": "anatomie",
+   "typ": "basic",
+   "vorne": "Welche drei Äste gibt der Truncus coeliacus ab?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "vertiefung",
+   "hinten": "A. gastrica sinistra, A. hepatica communis und A. splenica (lienalis).",
+   "hintergrund": "Merksatz im Studium: „Der Truncus coeliacus teilt sich in drei – links Magen, rechts Leber, links Milz.“ Die Äste bilden die Blutversorgung des Oberbauchs (Vorderdarm).",
+   "wortherkunft": "Truncus: lat. = Stamm. Coeliacus: gr. koilia = Bauchhöhle.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Truncus coeliacus",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Truncus%20coeliacus"
+    }
+   ]
+  },
+  {
+   "id": "an-03",
+   "station": "anatomie",
+   "typ": "basic",
+   "vorne": "Welche Venen bilden die Pfortader (V. portae hepatis)?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "vertiefung",
+   "hinten": "Die V. mesenterica superior und die V. splenica (in die meist die V. mesenterica inferior mündet) – hinter dem Pankreaskopf.",
+   "hintergrund": "Die Pfortader bringt nährstoffreiches Blut aus Magen, Darm, Milz und Pankreas zur Leber (ca. 75 % des Leberblutflusses). Bei Leberzirrhose staut es sich zurück – es bilden sich Umgehungskreisläufe (z. B. Ösophagusvarizen).",
+   "wortherkunft": "Porta: lat. = Tor (die Leberpforte).",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Pfortader",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Pfortader"
+    }
+   ]
+  },
+  {
+   "id": "an-04",
+   "station": "anatomie",
+   "typ": "zuordnung",
+   "vorne": "Intraperitoneal oder (sekundär) retroperitoneal?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "vertiefung",
+   "paare": [
+    {
+     "element": "Magen",
+     "gruppe": "intraperitoneal"
+    },
+    {
+     "element": "Colon transversum",
+     "gruppe": "intraperitoneal"
+    },
+    {
+     "element": "Pankreas",
+     "gruppe": "sekundär retroperitoneal"
+    },
+    {
+     "element": "Colon ascendens",
+     "gruppe": "sekundär retroperitoneal"
+    },
+    {
+     "element": "Niere",
+     "gruppe": "primär retroperitoneal"
+    }
+   ],
+   "hintergrund": "Intraperitoneale Organe sind ganz von Bauchfell überzogen und an einem Gekröse (Mesenterium) beweglich aufgehängt. Sekundär retroperitoneale lagen zuerst intraperitoneal und sind in der Entwicklung an die hintere Bauchwand gewandert.",
+   "wortherkunft": "Peritoneum: gr. periteinein = ringsum ausspannen.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Peritoneum",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Peritoneum"
+    }
+   ]
+  },
+  {
+   "id": "an-05",
+   "station": "anatomie",
+   "typ": "basic",
+   "vorne": "Wie ist das Calot-Dreieck begrenzt, und was verläuft darin?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "vertiefung",
+   "hinten": "Ductus cysticus, Ductus hepaticus communis und Leberunterrand; darin verläuft meist die A. cystica.",
+   "hintergrund": "Bei der Cholezystektomie wird dieses Dreieck präpariert, bevor geclippt wird – Verwechslungen mit dem Hauptgallengang sind die gefürchtetste Komplikation.",
+   "wortherkunft": "Nach Jean-François Calot (1861–1944), französischer Chirurg. Cholezystektomie: gr. cholē = Galle + kystis = Blase + ektomē = Herausschneiden.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Calot-Dreieck",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Calot-Dreieck"
+    },
+    {
+     "titel": "SAGES: Safe Cholecystectomy Program",
+     "url": "https://www.sages.org/safe-cholecystectomy-program/"
+    }
+   ]
+  },
+  {
+   "id": "an-06",
+   "station": "anatomie",
+   "typ": "basic",
+   "vorne": "Was sind die drei Kriterien der „Critical View of Safety“ (Strasberg)?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "vertiefung",
+   "hinten": "1. Calot-Dreieck von Fett und Bindegewebe befreit, 2. unteres Drittel der Gallenblase vom Leberbett gelöst, 3. nur noch zwei Strukturen (Ductus cysticus, A. cystica) ziehen zur Gallenblase.",
+   "hintergrund": "Erst wenn alle drei Kriterien erfüllt sind, wird geclippt und durchtrennt. Viele Teams machen dafür ein kurzes „Time Out“ mit Foto-Dokumentation.",
+   "quellen": [
+    {
+     "titel": "SAGES: Safe Cholecystectomy Program",
+     "url": "https://www.sages.org/safe-cholecystectomy-program/"
+    }
+   ]
+  },
+  {
+   "id": "an-07",
+   "station": "anatomie",
+   "typ": "reihenfolge",
+   "vorne": "Ordne den Weg der Galle von der Leber in den Darm.",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "vertiefung",
+   "elemente": [
+    "Ductus hepaticus dexter und sinister",
+    "Ductus hepaticus communis",
+    "Ductus choledochus (nach Einmündung des Ductus cysticus)",
+    "Papilla duodeni major (Vateri)",
+    "Duodenum (Pars descendens)"
+   ],
+   "wortherkunft": "Choledochus: gr. cholē = Galle + dechesthai = aufnehmen. Papilla Vateri: nach Abraham Vater (1684–1751), Anatom in Wittenberg.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Ductus choledochus",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Ductus%20choledochus"
+    }
+   ]
+  },
+  {
+   "id": "an-08",
+   "station": "anatomie",
+   "typ": "basic",
+   "vorne": "Wo liegen McBurney- und Lanz-Punkt?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "vertiefung",
+   "hinten": "McBurney: Grenze äußeres/mittleres Drittel der Linie von der rechten Spina iliaca anterior superior zum Nabel. Lanz: Grenze rechtes/mittleres Drittel der Linie zwischen beiden Spinae iliacae anteriores superiores.",
+   "hintergrund": "Druckschmerz an diesen Punkten spricht für eine Appendizitis. Der Wechselschnitt nach McBurney war lange der Standardzugang – heute wird meist laparoskopisch operiert.",
+   "wortherkunft": "Charles McBurney (1845–1913), New Yorker Chirurg. Appendix: lat. = Anhang.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: McBurney-Punkt",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=McBurney-Punkt"
+    },
+    {
+     "titel": "Wikipedia: Appendizitis",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Appendizitis"
+    }
+   ]
+  },
+  {
+   "id": "an-09",
+   "station": "anatomie",
+   "typ": "zuordnung",
+   "vorne": "Leistenhernien: direkt oder indirekt?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "vertiefung",
+   "paare": [
+    {
+     "element": "Bruchpforte lateral der Vasa epigastrica inferiora",
+     "gruppe": "indirekt"
+    },
+    {
+     "element": "Durch den inneren Leistenring, im Samenstrang",
+     "gruppe": "indirekt"
+    },
+    {
+     "element": "Durch das Hesselbach-Dreieck",
+     "gruppe": "direkt"
+    },
+    {
+     "element": "Bruchpforte medial der Vasa epigastrica inferiora",
+     "gruppe": "direkt"
+    }
+   ],
+   "hintergrund": "Indirekte Hernien können angeboren sein (offener Processus vaginalis), direkte entstehen meist durch Schwäche der Hinterwand im Alter. Für das Netz bei der Operation (TAPP/TEP, Lichtenstein) spielt das kaum eine Rolle, für das Verständnis der Anatomie sehr.",
+   "wortherkunft": "Hernia: lat. = Bruch. Hesselbach: Franz Kaspar Hesselbach (1759–1816), Würzburger Anatom.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Leistenhernie",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Leistenhernie"
+    }
+   ]
+  },
+  {
+   "id": "an-10",
+   "station": "anatomie",
+   "typ": "basic",
+   "vorne": "Was ist der Inhalt des Leistenkanals?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "vertiefung",
+   "hinten": "Beim Mann der Samenstrang (Funiculus spermaticus), bei der Frau das Lig. teres uteri (rundes Mutterband); dazu der N. ilioinguinalis.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Leistenkanal",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Leistenkanal"
+    }
+   ]
+  },
+  {
+   "id": "an-11",
+   "station": "anatomie",
+   "typ": "cloze",
+   "vorne": "Die Leber wird nach Couinaud in {{c1::acht}} Segmente eingeteilt; jedes hat eine eigene Versorgung aus {{c2::Pfortader}}, Leberarterie und Gallengang.",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "vertiefung",
+   "hintergrund": "Weil jedes Segment eigenständig versorgt ist, kann der Chirurg einzelne Segmente entfernen (Segmentresektion), ohne den Rest zu gefährden.",
+   "wortherkunft": "Claude Couinaud (1922–2008), französischer Chirurg und Anatom. Hepar: gr. hēpar = Leber.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Lebersegment",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Lebersegment"
+    }
+   ]
+  },
+  {
+   "id": "an-12",
+   "station": "anatomie",
+   "typ": "basic",
+   "vorne": "Wo liegen die drei physiologischen Engen der Speiseröhre?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "vertiefung",
+   "hinten": "Obere Enge in Höhe des Ringknorpels (Ösophagusmund), mittlere Enge am Aortenbogen bzw. linken Hauptbronchus, untere Enge beim Durchtritt durch das Zwerchfell.",
+   "hintergrund": "An den Engen bleiben verschluckte Fremdkörper bevorzugt stecken, dort können Verätzungen am stärksten sein.",
+   "wortherkunft": "Ösophagus: gr. oisophagos – von oisein = tragen und phagein = essen („Speiseträger“).",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Speiseröhre",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Speiser%C3%B6hre"
+    }
+   ]
+  },
+  {
+   "id": "an-13",
+   "station": "anatomie",
+   "typ": "basic",
+   "vorne": "Ab wo versorgt die A. mesenterica inferior den Dickdarm?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "vertiefung",
+   "hinten": "Etwa ab dem linken Drittel des Colon transversum (Cannon-Böhm-Punkt); davor versorgt die A. mesenterica superior.",
+   "hintergrund": "Der Punkt markiert auch den Übergang der vegetativen Versorgung (N. vagus ↔ sakraler Parasympathikus) – eine typische Prüfungsfrage im Physikum.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Arteria mesenterica inferior",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Arteria%20mesenterica%20inferior"
+    }
+   ]
+  },
+  {
+   "id": "an-14",
+   "station": "anatomie",
+   "typ": "basic",
+   "vorne": "Woran erkennt man Dickdarm im OP von Dünndarm?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "vertiefung",
+   "hinten": "Taenien (drei Längsmuskelstreifen), Haustren (Aussackungen) und Appendices epiploicae (Fettanhängsel).",
+   "wortherkunft": "Taenia: lat. = Band. Haustrum: lat. = Schöpfeimer. Caecum: lat. caecus = blind (Blinddarm).",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Dickdarm",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Dickdarm"
+    }
+   ]
+  },
+  {
+   "id": "ph-01",
+   "station": "physiologie",
+   "typ": "zuordnung",
+   "vorne": "Welche Zelle der Magenschleimhaut bildet was?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "vertiefung",
+   "paare": [
+    {
+     "element": "Salzsäure und Intrinsic Factor",
+     "gruppe": "Belegzellen (Parietalzellen)"
+    },
+    {
+     "element": "Pepsinogen",
+     "gruppe": "Hauptzellen"
+    },
+    {
+     "element": "Schleim (Muzine)",
+     "gruppe": "Nebenzellen"
+    },
+    {
+     "element": "Gastrin",
+     "gruppe": "G-Zellen (Antrum)"
+    }
+   ],
+   "hintergrund": "Nach einer Gastrektomie fehlt der Intrinsic Factor – ohne ihn wird Vitamin B12 nicht aufgenommen; die Patienten brauchen lebenslang B12 als Spritze.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Magenschleimhaut",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Magenschleimhaut"
+    }
+   ]
+  },
+  {
+   "id": "ph-02",
+   "station": "physiologie",
+   "typ": "cloze",
+   "vorne": "Vitamin B12 wird im {{c1::terminalen Ileum}} aufgenommen, ebenso die Gallensäuren (enterohepatischer Kreislauf).",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "vertiefung",
+   "hintergrund": "Wird das terminale Ileum entfernt (z. B. bei Morbus Crohn), drohen B12-Mangel und gallensäurebedingter Durchfall.",
+   "wortherkunft": "Ileum: gr. eilein = winden. Jejunum: lat. jejunus = nüchtern, leer (bei Sektionen meist leer). Duodenum: lat. duodeni = je zwölf (zwölf Fingerbreit lang).",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Enterohepatischer Kreislauf",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Enterohepatischer%20Kreislauf"
+    }
+   ]
+  },
+  {
+   "id": "ph-03",
+   "station": "physiologie",
+   "typ": "zuordnung",
+   "vorne": "Pankreas: exokrin oder endokrin?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "vertiefung",
+   "paare": [
+    {
+     "element": "Lipase, Amylase, Trypsinogen",
+     "gruppe": "exokrin"
+    },
+    {
+     "element": "Bicarbonat zur Neutralisation des Magensafts",
+     "gruppe": "exokrin"
+    },
+    {
+     "element": "Insulin (B-Zellen)",
+     "gruppe": "endokrin"
+    },
+    {
+     "element": "Glukagon (A-Zellen)",
+     "gruppe": "endokrin"
+    }
+   ],
+   "hintergrund": "Das Trypsinogen wird erst im Darm aktiviert. Wird es schon im Pankreas aktiv, verdaut sich das Organ selbst – das ist die akute Pankreatitis.",
+   "wortherkunft": "Pankreas: gr. pan = alles + kreas = Fleisch. Langerhans-Inseln: nach Paul Langerhans (1847–1888), Berliner Pathologe.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Bauchspeicheldrüse",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Bauchspeicheldr%C3%BCse"
+    }
+   ]
+  },
+  {
+   "id": "ph-04",
+   "station": "physiologie",
+   "typ": "basic",
+   "vorne": "Was löst die Gallenblasenkontraktion aus?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "vertiefung",
+   "hinten": "Das Hormon Cholezystokinin (CCK) aus dem Duodenum, ausgeschüttet bei fett- und eiweißreichem Speisebrei.",
+   "hintergrund": "Deshalb treten Gallenkoliken typisch nach fettem Essen auf.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Cholecystokinin",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Cholecystokinin"
+    }
+   ]
+  },
+  {
+   "id": "ph-05",
+   "station": "physiologie",
+   "typ": "reihenfolge",
+   "vorne": "Wundheilung zellulär: Welche Zellen dominieren nacheinander?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "vertiefung",
+   "elemente": [
+    "Thrombozyten (Blutstillung, Wachstumsfaktoren)",
+    "Neutrophile Granulozyten (Abwehr)",
+    "Makrophagen (Aufräumen, Steuerung)",
+    "Fibroblasten (Kollagenbildung)"
+   ],
+   "hintergrund": "Zuerst wird vor allem Kollagen Typ III gebildet, das später zu reißfesterem Typ I umgebaut wird. Makrophagen gelten als „Dirigenten“ der Wundheilung.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Wundheilung",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Wundheilung"
+    }
+   ]
+  },
+  {
+   "id": "ch-01",
+   "station": "chirurgie",
+   "typ": "basic",
+   "vorne": "Wie ist Sepsis nach der aktuellen Definition (Sepsis-3) definiert?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "vertiefung",
+   "hinten": "Lebensbedrohliche Organdysfunktion durch eine fehlregulierte Wirtsantwort auf eine Infektion; Organdysfunktion = Anstieg des SOFA-Scores um mindestens 2 Punkte.",
+   "hintergrund": "Der septische Schock ist zusätzlich gekennzeichnet durch Vasopressorbedarf (Mitteldruck ≥ 65 mmHg) und Laktat > 2 mmol/l trotz ausreichender Volumengabe.",
+   "wortherkunft": "Sepsis: gr. sēpsis = Fäulnis.",
+   "quellen": [
+    {
+     "titel": "JAMA 2016: Sepsis-3-Definition (Singer et al.)",
+     "url": "https://jamanetwork.com/journals/jama/fullarticle/2492881"
+    },
+    {
+     "titel": "Wikipedia: Sepsis",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Sepsis"
+    }
+   ]
+  },
+  {
+   "id": "ch-02",
+   "station": "chirurgie",
+   "typ": "basic",
+   "vorne": "Welcher Gendefekt liegt der malignen Hyperthermie meist zugrunde?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "vertiefung",
+   "hinten": "Eine Mutation im Ryanodin-Rezeptor-Gen (RYR1) – der Kalziumkanal im sarkoplasmatischen Retikulum der Skelettmuskulatur öffnet unkontrolliert.",
+   "hintergrund": "Dantrolen hemmt diesen Kanal. Die Vererbung ist autosomal-dominant; Angehörige Betroffener sollten sich untersuchen lassen (In-vitro-Kontrakturtest).",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Maligne Hyperthermie",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Maligne%20Hyperthermie"
+    }
+   ]
+  },
+  {
+   "id": "ch-03",
+   "station": "chirurgie",
+   "typ": "basic",
+   "vorne": "Was ist der Unterschied zwischen Ileus und Subileus – und mechanisch vs. paralytisch?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "vertiefung",
+   "hinten": "Ileus = vollständige, Subileus = unvollständige Darmpassagestörung. Mechanisch: Hindernis (Briden, Tumor, Hernie). Paralytisch: Darmlähmung (z. B. nach OP, Peritonitis).",
+   "hintergrund": "Klinisch: mechanisch eher „klingende“ Darmgeräusche, paralytisch „Totenstille“. Briden nach früheren Bauch-OPs sind die häufigste Ursache des Dünndarmileus.",
+   "wortherkunft": "Ileus: gr. eilein = winden, einschließen.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Ileus",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Ileus"
+    }
+   ]
+  },
+  {
+   "id": "ch-04",
+   "station": "chirurgie",
+   "typ": "basic",
+   "vorne": "Was bedeutet die ASA-Klassifikation?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "vertiefung",
+   "hinten": "Einschätzung des präoperativen Gesundheitszustands von ASA I (gesund) bis ASA VI (hirntot, Organspende); ein „E“ kennzeichnet Notfalleingriffe.",
+   "hintergrund": "Sie stammt von der American Society of Anesthesiologists und wird in fast jedem Narkoseprotokoll angegeben.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: ASA-Klassifikation",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=ASA-Klassifikation"
+    }
+   ]
+  },
+  {
+   "id": "ch-05",
+   "station": "chirurgie",
+   "typ": "zuordnung",
+   "vorne": "Welche Endung bedeutet was?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "vertiefung",
+   "paare": [
+    {
+     "element": "-ektomie",
+     "gruppe": "Entfernen eines Organs"
+    },
+    {
+     "element": "-tomie",
+     "gruppe": "Eröffnen, Schneiden"
+    },
+    {
+     "element": "-stomie",
+     "gruppe": "Künstliche Öffnung, Verbindung"
+    },
+    {
+     "element": "-pexie",
+     "gruppe": "Anheften, Fixieren"
+    }
+   ],
+   "hintergrund": "Wer die Bausteine kennt, versteht unbekannte OP-Namen sofort: Gastrostomie = künstliche Öffnung des Magens, Rektopexie = Anheften des Mastdarms.",
+   "wortherkunft": "Griechisch: ektomē = Herausschneiden, tomē = Schnitt, stoma = Mund, Öffnung, pēxis = Befestigung.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Liste medizinischer Suffixe",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Liste%20medizinischer%20Suffixe"
+    }
+   ]
+  },
+  {
+   "id": "ch-06",
+   "station": "chirurgie",
+   "typ": "basic",
+   "vorne": "Was ist der Unterschied zwischen Anastomose und Stoma?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "vertiefung",
+   "hinten": "Anastomose = operative Verbindung zweier Hohlorgane (z. B. Darm mit Darm). Stoma = Ausleitung eines Hohlorgans durch die Bauchwand nach außen (z. B. Kolostoma).",
+   "hintergrund": "Ein vorübergehendes (protektives) Stoma schützt eine heikle tiefe Anastomose, bis sie verheilt ist; danach wird es zurückverlegt.",
+   "wortherkunft": "Anastomose: gr. anastomōsis = Mündung, Öffnung.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Anastomose",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Anastomose"
+    }
+   ]
+  }
+ ]
+}

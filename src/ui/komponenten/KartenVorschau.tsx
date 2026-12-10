@@ -1,3 +1,4 @@
+import { Wissen } from './LernKarte';
 import { Fragment } from 'react';
 import type { Karte, Kartentyp } from '../../db/typen';
 import { BildFlaeche } from './BildFlaeche';
@@ -55,6 +56,8 @@ export function KartenVorschau({ karte }: { karte: Karte }) {
       {karte.typ === 'zuordnung' && <ul>{karte.paare?.map((p, i) => <li key={i}>{p.element} → <strong>{p.gruppe}</strong></li>)}</ul>}
       {karte.hinten && <div><span className="leise">{karte.typ === 'basic' ? 'Antwort: ' : 'Zusatz: '}</span><strong className="mehrzeilig">{karte.hinten}</strong></div>}
       {karte.hinweis && <div className="leise">Hinweis: {karte.hinweis}</div>}
+      {karte.stufe === 'vertiefung' && <span className="marke vertiefung">Vertiefung · Medizinstudium</span>}
+      <Wissen karte={karte} />
     </div>
   );
 }

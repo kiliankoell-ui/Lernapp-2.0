@@ -44,6 +44,7 @@ async function importiere(page: Page, pfad: string) {
 test('Abgleich A → B → A ohne Verlust und ohne Doppelungen; zweiter Import ändert nichts', async ({ page: a, browser, baseURL }, info) => {
   test.setTimeout(120_000);
   const kontextB = await browser.newContext({ baseURL, locale: 'de-DE', timezoneId: 'Europe/Berlin' });
+  await kontextB.addInitScript(() => localStorage.setItem('ota-ohne-wissen', '1')); // wie im Fixture: keine Wissenspakete
   const fremde: string[] = [];
   kontextB.on('request', (r) => { if (new URL(r.url()).host !== new URL(baseURL!).host) fremde.push(r.url()); });
   const b = await kontextB.newPage();
@@ -94,6 +95,7 @@ test('Export mit PDFs als ZIP bringt das PDF auf das andere Gerät', async ({ pa
   const name = await exportiere(a, info.outputPath('mit-pdf.zip'), { mitPdfs: true });
   expect(name).toMatch(/\.zip$/);
   const kontextB = await browser.newContext({ baseURL });
+  await kontextB.addInitScript(() => localStorage.setItem('ota-ohne-wissen', '1')); // wie im Fixture: keine Wissenspakete
   const b = await kontextB.newPage();
   const ergebnis = await importiere(b, info.outputPath('mit-pdf.zip'));
   await expect(zeile(ergebnis, 'PDFs')).toHaveText(['1', '0', '0']);
