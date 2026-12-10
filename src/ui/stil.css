@@ -723,3 +723,6 @@ a.level-karte:focus-visible { outline: 3px solid var(--akzent); outline-offset: 
 .meilenstein-rueckblick { list-style: none; margin: 0.25rem 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.35rem 1rem; }
 @media (prefers-reduced-motion: no-preference) { .meilenstein-karte { animation: meilenstein-auf 0.5s ease-out; } }
 @keyframes meilenstein-auf { from { transform: scale(0.92); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* Lange deutsche Wörter in großen Titeln („Verwechslungsgefahr“) dürfen auf schmalen Bildschirmen trennen statt überzulaufen */
+h1, h2 { hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; }
