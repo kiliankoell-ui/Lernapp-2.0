@@ -393,6 +393,28 @@ describe('Seiten mit Abbildung', () => {
     const e = schlageKartenVor(seiten, { umgekehrt: false });
     expect(e.bildKandidaten.map((b) => [b.seite, !!b.ohneText])).toEqual([[2, true], [4, true]]);
   });
+
+  it('Überschrift + großes Bild → Kandidat „mit Abbildung“; Hintergrund, Vorlagen-Schmuck und Textseiten nicht', () => {
+    const s = (seite: number, zeilen: string[], bild?: number) => ({ seite, zeilen, bild });
+    const seiten = [
+      s(1, ['Testorgan', 'Aufbau:', '• Teil eins', '• Teil zwei', '• Teil drei'], 0.05),
+      s(2, ['Testorgan im Querschnitt'], 0.45),
+      s(3, ['Lage des Testorgans'], 0.95), // Folienhintergrund
+      s(4, ['Testgefäße von dorsal'], 0.3),
+      s(5, ['Testnerv in der Übersicht'], 0.3),
+      s(6, ['Testmuskel und Umgebung'], 0.3), // 0,3 auf 3 von 7 Seiten → Vorlage
+      s(7, ['Längerer Fließtext ' + 'mit vielen Wörtern '.repeat(12)], 0.5),
+    ];
+    const e = schlageKartenVor(seiten, { umgekehrt: false });
+    const mitBild = e.bildKandidaten.filter((b) => b.mitBild);
+    expect(mitBild.map((b) => b.seite)).toEqual([2]);
+    expect(mitBild[0]?.text).toBe('Testorgan im Querschnitt (mit Abbildung)');
+  });
+
+  it('ohne gemessene Bilder (ältere Seitentexte) bleibt alles wie bisher', () => {
+    const e = schlageKartenVor([{ seite: 1, zeilen: ['Testorgan im Querschnitt'] }, { seite: 2, zeilen: ['Noch eine Überschrift'] }], { umgekehrt: false });
+    expect(e.bildKandidaten.filter((b) => b.mitBild)).toEqual([]);
+  });
 });
 
 describe('Aufzählung mit Kontext', () => {

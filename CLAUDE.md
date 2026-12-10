@@ -338,7 +338,10 @@ e2e/           Playwright-Tests
   und mit mindestens einer Seite Fachbegriff oder bekanntes deutsches Organwort. Tests mit erfundenen Zeilen (`Lernzettel-Aufbau`).
   Seiten mit ≤ 5 Wörtern ohne Regel-Treffer, die keinen Abschnitt beginnen, keine Titelfolie sind und keine URL/Browser-Reste
   enthielten → Bild-Verdecken-Kandidat (`ohneText`). „Abb. …/Abbildung/Grafik/Foto“ ist nie ein Abschnittstitel. Seiten mit
-  Überschrift + Bild bleiben unerkannt (dafür müsste der PDF-Import „Seite hat Bild“ speichern – offen).
+  Überschrift + Bild (2026-12-10): der PDF-Import misst je Seite den Anteil des größten Bildes (`Seitentext.bild`, aus der
+  pdf.js-Operatorliste über die Transformationsmatrix, `src/domain/bildflaeche.ts`). Kandidat „(mit Abbildung)“, wenn keine Regel greift,
+  Bild 20–90 % der Seite (darüber = Folienhintergrund), ≤ 30 Wörter, und der Anteil nicht auf ≥ 3 und > 30 % der Seiten gleich ist
+  (Vorlagen-Schmuck). Ältere Seitentexte ohne Messung: „Text neu auslesen“ wird angeboten.
   Aufzählung: allgemeine Überschriften (Lage, Funktion, Aufgaben, Aufbau, Eigenschaften …) bekommen das Thema in Klammern
   (nächste spezifische Überschrift darüber, sonst Thema der Seite); ein Dokumenttitel als Überschrift wird zum Thema.
   Nachtrag (15 PDFs): „X sind/ist/enthält/gibt …:“ ist kein Steckbrief-Feld; Fragewort-Felder heißen sprechend (Was → „Was ist das“,

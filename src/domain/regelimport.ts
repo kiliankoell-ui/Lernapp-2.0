@@ -13,6 +13,8 @@ export interface SeitenInhalt {
   zeilen: string[];
   /** parallel zu `zeilen` */
   layout?: (ZeilenLayout | null)[];
+  /** Anteil (0–1) der Seite, den das größte Bild bedeckt (beim Auslesen gemessen) */
+  bild?: number;
 }
 
 export type RegelName = 'pfeil' | 'klammer' | 'steckbrief' | 'aufzaehlung' | 'reihenfolge' | 'frage';
@@ -84,6 +86,8 @@ export interface BildKandidat {
   text: string;
   /** Seite ohne (nennenswerten) Text – vermutlich eine Abbildung */
   ohneText?: boolean;
+  /** Seite mit großem Bild und wenig Text (Überschrift + Abbildung) */
+  mitBild?: boolean;
 }
 
 // ---------- Hilfen ----------
@@ -851,6 +855,26 @@ export function istBildSeite(s: SeitenInhalt, abschnitte: Abschnitt[], roh?: Sei
   return !s.zeilen.some((z) => istAusgeschlossenerTitel(z) && !BILDUNTERSCHRIFT.test(z.trim()));
 }
 
+/**
+ * Seite mit Überschrift und Abbildung: das größte Bild bedeckt 20–90 % der Seite, höchstens 30 Wörter Text.
+ * Ab 90 % ist es meist ein Folienhintergrund. Gleich große Bilder auf vielen Seiten (≥ 3 und > 30 %) sind Vorlagen-Schmuck.
+ */
+export const BILD_MIN_ANTEIL = 0.2;
+export const BILD_MAX_ANTEIL = 0.9;
+export function vorlagenBilder(seiten: SeitenInhalt[]): Set<number> {
+  const zaehler = new Map<number, number>();
+  for (const s of seiten) if (s.bild && s.bild >= BILD_MIN_ANTEIL) zaehler.set(s.bild, (zaehler.get(s.bild) ?? 0) + 1);
+  return new Set([...zaehler].filter(([, n]) => n >= 3 && n > seiten.length * 0.3).map(([a]) => a));
+}
+export function istUeberschriftMitBild(s: SeitenInhalt, roh?: SeitenInhalt, vorlage: Set<number> = new Set()): boolean {
+  const anteil = roh?.bild ?? s.bild ?? 0;
+  if (anteil < BILD_MIN_ANTEIL || anteil >= BILD_MAX_ANTEIL || vorlage.has(anteil)) return false;
+  const woerter = s.zeilen.join(' ').split(/\s+/).filter((w) => /\p{L}/u.test(w)).length;
+  if (woerter > 30) return false;
+  if (roh && roh.zeilen.some((z) => istQuelleOderUrl(z))) return false;
+  return !s.zeilen.some((z) => istAusgeschlossenerTitel(z) && !BILDUNTERSCHRIFT.test(z.trim()));
+}
+
 export function istBeschriftungsFolie(zeilen: string[]): boolean {
   return zeilen.some((z) => /\bbeschrift/i.test(z));
 }
@@ -922,6 +946,7 @@ export function schlageKartenVor(alleSeiten: SeitenInhalt[], optionen: RegelOpti
   // Vorschläge sammeln; gleicher Inhalt auf mehreren Seiten wird zusammengeführt.
   const nachSchluessel = new Map<string, Vorschlag>();
   const bildKandidaten: BildKandidat[] = [];
+  const vorlage = vorlagenBilder(alleSeiten);
   for (const s of seiten) {
     if (dublettenMap.has(s.seite)) continue;
     if (istBeschriftungsFolie(s.zeilen)) { bildKandidaten.push({ seite: s.seite, text: s.zeilen.find((z) => /beschrift/i.test(z)) ?? '' }); continue; }
@@ -929,6 +954,10 @@ export function schlageKartenVor(alleSeiten: SeitenInhalt[], optionen: RegelOpti
     const rohe = regelnFuerSeite(s.zeilen, optionen.umgekehrt, optionen.glossar);
     if (!rohe.length && istBildSeite(s, abschnitte, alleSeiten.find((a) => a.seite === s.seite))) {
       bildKandidaten.push({ seite: s.seite, text: s.zeilen.join(' ') || 'kaum Text – vermutlich eine Abbildung', ohneText: true });
+      continue;
+    }
+    if (!rohe.length && istUeberschriftMitBild(s, alleSeiten.find((a) => a.seite === s.seite), vorlage)) {
+      bildKandidaten.push({ seite: s.seite, text: `${s.zeilen[0] ?? ''} (mit Abbildung)`.trim(), mitBild: true });
       continue;
     }
     for (const r of rohe) {

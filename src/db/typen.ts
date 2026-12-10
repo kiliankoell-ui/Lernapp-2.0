@@ -153,6 +153,8 @@ export interface Seitentext {
   kiAusgewertet?: boolean;
   /** Phase 3: Lage je Zeile (linke Kante x, Schrifthöhe h) für Folgezeilen und Titelfolien. */
   layout?: { x: number; h: number }[];
+  /** Anteil (0–1) der Seite, den das größte Bild bedeckt; fehlt bei älter ausgelesenen Seiten. */
+  bild?: number;
 }
 
 /** Phase 2: Begriffspaar aus dem Regel-Import. id aus normalisiertem Paar. */
