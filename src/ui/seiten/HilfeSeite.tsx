@@ -45,7 +45,8 @@ export function HilfeSeite() {
           Speicher anfordern.</li>
         <li>Regelmäßig <strong>Einstellungen → Lernstand übertragen → „Lernstand exportieren“</strong> und die Datei sichern
           („Als Datei speichern“ in Dateien/OneDrive/iCloud). Auf „Heute“ erinnert die App, wenn die letzte Sicherung älter als 7 Tage
-          ist oder seitdem viel gelernt wurde.</li>
+          ist oder seitdem viel gelernt wurde – dort reicht ein Tipp auf <strong>„Jetzt sichern“</strong> (am iPhone/iPad im
+          Teilen-Menü „In Dateien sichern“ wählen, z. B. iCloud Drive).</li>
         <li>Mit „PDFs mit einpacken“ sind auch die Unterlagen dabei (größere ZIP-Datei). Aufnahmen und der KI-Schlüssel kommen nie in
           die Sicherung.</li>
         <li>Zurückholen: dieselbe Seite, „Lernstand importieren“. Nichts wird doppelt, auch wenn du zweimal importierst.</li>

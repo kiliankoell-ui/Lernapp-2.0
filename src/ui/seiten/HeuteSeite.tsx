@@ -14,6 +14,7 @@ import { BeispielKnopf } from '../komponenten/BeispielKnopf';
 import { AktivitaetsRinge, LevelKarte, Tagesaufgaben, useErfolge } from '../komponenten/Spiel';
 import { WochenRueckblickKarte } from '../komponenten/Wochenrueckblick';
 import { LerngruppeZeile } from '../komponenten/Lerngruppe';
+import { SchnellSicherung } from '../komponenten/SchnellSicherung';
 
 const WOCHEN_TEXT = { gelernt: 'gelernt', joker: 'Joker genutzt', verpasst: 'nicht gelernt', heute: 'heute', spaeter: 'kommt noch' } as const;
 
@@ -99,15 +100,7 @@ export function HeuteSeite() {
           <strong>{z.pruefWartend} {z.pruefWartend === 1 ? 'Karte wartet' : 'Karten warten'}</strong> in der Prüf-Warteschlange. Jetzt prüfen →
         </a>
       )}
-      {z.exportHinweis && (
-        <a className="hinweis" href={link('einstellungen')} data-testid="hinweis-export" style={{ display: 'block', textDecoration: 'none', color: 'inherit' }}>
-          <strong>Lernstand sichern:</strong>{' '}
-          {z.exportHinweis === 'nie' ? 'Du hast deinen Lernstand noch nie gesichert.'
-            : z.exportHinweis === 'alt' ? 'Dein letzter Export ist älter als 7 Tage.'
-              : 'Seit dem letzten Export hast du über 200 Karten bewertet.'}{' '}
-          <strong>Jetzt exportieren →</strong>
-        </a>
-      )}
+      {z.exportHinweis && <SchnellSicherung art={z.exportHinweis} stand={ereignisse.length} />}
 
       {offen.map((p) => (
         <a key={p.id} className="hinweis" href={link('pruefung', p.id)} data-testid="hinweis-ergebnis" style={{ display: 'block', textDecoration: 'none', color: 'inherit' }}>

@@ -358,6 +358,10 @@ e2e/           Playwright-Tests
     ausblendbar (`meta.homeHinweis = 'aus'`). Die persisted()-Erklärung stand schon in den Einstellungen.
   - Sicherungs-Erinnerung „Lernstand sichern“: nie exportiert, > 7 Tage oder ≥ 200 Lernereignisse mit `zeitpunkt` nach
     `meta.letzterExport` (auch importierte – sie fehlen ja ebenfalls in der Sicherung). Nur bei vorhandenen Ereignissen.
+    **Sicherung mit einem Tipp** (2026-12-10, Ideenliste Punkt 10): Der Hinweis auf „Heute“ (`SchnellSicherung.tsx`) bereitet die
+    Datei schon beim Anzeigen vor (ohne PDFs, `exportiereLernstand(…, { merken: false })`, neu bei neuen Ereignissen); „Jetzt sichern“
+    ruft `navigator.share` ohne vorherige asynchrone Arbeit auf (Safari-Nutzeraktion), sonst Download. `letzterExport` wird erst nach
+    erfolgreichem Teilen/Speichern gemerkt (Zeitpunkt der Datei); Abbrechen zählt nicht. Apple-Geräte: Hinweis „In Dateien sichern“.
   - `accept` zentral in `src/ui/dateitypen.ts` (Endungen + MIME, u. a. `application/x-zip-compressed` für Windows).
   - Exportname `lernstand-<geraet>-<JJJJ-MM-TT-HHmm>.json|zip` (Ortszeit).
   - Import-Zusammenfassung als Tabelle je Art (Karten, Lernereignisse, Lernpfade, Kartenpakete, PDFs, Bilder, Glossar,
