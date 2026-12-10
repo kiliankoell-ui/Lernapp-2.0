@@ -237,6 +237,14 @@ e2e/           Playwright-Tests
 - **Erste Schritte** (Phase 2, entschieden): keine blockierende Einblendung, sondern eine blätterbare Karte (3 Schritte) oben auf
   „Heute“ – erscheint beim ersten Start, solange keine Karten da sind, bis „Los geht’s“/„Überspringen“ (`meta.ersteSchritte =
   'erledigt'`); „Erste Schritte erneut zeigen“ in den Einstellungen setzt `'zeigen'` (dann auch mit Karten sichtbar).
+  **Ersetzt (2026-12-10, Kilian): Rundgang** (`src/ui/komponenten/Rundgang.tsx`). Die Karte auf „Heute“ begrüßt nur noch und bietet
+  „Rundgang starten“/„Überspringen“. Der Rundgang (18 Schritte) ist ein nicht blockierendes Feld unten über der Navigation; „Weiter“/
+  „Zurück“ wechseln selbst die Seite (Bibliothek, Prüfen, Heute, Lernpfad, Suche, Mehr, Karten, Glossar, Prüfungen, Probeklausur,
+  Ausbildung, Mündliche/Praktische Prüfung, Statistik, Einstellungen, Hilfe) und heben den wichtigen Knopf hervor (Selektor oder
+  `text:<Beschriftung>`, kurz nachgesucht, weil Seiten asynchron laden). Die Lernsitzung selbst wird nicht geöffnet (würde Karten
+  verbrauchen) – „So lernst du“ erklärt sie auf „Heute“. Im Bibliothek-Schritt „Beispiel laden“ ohne Seitenwechsel, solange keine Karten
+  da sind. Knöpfe stehen fest unten im Feld, nur der Text scrollt (iPhone). Zustand nur im Arbeitsspeicher; Escape/„Beenden“ schließt.
+  Neu starten: Einstellungen und Hilfe („Rundgang durch die App starten“). Einstiegsanleitung zum Weitergeben: `docs/ANLEITUNG_EINSTIEG.md`.
 - **Erinnerung** (Phase 2, entschieden): Zeile über dem Lernen-Knopf auf „Heute“ („Noch N Minuten bis zum Tagesziel.“ bzw. „Tagesziel
   erreicht“), nur wenn es etwas zu lernen gibt. **Keine Benachrichtigungen:** Ohne Server/Push feuert die Notification-API nur bei
   geöffneter App – das wäre keine echte Erinnerung, deshalb weggelassen (Bauauftrag erlaubt das).

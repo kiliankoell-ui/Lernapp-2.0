@@ -82,6 +82,16 @@ for (const schema of ['light', 'dark'] as const) {
       await expect(page.getByTestId('teilen-bereit')).toBeVisible();
       await pruefe(page, 'Teilen', probleme);
 
+      // Rundgang: Hinweisfeld über der Navigation, mit Markierung auf der Seite
+      await page.goto('./#/hilfe');
+      await page.getByRole('button', { name: 'Rundgang durch die App starten' }).click();
+      const rundgang = page.getByTestId('rundgang');
+      for (let i = 1; i <= 9; i++) {
+        if (i === 1 || i === 2 || i === 9) await pruefe(page, `Rundgang ${i}`, probleme);
+        await rundgang.getByRole('button', { name: 'Weiter' }).click();
+      }
+      await rundgang.getByRole('button', { name: 'Beenden' }).click();
+
       expect(probleme).toEqual([]);
     });
   });

@@ -1,6 +1,7 @@
+import { starteRundgang } from '../komponenten/Rundgang';
 import { useEffect, useState } from 'react';
-import { schreibeMeta, speichereEinstellungen } from '../../db/db';
-import { link, navigiere } from '../../router';
+import { speichereEinstellungen } from '../../db/db';
+import { link } from '../../router';
 import type { Einstellungen } from '../../db/typen';
 import { useEinstellungen } from '../hooks';
 import { LernstandBereich } from '../komponenten/LernstandBereich';
@@ -83,9 +84,7 @@ export function EinstellungenSeite() {
           ))}
         </div>
       </fieldset>
-      <button type="button" className="knopf" onClick={() => { void schreibeMeta('ersteSchritte', 'zeigen').then(() => navigiere(link('heute'))); }}>
-        Erste Schritte erneut zeigen
-      </button>
+      <button type="button" className="knopf" onClick={starteRundgang}>Rundgang durch die App starten</button>
 
       <h2>KI</h2>
       <KiBereich />
