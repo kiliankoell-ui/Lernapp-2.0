@@ -157,7 +157,7 @@ export function VorschlaegeSeite({ dokumentId }: { dokumentId: string }) {
   const eigenerPfad = `regel/${dokumentId}`;
   const pfadWahl = lernpfadId || eigenerPfad;
 
-  const glossarEintraege = useLiveQuery(() => db.glossar.toArray(), []);
+  const glossarEintraege = useLiveQuery(() => db.glossar.filter((g) => !g.geloescht).toArray(), []);
   const feedback = useLiveQuery(() => db.regelfeedback.toArray(), [], []);
   const schlecht = useMemo(() => schlechteMuster(feedback), [feedback]);
   const ergebnis = useMemo(() => {

@@ -155,6 +155,12 @@ export interface GlossarEintrag {
   seiten: number[];
   dokumentDateiname?: string;
   geaendertAm: string;
+  /** Karten, aus denen der Eintrag entstanden ist (Begriffspaar-Karten); verschwinden sie alle, geht der Eintrag mit. */
+  karteIds?: string[];
+  /** Von Hand angelegt oder geändert: bleibt, auch wenn die Karten verworfen werden. */
+  bearbeitet?: boolean;
+  /** Von Hand gelöscht (Markierung, damit der Lernstand-Abgleich und erneutes Vorschlagen ihn nicht zurückholen). */
+  geloescht?: boolean;
 }
 
 /** Phase 2: Bild für Bild-Verdecken (JPEG/WebP, max. 1600 px lange Kante). */

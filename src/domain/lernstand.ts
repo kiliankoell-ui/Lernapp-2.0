@@ -114,6 +114,7 @@ const lernstandSchema = z.object({
   })).default([]),
   glossar: z.array(z.object({
     id: text, deutsch: z.string(), fachbegriff: z.string(), seiten: z.array(z.number()), dokumentDateiname: z.string().optional(), geaendertAm: iso,
+    karteIds: z.array(z.string()).optional(), bearbeitet: z.boolean().optional(), geloescht: z.boolean().optional(),
   })).default([]),
   pruefungen: z.array(z.object({
     id: text, titel: z.string(), art: z.enum(['schulklausur', 'zwischenpruefung', 'staatlich_schriftlich', 'staatlich_muendlich', 'staatlich_praktisch', 'sonstige']),
@@ -335,7 +336,12 @@ export async function importiereLernstand(d: LernDb, bytes: Uint8Array): Promise
       else {
         const seiten = [...new Set([...alt.seiten, ...g.seiten])].sort((x, y) => x - y);
         const basis = g.geaendertAm > alt.geaendertAm ? g : alt;
-        if (seiten.length !== alt.seiten.length || basis !== alt) { await d.glossar.put({ ...basis, seiten }); zaehle('Glossar', 'aktualisiert'); }
+        const karteIds = [...new Set([...(alt.karteIds ?? []), ...(g.karteIds ?? [])])];
+        const neuKarten = karteIds.length !== (alt.karteIds?.length ?? 0);
+        if (seiten.length !== alt.seiten.length || basis !== alt || neuKarten) {
+          await d.glossar.put({ ...basis, seiten, ...(karteIds.length ? { karteIds } : {}) });
+          zaehle('Glossar', 'aktualisiert');
+        }
         else zaehle('Glossar', 'unveraendert');
       }
     }

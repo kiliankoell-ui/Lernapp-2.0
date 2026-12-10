@@ -17,7 +17,7 @@ export function SucheSeite({ start }: { start: string }) {
   const [anfrage, setAnfrage] = useState(start);
   const verzoegert = useDeferredValue(anfrage);
   const daten = useLiveQuery(async () => {
-    const [karten, seitentexte, glossar, dokumente] = await Promise.all([db.karten.toArray(), db.seitentexte.toArray(), db.glossar.toArray(), db.dokumente.toArray()]);
+    const [karten, seitentexte, glossar, dokumente] = await Promise.all([db.karten.toArray(), db.seitentexte.toArray(), db.glossar.filter((g) => !g.geloescht).toArray(), db.dokumente.toArray()]);
     return { karten, seitentexte, glossar, dokumente };
   }, []);
   const index = useMemo(() => daten && baueIndex({
