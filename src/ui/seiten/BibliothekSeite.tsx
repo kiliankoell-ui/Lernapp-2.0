@@ -39,7 +39,9 @@ export function BibliothekSeite() {
   const pdfEingabe = useRef<HTMLInputElement>(null);
   const breit = useBreit();
   const eigenePakete = pakete.filter((p) => !istWissenspaket(p.id));
-  const fehlendeWissen = WISSENSPAKETE.filter((w) => !pakete.some((p) => p.id === w.id));
+  // erst nach dem Laden der Paketliste entscheiden (sonst blitzt der Block kurz auf)
+  const paketIds = useLiveQuery(() => db.pakete.toCollection().primaryKeys(), []);
+  const fehlendeWissen = paketIds ? WISSENSPAKETE.filter((w) => !paketIds.includes(w.id)) : [];
   // Kompetenzschwerpunkte für frisch importierte PDFs (Phase 3, M18); „PDF zuordnen“ aus „Ausbildung“ wählt den SP vor
   const spVorwahl = Number(useRoute().query.get('sp'));
   const vorwahl = schwerpunkt(spVorwahl) ? [spVorwahl] : [];

@@ -4,6 +4,8 @@ import { test, expect, importiereBeispiel, nimmAlleAn } from './helfer';
 
 test('XP beim Lernen, Sitzungsende mit neuem Abzeichen, Erfolge-Seite', async ({ page }) => {
   test.setTimeout(90_000);
+  // Fester Werktag 10:00 Uhr: sonst bringen Uhrzeit-Abzeichen (früh/spät/Wochenende) zusätzliche Treffer
+  await page.clock.install({ time: new Date('2026-12-08T09:00:00Z') });
   await importiereBeispiel(page, { pdf: false });
   await nimmAlleAn(page);
 

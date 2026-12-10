@@ -81,6 +81,12 @@ export function HeuteSeite() {
     <section className="stapel heute">
       <TitelHeute />
       {anleitung}
+      {eigene === 0 && (
+        <div className="flaeche stapel" data-testid="ohne-eigene">
+          <p style={{ margin: 0 }}>In „Prüfen“ warten schon die eingebauten Wissenskarten. Deine eigenen Karten entstehen aus deinen PDFs in der Bibliothek – oder probiere die App mit erfundenen Beispielkarten aus.</p>
+          <BeispielKnopf />
+        </div>
+      )}
 
       {z.pruefWartend > 0 && (
         <a className="hinweis" href={link('pruefen')} data-testid="hinweis-pruefen" style={{ display: 'block', textDecoration: 'none', color: 'inherit' }}>

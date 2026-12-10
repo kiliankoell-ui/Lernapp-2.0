@@ -166,8 +166,13 @@ export function LernenSeite({ modus }: { modus: string | null }) {
     <div className="stapel lern-kopf" style={{ gap: '0.35rem' }}>
       <div className="pdf-leiste" style={{ justifyContent: 'space-between' }}>
         <h1 style={{ margin: 0 }}>{schwaechen ? 'Meine Schwächen' : 'Lernen'}</h1>
+        <span className="lern-zaehler">
+          {xpPlus && !beendet && aktuell && (
+            <span key={xpPlus.nr} className="xp-plus" aria-hidden="true" data-testid="xp-plus">+{xpPlus.wert} XP</span>
+          )}
         <span className="leise" aria-live="off">
           {anzahl} bewertet{!fuenfMinuten && gesamt ? ` von ${gesamt}` : ''}{fuenfMinuten && ` · noch ${Math.floor(restMs / 60000)}:${String(Math.floor(restMs / 1000) % 60).padStart(2, '0')}`}
+        </span>
         </span>
       </div>
       {fortschritt !== null && !beendet && aktuell && (
@@ -175,9 +180,6 @@ export function LernenSeite({ modus }: { modus: string | null }) {
              aria-valuenow={Math.round(fortschritt * 100)} data-testid="sitzung-fortschritt">
           <span style={{ width: `${fortschritt * 100}%` }} />
         </div>
-      )}
-      {xpPlus && !beendet && aktuell && (
-        <span key={xpPlus.nr} className="xp-plus" aria-hidden="true" data-testid="xp-plus">+{xpPlus.wert} XP</span>
       )}
       <div className="folge-ort" aria-live="polite">
         {folge >= FOLGE_AB && !beendet && aktuell && (

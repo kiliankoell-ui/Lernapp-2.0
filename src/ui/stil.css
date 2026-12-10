@@ -677,10 +677,10 @@ a.level-karte:focus-visible { outline: 3px solid var(--akzent); outline-offset: 
 .haupt > section.heute > .start-aktionen { animation: none; }
 
 /* XP beim Lernen und am Sitzungsende */
-.xp-plus { position: absolute; left: 0; top: 100%; margin-top: 0.4rem; z-index: 2; pointer-events: none; font-weight: 750; font-size: 0.9rem;
+.xp-plus { display: inline-block; margin-right: 0.5rem; pointer-events: none; font-weight: 750; font-size: 0.9rem;
   padding: 0.2rem 0.65rem; border-radius: 999px; color: #fff; background: #5b2bd9; }
-@media (prefers-reduced-motion: no-preference) { .xp-plus { animation: xp-steigen 1.4s ease-out both; } }
-@keyframes xp-steigen { 0% { transform: translateY(6px) scale(.9); opacity: 0; } 15% { transform: none; opacity: 1; } 75% { opacity: 1; } 100% { transform: translateY(-14px); opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) { .xp-plus { animation: xp-steigen 0.6s ease-out both; } }
+@keyframes xp-steigen { 0% { transform: translateY(6px) scale(.8); } 20% { transform: scale(1.08); } 35%, 100% { transform: none; } }
 .sitzung-erfolge { width: 100%; gap: 0.6rem; }
 .xp-gewonnen { margin: 0; font-size: 1.15rem; }
 .xp-gewonnen strong { font-size: 1.6rem; color: #5b2bd9; }
