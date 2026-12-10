@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import { erzeugeAblaufplaene, erzeugeFaelle, erzeugeKarten, erzeugeSeitentexte } from '../src/test/leistungsdaten';
-import { test, expect, importiereBeispiel, nimmAlleAn } from './helfer';
+import { test, expect, importiereBeispiel, nimmAlleAn, warteAufDatenbank } from './helfer';
 
 // M15: Erste Schritte, Erinnerung, Sitzungsabschluss, Schriftgröße, Beschriftungen, Leistung.
 
@@ -131,6 +131,7 @@ test('Leistung: Kartenbrowser und Suche mit 5.000 Karten und 2.000 Folien', asyn
   test.setTimeout(90_000);
   await page.goto('./');
   await expect(page.getByRole('heading', { name: 'Heute' })).toBeVisible();
+  await warteAufDatenbank(page);
   const karten = erzeugeKarten(5000);
   const seiten = erzeugeSeitentexte(2000);
   // Direkt in die IndexedDB der App schreiben (gleiches Schema wie Dexie)
@@ -178,6 +179,7 @@ test('Leistung Phase 3: 300 Fälle und 50 Ablaufpläne (Praxis, Simulation, Plan
   test.setTimeout(90_000);
   await page.goto('./');
   await expect(page.getByRole('heading', { name: 'Heute' })).toBeVisible();
+  await warteAufDatenbank(page);
   const faelle = erzeugeFaelle(300);
   const plaene = erzeugeAblaufplaene(50);
   await page.evaluate(async ({ faelle, plaene }) => {

@@ -86,3 +86,14 @@ export async function zuKlein(page: Page): Promise<string[]> {
     return fehler;
   });
 }
+
+/**
+ * Wartet, bis die App ihre Datenbank (Dexie, aktuelles Schema) geöffnet hat. „Heute“ zeigt die Überschrift schon vorher –
+ * ein Test, der dann direkt in die IndexedDB schreibt, legte sonst unter Last eine leere Datenbank ohne Tabellen an.
+ */
+export async function warteAufDatenbank(page: Page): Promise<void> {
+  await expect.poll(() => page.evaluate(async () => {
+    const dbs = typeof indexedDB.databases === 'function' ? await indexedDB.databases() : [];
+    return dbs.some((d) => d.name === 'ota-lernapp' && (d.version ?? 0) > 1);
+  }), { timeout: 10_000 }).toBe(true);
+}
