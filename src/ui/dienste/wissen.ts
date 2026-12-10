@@ -16,7 +16,7 @@ export const WISSENSPAKETE: readonly Wissenspaket[] = [
 
 /** Inhaltsstand der Pakete. Erhöhen, wenn Karten ergänzt oder korrigiert werden: dann lädt jedes Gerät sie einmal neu
  *  (unveränderte Karten bleiben, geänderte kommen wieder nach „Prüfen“, selbst bearbeitete werden nicht überschrieben). */
-export const WISSEN_STAND = '2026-12-10.2';
+export const WISSEN_STAND = '2026-12-11.1';
 
 type WissenMeta = Record<string, { stand?: string; entfernt?: boolean }>;
 const META = 'wissenspakete';
