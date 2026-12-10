@@ -1,4 +1,5 @@
 import type { LernDb } from '../db/db';
+import { glossarOhneKarten } from './glossar';
 import { paketBildId, paketKarteId } from './kartenpaket';
 
 export interface PaketUmfang { karten: number; ereignisse: number }
@@ -22,7 +23,7 @@ export async function paketUmfang(d: LernDb, paketId: string): Promise<PaketUmfa
 export async function entfernePaket(d: LernDb, paketId: string): Promise<PaketUmfang> {
   const paket = await d.pakete.get(paketId);
   let umfang: PaketUmfang = { karten: 0, ereignisse: 0 };
-  await d.transaction('rw', [d.karten, d.lernereignisse, d.fsrs, d.konflikte, d.bilder, d.lernpfade, d.pakete], async () => {
+  await d.transaction('rw', [d.karten, d.lernereignisse, d.fsrs, d.konflikte, d.bilder, d.lernpfade, d.pakete, d.glossar], async () => {
     const ids = await karteIdsDesPakets(d, paketId);
     const ereignisse = ids.length ? await d.lernereignisse.where('karteId').anyOf(ids).primaryKeys() : [];
     umfang = { karten: ids.length, ereignisse: ereignisse.length };
@@ -40,6 +41,7 @@ export async function entfernePaket(d: LernDb, paketId: string): Promise<PaketUm
       if (!rest && !anderesPaket) await d.lernpfade.delete(paket.lernpfadId);
     }
     await d.pakete.delete(paketId);
+    await glossarOhneKarten(d, ids); // Glossar-Einträge, die nur an diesen Karten hingen
   });
   return umfang;
 }

@@ -118,7 +118,7 @@ describe('Lernstand-Abgleich (Abnahmekriterium 6)', () => {
     expect(r1.warnung).toBeUndefined();
     expect(r1.arten.find((x) => x.art === 'Karten')).toEqual({ art: 'Karten', neu: 12, aktualisiert: 0, unveraendert: 0 });
     expect(r1.arten.find((x) => x.art === 'Lernereignisse')).toEqual({ art: 'Lernereignisse', neu: 2, aktualisiert: 0, unveraendert: 0 });
-    expect(r1.arten.map((x) => x.art)).toEqual(['Karten', 'Lernereignisse', 'Lernpfade', 'Kartenpakete', 'Widersprüche']);
+    expect(r1.arten.map((x) => x.art)).toEqual(['Karten', 'Lernereignisse', 'Lernpfade', 'Kartenpakete', 'Glossar', 'Widersprüche']);
 
     const r2 = await importiereLernstand(b, neu.bytes);
     if (!r2.ok) throw new Error('Import fehlgeschlagen');

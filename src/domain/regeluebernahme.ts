@@ -79,10 +79,13 @@ export async function uebernehmeVorschlaege(
     }
 
     const genutzteKonflikte = new Set<string>();
-    const genutzteBegriffe = new Set<string>();
+    const genutzteBegriffe = new Map<string, string[]>();
     for (const v of auswahl) {
       const id = regelKarteId(dokument.id, v.schluessel);
-      if (v.begriff) genutzteBegriffe.add(glossarSchluessel(v.begriff.deutsch, v.begriff.fachbegriff));
+      if (v.begriff) {
+        const sch = glossarSchluessel(v.begriff.deutsch, v.begriff.fachbegriff);
+        genutzteBegriffe.set(sch, [...(genutzteBegriffe.get(sch) ?? []), id]);
+      }
       if (v.konflikt) genutzteKonflikte.add(v.konflikt);
       if (await d.karten.get(id)) { bericht.vorhanden++; continue; }
       const karte: Karte = {
@@ -112,10 +115,13 @@ export async function uebernehmeVorschlaege(
     for (const g of kontext.glossar) {
       if (!genutzteBegriffe.has(g.schluessel)) continue;
       const alt = await d.glossar.get(g.schluessel);
+      if (alt?.geloescht) continue; // von Hand gelöscht: nicht zurückholen
       const eintrag: GlossarEintrag = {
-        id: g.schluessel, deutsch: g.deutsch, fachbegriff: g.fachbegriff,
+        ...alt,
+        id: g.schluessel, deutsch: alt?.bearbeitet ? alt.deutsch : g.deutsch, fachbegriff: alt?.bearbeitet ? alt.fachbegriff : g.fachbegriff,
         seiten: [...new Set([...(alt?.seiten ?? []), ...g.seiten])].sort((a, b) => a - b),
         dokumentDateiname: dokument.dateiname, geaendertAm: zeit,
+        karteIds: [...new Set([...(alt?.karteIds ?? []), ...genutzteBegriffe.get(g.schluessel)!])],
       };
       await d.glossar.put(eintrag);
       bericht.glossar++;

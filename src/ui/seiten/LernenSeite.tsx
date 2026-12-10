@@ -254,6 +254,8 @@ export function LernenSeite({ modus }: { modus: string | null }) {
 
   return (
     <ZweiSpalten links={links} rechts={<QuellAnsicht quelle={aktuell.karte.quelle} station={`${aktuell.karte.lernpfadId}/${aktuell.karte.stationId}`} />}
-                 rechtsOffen={quelleOffen} onSchliessen={() => setQuelleOffen(false)} />
+                 rechtsOffen={quelleOffen || (breit && aufgedeckt && !!aktuell.karte.quelle.dokumentDateiname)}
+                 platzhalter={aktuell.karte.quelle.dokumentDateiname ? 'Die Quellfolie erscheint nach dem Aufdecken.' : 'Diese Karte hat keine Quellfolie.'}
+                 onSchliessen={() => setQuelleOffen(false)} />
   );
 }
