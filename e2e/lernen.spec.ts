@@ -88,3 +88,41 @@ test('Bewertungsknöpfe zeigen die nächste Fälligkeit', async ({ page }) => {
   const leiste = page.getByRole('group', { name: 'Bewertung' });
   await expect(leiste.getByRole('button')).toHaveText([/Nochmal ?1 Min\./, /Schwer ?\d+ Min\./, /Gut ?10 Min\./, /Leicht ?\d+ Tage?/]);
 });
+
+test('Antwort tippen ohne KI: Vergleich mit der Musterantwort, „Gut“ als Vorschlag bei Übereinstimmung', async ({ page }) => {
+  test.setTimeout(90_000);
+  await importiereBeispiel(page);
+  await nimmAlleAn(page);
+  await page.goto('./#/lernen');
+  const karte = page.getByTestId('lernkarte');
+  const bewertung = page.getByRole('group', { name: 'Bewertung' });
+  let geprueft = 0;
+  for (let runde = 0; geprueft < 2; runde++) {
+    expect(runde).toBeLessThan(30);
+    await expect(karte).toBeVisible();
+    const typ = await karte.getAttribute('data-typ');
+    if (typ === 'basic') {
+      const daten = findeKarte(await karte.innerText());
+      if (geprueft === 0) await page.getByTestId('antwort-tippen').click();
+      // Nach dem ersten Einschalten bleibt das Feld in der Sitzung offen
+      const feld = page.getByTestId('antwort-tippen-feld');
+      await expect(feld).toBeVisible();
+      await feld.fill(geprueft === 0 ? daten.hinten!.toUpperCase() : 'völlig daneben');
+      await page.getByRole('button', { name: 'Aufdecken' }).click();
+      if (geprueft === 0) {
+        await expect(page.getByTestId('antwort-vergleich')).toContainText('Stimmt');
+        await expect(page.getByRole('button', { name: /^Gut/ })).toHaveAttribute('data-vorschlag', 'true');
+      } else {
+        await expect(page.getByTestId('antwort-vergleich')).toContainText('vergleiche selbst');
+        await expect(bewertung.locator('[data-vorschlag]')).toHaveCount(0);
+      }
+      geprueft++;
+    } else {
+      await page.keyboard.press('Space');
+      if (!(await bewertung.isVisible())) await page.getByRole('button', { name: 'Auflösen' }).click();
+    }
+    await expect(bewertung).toBeVisible();
+    await page.keyboard.press('4');
+    await expect(bewertung).toHaveCount(0);
+  }
+});

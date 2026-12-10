@@ -22,6 +22,7 @@ import { stationsSitzung, stoffWiederholung } from '../../domain/pruefungsmodus'
 import { naechsteSchwaeche } from '../../domain/probeklausur';
 import { bewertungAusErgebnis } from '../../domain/kifunktionen';
 import { kiBereit } from '../../domain/ki';
+import { vergleicheAntwort } from '../../domain/text';
 import { AntwortBewerten, ErklaerKnopf, useKi } from '../komponenten/Ki';
 import { useJetzt } from '../zeit';
 
@@ -56,6 +57,8 @@ export function LernenSeite({ modus, station }: { modus: string | null; station?
   /** Eigene Antwort (basic, optional) für „Antwort bewerten (KI)“ */
   const [eigeneAntwort, setEigeneAntwort] = useState('');
   const ki = useKi();
+  /** Ohne KI: Antwortfeld zum Selbstvergleich, bleibt in der Sitzung offen, wenn einmal eingeschaltet. */
+  const [tippen, setTippen] = useState(false);
   const [beendet, setBeendet] = useState(false);
   const [anzahl, setAnzahl] = useState(0);
   /** Noch offene Abfragen der Sitzung (einschließlich der gezeigten) für den Fortschrittsbalken. */
@@ -123,7 +126,12 @@ export function LernenSeite({ modus, station }: { modus: string | null; station?
 
   useEffect(() => { void ladeNaechste(); }, [ladeNaechste]);
 
-  const aufdecken = useCallback(() => { if (aktuell) setAufgedeckt(true); }, [aktuell]);
+  const aufdecken = useCallback(() => {
+    if (!aktuell) return;
+    setAufgedeckt(true);
+    // Ohne KI: stimmt die getippte Antwort, ist „Gut“ der Vorschlag (immer änderbar)
+    if (!kiBereit(ki) && aktuell.karte.typ === 'basic' && eigeneAntwort.trim() && vergleicheAntwort(eigeneAntwort, aktuell.karte.hinten ?? '').art === 'gleich') setVorgeschlagen(3);
+  }, [aktuell, ki, eigeneAntwort]);
 
   const bewerte = useCallback(async (b: Bewertung) => {
     if (!aktuell || !aufgedeckt || beschaeftigt.current) return;
@@ -263,9 +271,17 @@ export function LernenSeite({ modus, station }: { modus: string | null; station?
           <textarea rows={2} value={eigeneAntwort} onChange={(ev) => setEigeneAntwort(ev.target.value)} />
         </label>
       )}
+      {!kiBereit(ki) && aktuell.karte.typ === 'basic' && !aufgedeckt && (tippen ? (
+        <label className="beschriftung">Deine Antwort (tippen oder diktieren)
+          <textarea rows={2} value={eigeneAntwort} onChange={(ev) => setEigeneAntwort(ev.target.value)} data-testid="antwort-tippen-feld" />
+        </label>
+      ) : (
+        <button className="knopf" onClick={() => setTippen(true)} data-testid="antwort-tippen">Antwort tippen</button>
+      ))}
       {aufgedeckt && (
         <>
           {eigeneAntwort.trim() && <p><span className="leise">Deine Antwort: </span>{eigeneAntwort}</p>}
+          {!kiBereit(ki) && aktuell.karte.typ === 'basic' && eigeneAntwort.trim() && <AntwortVergleichZeile eigene={eigeneAntwort} muster={aktuell.karte.hinten ?? ''} />}
           <AntwortBewerten karte={aktuell.karte} antwort={eigeneAntwort} onErgebnis={(b) => setVorgeschlagen(bewertungAusErgebnis(b.ergebnis))} />
           <ErklaerKnopf karte={aktuell.karte} />
         </>
@@ -302,4 +318,12 @@ export function LernenSeite({ modus, station }: { modus: string | null; station?
                  platzhalter={aktuell.karte.quelle.dokumentDateiname ? 'Die Quellfolie erscheint nach dem Aufdecken.' : 'Diese Karte hat keine Quellfolie.'}
                  onSchliessen={() => setQuelleOffen(false)} />
   );
+}
+
+function AntwortVergleichZeile({ eigene, muster }: { eigene: string; muster: string }) {
+  const v = vergleicheAntwort(eigene, muster);
+  const text = v.art === 'gleich' ? '✓ Stimmt mit der Antwort überein.'
+    : v.art === 'teilweise' ? `Teilweise: ${v.treffer} von ${v.von} Kernbegriffen gefunden – vergleiche selbst.`
+    : v.von > 0 ? `Kaum Übereinstimmung (${v.treffer} von ${v.von} Kernbegriffen) – vergleiche selbst.` : 'Weicht ab – vergleiche selbst.';
+  return <p className="leise" data-testid="antwort-vergleich" role="status">{text}</p>;
 }

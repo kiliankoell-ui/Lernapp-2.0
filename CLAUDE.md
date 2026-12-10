@@ -562,6 +562,10 @@ e2e/           Playwright-Tests
     (täglich oder Mo–Fr, schwebende Ortszeit ab heute, Dauer = Tagesziel, Alarm zum Beginn, feste UID, URL der App). Ersetzt die
     fehlenden Benachrichtigungen ohne Server; die Kalender-App erinnert offline.
   - **Lerngruppe:** Beitritt ohne Gerätenamen → „Ich“, mit dem Namen der einladenden Person → „<Name> 2“ (sonst galt deren Stand als eigener).
+  - **Antwort tippen ohne KI** (`vergleicheAntwort` in `src/domain/text.ts`): bei basic-Karten Knopf „Antwort tippen“ (bleibt in der
+    Sitzung offen). Nach dem Aufdecken: „gleich“ (gefaltet gleich oder kurze Musterantwort ≤ 5 Wörter enthalten) → Vorschlag Gut;
+    sonst Anteil der Kernbegriffe (≥ 4 Buchstaben, ohne Füllwörter, Präfix-Treffer) „teilweise“ ab ½ – nur Hinweis, kein Vorschlag.
+    Mit KI bleibt „Antwort bewerten (KI)“.
   - **Wissenspaket Grundlagen** +10 Karten (SP 2: Blutleere/-sperre, Probenversand, Pneumoperitoneum; SP 7: 4 H und HITS, Defibrillation,
     Brandschutzordnung, Notfall-Kommunikation; SP 8: Reinigung/Desinfektion/Sterilisation, Asepsis/Antisepsis, chirurgische Händedesinfektion),
     `WISSEN_STAND = '2026-12-11.1'`.
