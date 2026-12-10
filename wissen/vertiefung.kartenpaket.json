@@ -609,6 +609,275 @@
      "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Anastomose"
     }
    ]
+  },
+  {
+   "id": "an-15",
+   "station": "anatomie",
+   "typ": "zuordnung",
+   "vorne": "Welche Arterien versorgen den Magen?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "vertiefung",
+   "paare": [
+    {
+     "element": "Kleine Kurvatur",
+     "gruppe": "A. gastrica sinistra und dextra"
+    },
+    {
+     "element": "Große Kurvatur",
+     "gruppe": "A. gastroomentalis sinistra und dextra"
+    },
+    {
+     "element": "Fundus",
+     "gruppe": "Aa. gastricae breves (aus der A. splenica)"
+    }
+   ],
+   "hintergrund": "Der Magen hat zwei Gefäßarkaden – deshalb übersteht er viele Unterbindungen. Bei der Ösophagusresektion wird er zum Schlauch geformt und hängt dann nur noch an der rechten Gastroomentalarterie.",
+   "wortherkunft": "Omentum: lat. „Netz“ – das große Netz hängt an der großen Kurvatur.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Magen",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Magen"
+    }
+   ]
+  },
+  {
+   "id": "ph-06",
+   "station": "physiologie",
+   "typ": "cloze",
+   "vorne": "Eisen und Calcium werden vor allem im {{c1::Duodenum}} aufgenommen, die meisten anderen Nährstoffe im {{c2::Jejunum}}.",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "vertiefung",
+   "hintergrund": "Deshalb kann nach Magenbypass-Operationen (Duodenum wird umgangen) ein Eisenmangel entstehen – die Patienten brauchen lebenslang Nachsorge und Ergänzungen.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Dünndarm",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=D%C3%BCnndarm"
+    }
+   ]
+  },
+  {
+   "id": "ph-07",
+   "station": "physiologie",
+   "typ": "basic",
+   "vorne": "Wie viel Flüssigkeit passiert täglich den Darm – und wie viel bleibt im Stuhl?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "vertiefung",
+   "hinten": "Rund 8–9 Liter (etwa 2 l getrunken, der Rest Verdauungssekrete). Den Dickdarm erreichen etwa 1–1,5 l, im Stuhl landen nur etwa 0,1–0,2 l.",
+   "hintergrund": "Darum führen ein hohes Ileostoma oder starker Durchfall so schnell zu Flüssigkeits- und Elektrolytverlust: Die Rückresorption im Dickdarm fehlt.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Darm",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Darm"
+    }
+   ]
+  },
+  {
+   "id": "ph-08",
+   "station": "physiologie",
+   "typ": "zuordnung",
+   "vorne": "Welches Hormon bewirkt was?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "vertiefung",
+   "paare": [
+    {
+     "element": "Gastrin (G-Zellen im Antrum)",
+     "gruppe": "mehr Magensäure"
+    },
+    {
+     "element": "Sekretin (Duodenum)",
+     "gruppe": "Bikarbonat aus dem Pankreas – neutralisiert die Säure"
+    },
+    {
+     "element": "Cholezystokinin (Duodenum)",
+     "gruppe": "Gallenblase zieht sich zusammen, Pankreasenzyme"
+    }
+   ],
+   "hintergrund": "Sekretin war 1902 das erste entdeckte Hormon überhaupt (Bayliss und Starling) – der Begriff „Hormon“ entstand danach.",
+   "wortherkunft": "Hormon: gr. hormān = antreiben.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Sekretin",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Sekretin"
+    },
+    {
+     "titel": "Wikipedia: Gastrin",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Gastrin"
+    }
+   ]
+  },
+  {
+   "id": "ph-09",
+   "station": "physiologie",
+   "typ": "basic",
+   "vorne": "Warum blutet ein Patient mit Leberversagen leichter?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "vertiefung",
+   "hinten": "Die Leber bildet die meisten Gerinnungsfaktoren (u. a. die Vitamin-K-abhängigen II, VII, IX, X). Fehlen sie, sinkt der Quick-Wert und die INR steigt.",
+   "hintergrund": "Auch Vitamin-K-Mangel (z. B. bei Gallestau, weil fettlösliche Vitamine ohne Galle schlecht aufgenommen werden) senkt diese Faktoren.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Blutgerinnung",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Blutgerinnung"
+    }
+   ]
+  },
+  {
+   "id": "ph-10",
+   "station": "physiologie",
+   "typ": "reihenfolge",
+   "vorne": "Ordne die Phasen des Schluckakts.",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "vertiefung",
+   "elemente": [
+    "Orale Phase (willkürlich, Zunge schiebt den Bissen nach hinten)",
+    "Pharyngeale Phase (Reflex, Kehlkopf hebt sich, Kehldeckel verschließt die Atemwege)",
+    "Ösophageale Phase (Peristaltik bis in den Magen)"
+   ],
+   "hintergrund": "Nach Narkose, Schlaganfall oder Operationen am Hals kann die pharyngeale Phase gestört sein – dann droht Aspiration. Schluckversuche erst nach Prüfung.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Schlucken",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Schlucken"
+    }
+   ]
+  },
+  {
+   "id": "ch-07",
+   "station": "chirurgie",
+   "typ": "basic",
+   "vorne": "Woran erkennt man eine Peritonitis klinisch?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "vertiefung",
+   "hinten": "Bauchschmerz mit Abwehrspannung bis zum „brettharten Bauch“, Loslass- und Klopfschmerz, Schonhaltung; dazu Fieber, Tachykardie, oft fehlende Darmgeräusche.",
+   "hintergrund": "Eine diffuse Peritonitis ist meist eine Indikation zur Notfall-OP (Herdsanierung) – zusammen mit Antibiotika und Kreislauftherapie.",
+   "wortherkunft": "Peritoneum: gr. periteinein = herumspannen.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Peritonitis",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Peritonitis"
+    }
+   ]
+  },
+  {
+   "id": "ch-08",
+   "station": "chirurgie",
+   "typ": "zuordnung",
+   "vorne": "Komplikationen nach Clavien-Dindo: Welcher Grad?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "vertiefung",
+   "paare": [
+    {
+     "element": "Abweichung ohne besondere Behandlung",
+     "gruppe": "Grad I"
+    },
+    {
+     "element": "Medikamente nötig (z. B. Antibiotika, Bluttransfusion)",
+     "gruppe": "Grad II"
+    },
+    {
+     "element": "Eingriff nötig (Drainage, Re-OP)",
+     "gruppe": "Grad III"
+    },
+    {
+     "element": "Lebensbedrohlich, Intensivstation",
+     "gruppe": "Grad IV"
+    },
+    {
+     "element": "Tod",
+     "gruppe": "Grad V"
+    }
+   ],
+   "hintergrund": "Die Einteilung macht Komplikationsraten zwischen Kliniken und Studien vergleichbar. Grad III wird in a (ohne) und b (mit Vollnarkose) unterteilt.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Clavien-Dindo-Klassifikation",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Clavien-Dindo-Klassifikation"
+    }
+   ]
+  },
+  {
+   "id": "ch-09",
+   "station": "chirurgie",
+   "typ": "basic",
+   "vorne": "Was ist ein Kompartmentsyndrom und wie wird es behandelt?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "vertiefung",
+   "hinten": "Der Druck in einer geschlossenen Muskelloge steigt (z. B. durch Schwellung oder Blutung), bis Muskeln und Nerven nicht mehr durchblutet werden. Therapie: notfallmäßige Fasziotomie (Spaltung der Faszie).",
+   "hintergrund": "Leitsymptom ist ein Schmerz, der nicht zur Verletzung passt und beim passiven Dehnen der Muskeln zunimmt. Ein tastbarer Puls schließt es nicht aus.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Kompartmentsyndrom",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Kompartmentsyndrom"
+    }
+   ]
+  },
+  {
+   "id": "ch-10",
+   "station": "chirurgie",
+   "typ": "zuordnung",
+   "vorne": "Hernie: Wie heißt welcher Teil?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "vertiefung",
+   "paare": [
+    {
+     "element": "Lücke in der Bauchwand",
+     "gruppe": "Bruchpforte"
+    },
+    {
+     "element": "Ausgestülptes Bauchfell",
+     "gruppe": "Bruchsack"
+    },
+    {
+     "element": "Darm oder Netz darin",
+     "gruppe": "Bruchinhalt"
+    }
+   ],
+   "hintergrund": "Klemmt der Inhalt in der Pforte ein (Inkarzeration), wird er nicht mehr durchblutet – ein Notfall. Eine reponible Hernie lässt sich dagegen zurückschieben.",
+   "wortherkunft": "Hernie: lat. hernia = Bruch. Inkarzeration: lat. carcer = Kerker.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Hernie",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Hernie"
+    }
+   ]
+  },
+  {
+   "id": "ch-11",
+   "station": "chirurgie",
+   "typ": "basic",
+   "vorne": "Was ist eine Anastomoseninsuffizienz, und wann zeigt sie sich typischerweise?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "vertiefung",
+   "hinten": "Eine undichte Darmverbindung: Darminhalt tritt in die Bauchhöhle aus. Meist in der ersten Woche nach der OP – mit Fieber, Bauchschmerz, Entzündungsanstieg oder trübem Drainagesekret.",
+   "hintergrund": "Risiko steigt bei tiefen Rektumanastomosen, Rauchen, Mangelernährung, Steroiden und Durchblutungsstörungen. Ein protektives Stoma mindert die Folgen.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Anastomoseninsuffizienz",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Anastomoseninsuffizienz"
+    }
+   ]
   }
  ]
 }

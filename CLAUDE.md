@@ -494,7 +494,8 @@ e2e/           Playwright-Tests
   wie Apple Watch (Lernzeit/Tagesziel, 20 Bewertungen, Aufgaben), 25 Abzeichen. Beim Lernen „+N XP“ je Bewertung, am Ende
   gesammelte XP, Level-Aufstieg, neue Abzeichen. Seite `#/erfolge` (unter „Mehr“, Level-Karte auf „Heute“ verlinkt).
 - **Wissenspakete** (Kilian, 2026-12-10: „Hintergrundwissen auch aus dem Internet“, „fest in der App“, alle SP, Medizinstudium
-  vorbereiten): `wissen/basis.kartenpaket.json` (SP 1–8, je Station ein SP) und `wissen/vertiefung.kartenpaket.json`
+  vorbereiten): `wissen/basis.kartenpaket.json` (SP 1–8, je Station ein SP), `wissen/op-praxis.kartenpaket.json` (Instrumente, Lagerung,
+  Naht, Notfälle, Sterilgut; Stationen mit SP 1/7/8) und `wissen/vertiefung.kartenpaket.json`
   (Anatomie/Physiologie/Chirurgie auf Studienniveau). Neue optionale Kartenfelder `stufe` (basis/vertiefung), `hintergrund`,
   `wortherkunft`, `quellen [{titel, url}]` (nur https; Kartenpaket, Lernstand, Teilen). Anzeige nach dem Aufdecken und in
   „Prüfen“; Quellen sind normale Links (Navigation erst beim Antippen, kein Laufzeitaufruf). Laden automatisch beim Start

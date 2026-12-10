@@ -66,8 +66,9 @@ Hast du alle Karten einer Station angesehen, kannst du mit **„Station komplett
 
 Nur angenommene Karten werden gelernt.
 
-**Schon eingebaut:** In „Prüfen“ warten von Anfang an zwei Wissenspakete – „Wissen OTA – Grundlagen“ (zu allen
-8 Kompetenzschwerpunkten) und „Vertiefung Medizinstudium“. Nach dem Aufdecken zeigen diese Karten Hintergrund,
+**Schon eingebaut:** In „Prüfen“ warten von Anfang an drei Wissenspakete – „Wissen OTA – Grundlagen“ (zu allen
+8 Kompetenzschwerpunkten), „Wissen OP-Praxis“ (Instrumente, Lagerungen, Naht, Notfälle im OP, Sterilgut) und
+„Vertiefung Medizinstudium“. Nach dem Aufdecken zeigen diese Karten Hintergrund,
 Wortherkunft und Quellen (Links zum Nachlesen). Brauchst du sie nicht, entferne sie in der Bibliothek – sie lassen
 sich dort jederzeit wieder laden.
 

@@ -1,0 +1,1055 @@
+{
+ "format": "ota-lernapp-kartenpaket",
+ "version": 1,
+ "paket": {
+  "id": "wissen-op-praxis",
+  "titel": "Wissenspaket OP-Praxis",
+  "erstellt": "2026-12-10",
+  "autor": "OTA-Lern-App"
+ },
+ "lernpfad": {
+  "id": "wissen-op-praxis",
+  "titel": "Wissen OP-Praxis",
+  "schwerpunkte": [],
+  "stationen": [
+   {
+    "id": "inst",
+    "titel": "Instrumente kennen",
+    "reihenfolge": 1,
+    "schwerpunkte": [
+     1
+    ]
+   },
+   {
+    "id": "lag",
+    "titel": "Lagerungen",
+    "reihenfolge": 2,
+    "schwerpunkte": [
+     1
+    ]
+   },
+   {
+    "id": "naht",
+    "titel": "Naht und Wundverschluss",
+    "reihenfolge": 3,
+    "schwerpunkte": [
+     1
+    ]
+   },
+   {
+    "id": "notf",
+    "titel": "Notfälle im OP",
+    "reihenfolge": 4,
+    "schwerpunkte": [
+     7
+    ]
+   },
+   {
+    "id": "steril",
+    "titel": "Sterilgut und Tischaufbau",
+    "reihenfolge": 5,
+    "schwerpunkte": [
+     8
+    ]
+   }
+  ]
+ },
+ "karten": [
+  {
+   "id": "in-01",
+   "station": "inst",
+   "typ": "zuordnung",
+   "vorne": "Ordne die Pinzette ihrem Einsatz zu.",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "paare": [
+    {
+     "element": "Spitzen quergerippt, ohne Zähnchen",
+     "gruppe": "anatomische Pinzette – schonend für Gefäße, Darm, Nerven"
+    },
+    {
+     "element": "Spitzen mit ineinandergreifenden Zähnchen",
+     "gruppe": "chirurgische Pinzette – hält derbes Gewebe wie Haut und Faszie"
+    }
+   ],
+   "hintergrund": "Die Zähnchen der chirurgischen Pinzette halten fest mit wenig Druck – an zartem Gewebe würden sie aber Löcher reißen. Deshalb: an Hohlorganen und Gefäßen anatomisch (oder atraumatisch, z. B. DeBakey).",
+   "wortherkunft": "Pinzette: frz. pincette = kleine Zange.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Pinzette",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Pinzette"
+    }
+   ]
+  },
+  {
+   "id": "in-02",
+   "station": "inst",
+   "typ": "zuordnung",
+   "vorne": "Welche Skalpellklinge passt?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "paare": [
+    {
+     "element": "Große, bauchige Klinge für den Hautschnitt",
+     "gruppe": "Nr. 10"
+    },
+    {
+     "element": "Spitze Klinge für Stichinzisionen (z. B. Trokar, Drainage)",
+     "gruppe": "Nr. 11"
+    },
+    {
+     "element": "Kleine, bauchige Klinge für feine Schnitte",
+     "gruppe": "Nr. 15"
+    }
+   ],
+   "hintergrund": "Die Klingen 10, 11 und 15 passen auf den Griff Nr. 3; die größeren Klingen (20–24) auf Griff Nr. 4. Klingen werden mit einem Nadelhalter oder Klingenentferner gewechselt, nie mit den Fingern.",
+   "wortherkunft": "Skalpell: lat. scalpellum = kleines Messer.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Skalpell",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Skalpell"
+    }
+   ]
+  },
+  {
+   "id": "in-03",
+   "station": "inst",
+   "typ": "zuordnung",
+   "vorne": "Klemme mit oder ohne Zähnchen?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "paare": [
+    {
+     "element": "Kocher-Klemme",
+     "gruppe": "mit Zähnchen an der Spitze – fasst derbes Gewebe sicher"
+    },
+    {
+     "element": "Pean-Klemme",
+     "gruppe": "ohne Zähnchen – fasst Gefäße und zartes Gewebe"
+    },
+    {
+     "element": "Overholt-Klemme",
+     "gruppe": "ohne Zähnchen, stark gebogen – zum Präparieren und Unterfahren von Gefäßen"
+    }
+   ],
+   "wortherkunft": "Benannt nach Theodor Kocher (Bern, Nobelpreis 1909), Jules-Émile Péan (Paris) und Richard Overholt (Boston).",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Arterienklemme",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Arterienklemme"
+    },
+    {
+     "titel": "Wikipedia: Theodor Kocher",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Theodor%20Kocher"
+    }
+   ]
+  },
+  {
+   "id": "in-04",
+   "station": "inst",
+   "typ": "basic",
+   "vorne": "Wie reicht man ein Instrument an?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Gebrauchsfertig und so, dass der Operateur nicht hinsehen muss: Griff bzw. Ringe fest in die geöffnete Hand, Krümmung oder Spitze in Arbeitsrichtung. Skalpell nicht von Hand zu Hand, sondern in einer Schale (neutrale Zone).",
+   "hintergrund": "Wer vorausdenkt, hält das nächste Instrument schon bereit. Die neutrale Zone für scharfe Gegenstände senkt Schnitt- und Stichverletzungen im Team.",
+   "quellen": [
+    {
+     "titel": "BAuA: TRBA 250",
+     "url": "https://www.baua.de/DE/Angebote/Regelwerk/TRBA/TRBA-250"
+    },
+    {
+     "titel": "Wikipedia: Instrumentieren",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Instrumentieren"
+    }
+   ]
+  },
+  {
+   "id": "in-05",
+   "station": "inst",
+   "typ": "zuordnung",
+   "vorne": "Welche Schere wofür?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "paare": [
+    {
+     "element": "Präparierschere mit langen Griffen und kurzen, feinen Blättern",
+     "gruppe": "Metzenbaum-Schere"
+    },
+    {
+     "element": "Kräftige Schere für Faszie und derbes Gewebe",
+     "gruppe": "Mayo-Schere"
+    },
+    {
+     "element": "Schere nur für Fäden",
+     "gruppe": "Fadenschere"
+    }
+   ],
+   "hintergrund": "Präparierscheren werden nie für Fäden benutzt – das macht sie stumpf. Gebogene Scheren liegen mit der Krümmung zum Gewebe.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Chirurgische Schere",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Chirurgische%20Schere"
+    }
+   ]
+  },
+  {
+   "id": "in-06",
+   "station": "inst",
+   "typ": "basic",
+   "vorne": "Wo wird die Nadel in den Nadelhalter eingespannt?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "An der Spitze der Branchen, etwa am Übergang vom hinteren zum mittleren Drittel der Nadel – nicht am Fadenansatz (dort bricht sie leicht).",
+   "hintergrund": "Die Nadelspitze zeigt beim Anreichen in die Richtung, in der der Operateur stechen will; der Faden wird so gehalten, dass er sich nicht verheddert.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Nadelhalter",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Nadelhalter"
+    }
+   ]
+  },
+  {
+   "id": "in-07",
+   "station": "inst",
+   "typ": "zuordnung",
+   "vorne": "Welcher Haken bzw. Sperrer?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "paare": [
+    {
+     "element": "Wird von einer Assistenz gehalten, flaches Blatt",
+     "gruppe": "Langenbeck-Haken"
+    },
+    {
+     "element": "Hält sich selbst offen, mit Zähnen an beiden Armen",
+     "gruppe": "Weitlaner-Sperrer"
+    },
+    {
+     "element": "Breiter Bauchdeckenhaken",
+     "gruppe": "Fritsch-Haken"
+    }
+   ],
+   "hintergrund": "Selbsthaltende Sperrer entlasten das Team, drücken aber dauerhaft – Gewebe und Nerven darunter werden geschont, indem man sie nur so weit wie nötig spreizt.",
+   "wortherkunft": "Bernhard von Langenbeck (1810–1887), Berliner Chirurg.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Wundhaken",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Wundhaken"
+    }
+   ]
+  },
+  {
+   "id": "in-08",
+   "station": "inst",
+   "typ": "basic",
+   "vorne": "Wozu dient ein Trokar in der Laparoskopie?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Er schafft einen Arbeitszugang durch die Bauchwand: Eine Hülse mit Ventil bleibt liegen, durch sie werden Optik und Instrumente eingeführt, ohne dass das Gas entweicht.",
+   "hintergrund": "Üblich sind Trokare mit 5, 10 oder 12 mm Durchmesser. Der erste Zugang wird oft offen (Hasson-Technik) oder mit einer Veres-Nadel angelegt.",
+   "wortherkunft": "Trokar: frz. trocart, von trois-carre = dreikantig (nach der dreikantigen Spitze).",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Trokar",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Trokar"
+    }
+   ]
+  },
+  {
+   "id": "in-09",
+   "station": "inst",
+   "typ": "mc",
+   "vorne": "Wozu nimmt man in der Laparoskopie eine 30°-Optik statt einer 0°-Optik?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "optionen": [
+    "Sie zeigt ein helleres Bild",
+    "Durch Drehen kann man „um die Ecke“ und auf Flächen von der Seite schauen",
+    "Sie braucht kein Licht",
+    "Sie ist für 5-mm-Trokare vorgeschrieben"
+   ],
+   "richtig": [
+    1
+   ],
+   "hintergrund": "Die Blickrichtung ist um 30° zur Achse geneigt. Dreht die Kameraassistenz die Optik, ändert sich der Blickwinkel, ohne den Trokar zu bewegen.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Laparoskopie",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Laparoskopie"
+    }
+   ]
+  },
+  {
+   "id": "in-10",
+   "station": "inst",
+   "typ": "basic",
+   "vorne": "Wie werden Instrumente mit Gelenk für die Sterilisation vorbereitet?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Geöffnet (Schloss nicht eingerastet), zerlegbare Instrumente zerlegt – damit Dampf alle Flächen erreicht.",
+   "hintergrund": "Geschlossene Gelenke und Rasten können Spalten bilden, in denen Rückstände bleiben und Dampf nicht hinkommt. Das richtige Zerlegen steht in der Herstellerangabe.",
+   "quellen": [
+    {
+     "titel": "MPBetreibV § 8 Aufbereitung",
+     "url": "https://www.gesetze-im-internet.de/mpbetreibv/__8.html"
+    },
+    {
+     "titel": "Wikipedia: Aufbereitung von Medizinprodukten",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Aufbereitung%20von%20Medizinprodukten"
+    }
+   ]
+  },
+  {
+   "id": "in-11",
+   "station": "inst",
+   "typ": "basic",
+   "vorne": "Was macht ein linearer Klammernahtapparat (Stapler mit Messer)?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Er setzt mehrere Reihen Klammern auf beiden Seiten und schneidet dazwischen durch – das Gewebe ist getrennt und beide Enden sind verschlossen.",
+   "hintergrund": "Die Magazine gibt es für verschiedene Gewebedicken (farbcodiert). Instrumentierende prüfen Magazin, Ladung und Sicherung und reichen nach jedem Schuss das passende neue Magazin.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Klammernahtgerät",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Klammernahtger%C3%A4t"
+    }
+   ]
+  },
+  {
+   "id": "la-01",
+   "station": "lag",
+   "typ": "zuordnung",
+   "vorne": "Welche Lagerung passt typischerweise zum Eingriff?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "paare": [
+    {
+     "element": "Mediane Laparotomie",
+     "gruppe": "Rückenlage"
+    },
+    {
+     "element": "Operation am Enddarm oder an der Harnblase",
+     "gruppe": "Steinschnittlage"
+    },
+    {
+     "element": "Operation an der Lendenwirbelsäule",
+     "gruppe": "Bauchlage"
+    },
+    {
+     "element": "Thorakotomie",
+     "gruppe": "Seitenlage"
+    },
+    {
+     "element": "Schulterarthroskopie",
+     "gruppe": "Beach-Chair-Lagerung (halbsitzend)"
+    }
+   ],
+   "hintergrund": "Die Lagerung soll das OP-Gebiet gut zugänglich machen und gleichzeitig Atmung, Kreislauf, Haut und Nerven schützen. Die genaue Ausführung legt der Klinikstandard fest.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Operationslagerung",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Operationslagerung"
+    }
+   ]
+  },
+  {
+   "id": "la-02",
+   "station": "lag",
+   "typ": "zuordnung",
+   "vorne": "Kopftief oder Kopfhoch?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "paare": [
+    {
+     "element": "Trendelenburg-Lagerung",
+     "gruppe": "Kopf tief – Darm rutscht nach oben, z. B. Laparoskopie im Becken"
+    },
+    {
+     "element": "Anti-Trendelenburg-Lagerung",
+     "gruppe": "Kopf hoch – Darm rutscht nach unten, z. B. Gallenblase"
+    }
+   ],
+   "hintergrund": "Kopftief belastet Atmung und Hirndruck, Kopfhoch senkt den venösen Rückstrom und kann den Blutdruck fallen lassen. Patient gegen Rutschen sichern, bevor gekippt wird.",
+   "wortherkunft": "Friedrich Trendelenburg (1844–1924), Leipziger Chirurg.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Trendelenburg-Lagerung",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Trendelenburg-Lagerung"
+    }
+   ]
+  },
+  {
+   "id": "la-03",
+   "station": "lag",
+   "typ": "basic",
+   "vorne": "Worauf achtest du bei der Steinschnittlage?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Beine gleichzeitig und langsam anheben und absenken, Hüfte nicht überbeugen, Kniekehle und Wadenbeinköpfchen polstern (N. fibularis), Hände nicht im Gelenk des Beinteils (Quetschgefahr).",
+   "hintergrund": "Einseitiges Anheben kann Hüfte und Iliosakralgelenk zerren; schnelles Absenken lässt den Blutdruck fallen. Lange Eingriffe in dieser Lagerung können ein Kompartmentsyndrom der Unterschenkel auslösen.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Steinschnittlage",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Steinschnittlage"
+    }
+   ]
+  },
+  {
+   "id": "la-04",
+   "station": "lag",
+   "typ": "basic",
+   "vorne": "Worauf achtest du bei der Bauchlage?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Augen und Gesicht frei von Druck, Brust und Becken unterpolstern, damit der Bauch frei hängt (Atmung, venöser Rückstrom), Arme höchstens 90° abgespreizt, Knie und Füße polstern, Tubus und Zugänge sichern.",
+   "hintergrund": "Druck auf die Augen kann zur Erblindung führen. Ein eingeengter Bauch erschwert die Beatmung und staut das Blut in der unteren Hohlvene – an der Wirbelsäule blutet es dann stärker.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Bauchlage",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Bauchlage"
+    }
+   ]
+  },
+  {
+   "id": "la-05",
+   "station": "lag",
+   "typ": "basic",
+   "vorne": "Wozu dient die Thoraxrolle („Achselrolle“) in Seitenlage?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Sie liegt unterhalb der Achsel unter dem Brustkorb und entlastet so Schulter und Plexus brachialis des unten liegenden Arms.",
+   "hintergrund": "Ohne Rolle trägt die untere Schulter das Gewicht des Oberkörpers. Die Achsel selbst bleibt frei – die Rolle gehört nicht direkt hinein.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Seitenlage",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Seitenlage"
+    }
+   ]
+  },
+  {
+   "id": "la-06",
+   "station": "lag",
+   "typ": "basic",
+   "vorne": "Welche Körperstellen sind in Rückenlage besonders druckgefährdet?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Hinterkopf, Schulterblätter, Ellenbogen, Kreuzbein und Fersen.",
+   "hintergrund": "Dort liegt Knochen dicht unter der Haut. Bei langen Eingriffen, Untergewicht oder schlechter Durchblutung steigt das Dekubitusrisiko – gepolstert und dokumentiert wird schon bei der Lagerung.",
+   "wortherkunft": "Dekubitus: lat. decumbere = sich niederlegen.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Dekubitus",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Dekubitus"
+    }
+   ]
+  },
+  {
+   "id": "la-07",
+   "station": "lag",
+   "typ": "basic",
+   "vorne": "Warum darf die Haut des Patienten keine Metallteile des OP-Tischs berühren?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Bei monopolarer HF-Chirurgie kann Strom über die Kontaktstelle abfließen – dort drohen Verbrennungen.",
+   "hintergrund": "Gleiches gilt für Feuchtigkeit unter dem Patienten: Pfützen von Desinfektionsmittel oder Spülflüssigkeit leiten Strom und können zusätzlich Hautschäden verursachen.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Hochfrequenzchirurgie",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Hochfrequenzchirurgie"
+    }
+   ]
+  },
+  {
+   "id": "la-08",
+   "station": "lag",
+   "typ": "basic",
+   "vorne": "Wer trägt die Verantwortung für die Lagerung?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Ärztlich: für die Lagerung zur Narkose die Anästhesie, für die Lagerung zum Eingriff der Operateur. Das Pflege- und OTA-Team führt sie mit durch, kontrolliert sie und dokumentiert.",
+   "hintergrund": "So regeln es die Vereinbarungen der chirurgischen und anästhesiologischen Fachgesellschaften. Jede Person, die einen Fehler bemerkt, meldet ihn sofort – unabhängig von der Zuständigkeit.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Operationslagerung",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Operationslagerung"
+    }
+   ]
+  },
+  {
+   "id": "la-09",
+   "station": "lag",
+   "typ": "cloze",
+   "vorne": "Arme werden in Rückenlage höchstens um {{c1::90}} Grad abgespreizt, sonst droht ein Schaden des {{c2::Plexus brachialis}}.",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Plexus brachialis",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Plexus%20brachialis"
+    }
+   ]
+  },
+  {
+   "id": "na-01",
+   "station": "naht",
+   "typ": "zuordnung",
+   "vorne": "Runde oder schneidende Nadel?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "paare": [
+    {
+     "element": "Darm, Gefäße, Peritoneum",
+     "gruppe": "runde Nadel – drängt das Gewebe auseinander"
+    },
+    {
+     "element": "Haut, Sehnen, derbes Gewebe",
+     "gruppe": "schneidende Nadel – schneidet einen Stichkanal"
+    }
+   ],
+   "hintergrund": "Runde Nadeln hinterlassen kleine, dichte Stichkanäle (wichtig bei Anastomosen). Schneidende Nadeln kommen durch zähes Gewebe, würden zarte Strukturen aber einreißen.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Chirurgische Nadel",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Chirurgische%20Nadel"
+    }
+   ]
+  },
+  {
+   "id": "na-02",
+   "station": "naht",
+   "typ": "zuordnung",
+   "vorne": "Monofil oder geflochten?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "paare": [
+    {
+     "element": "Glatt, gleitet gut, kaum Dochtwirkung",
+     "gruppe": "monofil"
+    },
+    {
+     "element": "Knoten hält besser, aber Keime können entlang wandern",
+     "gruppe": "geflochten (polyfil)"
+    }
+   ],
+   "hintergrund": "Monofile Fäden brauchen meist mehr Knoten, weil sie leichter aufgehen. Geflochtene Fäden sind oft beschichtet, damit sie besser durchs Gewebe gleiten.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Chirurgisches Nahtmaterial",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Chirurgisches%20Nahtmaterial"
+    }
+   ]
+  },
+  {
+   "id": "na-03",
+   "station": "naht",
+   "typ": "zuordnung",
+   "vorne": "Welche Nahttechnik?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "paare": [
+    {
+     "element": "Jeder Stich wird einzeln geknotet",
+     "gruppe": "Einzelknopfnaht"
+    },
+    {
+     "element": "Ein Faden, viele Stiche, Knoten nur an Anfang und Ende",
+     "gruppe": "fortlaufende Naht"
+    },
+    {
+     "element": "Faden verläuft in der Lederhaut, außen kaum sichtbar",
+     "gruppe": "Intrakutannaht"
+    },
+    {
+     "element": "Rückstichnaht, die die Wundränder leicht nach außen stülpt",
+     "gruppe": "Donati-Naht"
+    }
+   ],
+   "hintergrund": "Einzelknopfnähte sind sicherer (reißt ein Faden, hält der Rest) und lassen sich einzeln öffnen; fortlaufende Nähte sind schneller und verteilen die Spannung.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Chirurgische Naht",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Chirurgische%20Naht"
+    }
+   ]
+  },
+  {
+   "id": "na-04",
+   "station": "naht",
+   "typ": "basic",
+   "vorne": "Was ist der Unterschied zwischen Ligatur und Umstechung?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Ligatur: Der Faden wird um ein Gefäß geschlungen und geknotet. Umstechung: Der Faden wird mit einer Nadel durch das Gewebe gestochen und dann geknotet – er kann nicht abrutschen.",
+   "hintergrund": "Umstochen werden vor allem große Gefäße und Gefäßstümpfe. Zum Ligieren reicht die Instrumentierende den Faden oft auf einer Klemme an („Faden auf Klemme“).",
+   "wortherkunft": "Ligatur: lat. ligare = binden.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Ligatur",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Ligatur"
+    }
+   ]
+  },
+  {
+   "id": "na-05",
+   "station": "naht",
+   "typ": "basic",
+   "vorne": "Wann ziehen Hautfäden ungefähr? Gesicht, Rumpf, Rücken/über Gelenken.",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Gesicht nach etwa 5 Tagen, Rumpf nach etwa 10 Tagen, Rücken, über Gelenken und an den Füßen nach etwa 12–14 Tagen.",
+   "hinweis": "Orientierungswerte – es gilt die ärztliche Anordnung.",
+   "hintergrund": "Gut durchblutete Haut (Gesicht) heilt schnell; frühes Ziehen verhindert Stichkanal-Narben („Strickleiter“). Unter Zug (Gelenke, Rücken) braucht die Wunde länger.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Fadenzug",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Fadenzug"
+    }
+   ]
+  },
+  {
+   "id": "na-06",
+   "station": "naht",
+   "typ": "zuordnung",
+   "vorne": "Welcher Hautverschluss passt?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "paare": [
+    {
+     "element": "Lange, gerade Wunde, schneller Verschluss nötig",
+     "gruppe": "Hautklammern"
+    },
+    {
+     "element": "Kleine, oberflächliche, spannungsfreie Wunde",
+     "gruppe": "Gewebekleber"
+    },
+    {
+     "element": "Kosmetisch wichtige Stelle",
+     "gruppe": "Intrakutannaht"
+    }
+   ],
+   "hintergrund": "Gewebekleber (Cyanoacrylat) darf nicht in die Wunde laufen – er gehört auf die adaptierten Wundränder. Klammern werden mit einem Klammerentferner gezogen.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Wundverschluss",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Wundverschluss"
+    }
+   ]
+  },
+  {
+   "id": "na-07",
+   "station": "naht",
+   "typ": "zuordnung",
+   "vorne": "Welche Drainage?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "paare": [
+    {
+     "element": "Geschlossenes System mit Vakuumflasche (Sog)",
+     "gruppe": "Redon-Drainage"
+    },
+    {
+     "element": "Ohne Sog, Sekret läuft durch Kapillarwirkung ab",
+     "gruppe": "Easy-Flow-Drainage"
+    }
+   ],
+   "hintergrund": "Drainagen leiten Blut und Wundsekret ab und zeigen Nachblutungen früh an. Menge und Aussehen des Sekrets werden dokumentiert.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Redon-Drainage",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Redon-Drainage"
+    }
+   ]
+  },
+  {
+   "id": "na-08",
+   "station": "naht",
+   "typ": "basic",
+   "vorne": "Was bedeutet „atraumatisches Nahtmaterial“?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Die Nadel ist fest mit dem Faden verbunden (eingeschweißt), der Übergang ist so dick wie der Faden – der Stichkanal wird nicht größer als nötig.",
+   "hintergrund": "Früher wurde der Faden in ein Öhr gefädelt; der doppelt liegende Faden riss ein größeres Loch. Heute ist atraumatisches Material Standard.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Chirurgisches Nahtmaterial",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Chirurgisches%20Nahtmaterial"
+    }
+   ]
+  },
+  {
+   "id": "na-09",
+   "station": "naht",
+   "typ": "reihenfolge",
+   "vorne": "Wundverschluss nach Laparotomie – von innen nach außen:",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "elemente": [
+    "Peritoneum (oft mit der Faszie zusammen)",
+    "Faszie",
+    "Subkutangewebe (falls nötig)",
+    "Haut"
+   ],
+   "hintergrund": "Die Fasziennaht trägt die Festigkeit der Bauchwand; Schwachstellen dort führen zu Narbenhernien. Vor dem Verschluss der Bauchhöhle wird gezählt.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Laparotomie",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Laparotomie"
+    }
+   ]
+  },
+  {
+   "id": "no-01",
+   "station": "notf",
+   "typ": "basic",
+   "vorne": "Maligne Hyperthermie: Was tust du als OTA, sobald der Verdacht ausgesprochen wird?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Hilfe holen, den MH-Notfallwagen bringen und Dantrolen vorbereiten (viele Flaschen müssen aufgelöst werden – mehrere Personen), Kühlung bereitstellen; die Anästhesie stoppt die Trigger.",
+   "hintergrund": "Das Auflösen des Dantrolens dauert und braucht Hände – deshalb ist es Teamarbeit. Der Eingriff wird so schnell wie möglich beendet.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Maligne Hyperthermie",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Maligne%20Hyperthermie"
+    }
+   ]
+  },
+  {
+   "id": "no-02",
+   "station": "notf",
+   "typ": "mc",
+   "vorne": "Welche Auslöser sind bei einer Anaphylaxie im OP besonders typisch? (mehrere richtig)",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "optionen": [
+    "Muskelrelaxanzien",
+    "Antibiotika",
+    "Latex",
+    "Chlorhexidin",
+    "Kochsalzlösung 0,9 %"
+   ],
+   "richtig": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "hintergrund": "Viele Allergene werden um die Narkoseeinleitung gegeben – die Reaktion zeigt sich als Blutdruckabfall, Bronchospasmus oder Hautrötung, unter den Tüchern oft unbemerkt. Latexallergie: latexfreien Saal vorbereiten.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Anaphylaxie",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Anaphylaxie"
+    }
+   ]
+  },
+  {
+   "id": "no-03",
+   "station": "notf",
+   "typ": "basic",
+   "vorne": "Plötzliche starke Blutung: Was bereitest du vor?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Bauchtücher zum Komprimieren, zweiten Sauger, Gefäßklemmen und Gefäßnaht, ggf. Zellsaver; Hilfe rufen, Springer informieren, verbrauchte Tücher für die Blutverlust-Schätzung sammeln und mitzählen.",
+   "hintergrund": "Zuerst wird gedrückt, dann gesehen, dann versorgt. Das Team spricht Blutverlust laut an, damit die Anästhesie Volumen und Blutprodukte rechtzeitig bestellt.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Blutung",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Blutung"
+    }
+   ]
+  },
+  {
+   "id": "no-04",
+   "station": "notf",
+   "typ": "basic",
+   "vorne": "Wie verhinderst du einen OP-Brand bei alkoholischer Hautdesinfektion?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Antiseptikum vollständig abtrocknen lassen, keine Pfützen (z. B. am Nabel, unter dem Patienten), getränkte Tücher entfernen – erst dann abdecken und HF-Chirurgie einsetzen.",
+   "hintergrund": "Alkoholdämpfe unter den Abdecktüchern können sich am HF-Instrument entzünden – besonders, wenn zusätzlich Sauerstoff im Kopfbereich strömt.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Operationssaalbrand",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Operationssaalbrand"
+    }
+   ]
+  },
+  {
+   "id": "no-05",
+   "station": "notf",
+   "typ": "basic",
+   "vorne": "Herzstillstand beim intubierten Patienten: Wie wird beatmet und gedrückt?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Thoraxkompression ohne Pause, gleichzeitig etwa 10 Beatmungen pro Minute – kein 30:2-Rhythmus.",
+   "hintergrund": "Ist der Atemweg gesichert, müssen Kompressionen nicht für die Beatmung unterbrochen werden. Der Kompressionshelfer wechselt etwa alle 2 Minuten.",
+   "quellen": [
+    {
+     "titel": "GRC: Reanimationsleitlinien 2025 kompakt",
+     "url": "https://www.grc-org.de/files/Contentpages/document/LeitlinienKompakt2025_22.10.2025.pdf"
+    }
+   ]
+  },
+  {
+   "id": "no-06",
+   "station": "notf",
+   "typ": "basic",
+   "vorne": "Woran denkst du bei plötzlichem Abfall des endtidalen CO₂, wenn das OP-Gebiet höher als das Herz liegt?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "An eine Luftembolie: Luft wird über offene Venen angesaugt. Gebiet mit Kochsalzlösung fluten oder feucht abdecken, Operateur und Anästhesie warnen.",
+   "hintergrund": "Gefährdet sind Eingriffe in sitzender oder halbsitzender Lagerung, z. B. in der Neurochirurgie und Schulterchirurgie.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Luftembolie",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Luftembolie"
+    }
+   ]
+  },
+  {
+   "id": "no-07",
+   "station": "notf",
+   "typ": "basic",
+   "vorne": "Die Zählkontrolle stimmt nicht (z. B. eine Nadel fehlt). Was jetzt?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Sofort laut ansagen, Operateur informieren, gemeinsam suchen (OP-Gebiet, Abdeckung, Boden, Abwurf); der Verschluss wartet. Bleibt es ungeklärt, entscheidet der Operateur über eine Röntgenkontrolle. Alles dokumentieren.",
+   "hintergrund": "Ein fehlender Gegenstand ist kein Vorwurf, sondern ein Sicherheitsereignis. Teams, die offen ansprechen, vermeiden zurückgelassene Fremdkörper.",
+   "quellen": [
+    {
+     "titel": "WHO: Surgical Safety Checklist, Implementation Manual 2009",
+     "url": "https://www.who.int/publications/i/item/9789241598590"
+    }
+   ]
+  },
+  {
+   "id": "no-08",
+   "station": "notf",
+   "typ": "reihenfolge",
+   "vorne": "Notfall im Saal: sinnvolle Reihenfolge der ersten Schritte.",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "elemente": [
+    "Notfall laut erkennen und benennen",
+    "Hilfe rufen (Alarm)",
+    "Aufgaben klar verteilen (wer drückt, wer holt, wer dokumentiert)",
+    "Maßnahmen beginnen und Ergebnisse laut zurückmelden"
+   ],
+   "hintergrund": "Crew Resource Management: klare Ansage, eine Person führt, geschlossene Kommunikation („Adrenalin 1 mg gegeben“ – „verstanden“).",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Crew Resource Management",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Crew%20Resource%20Management"
+    }
+   ]
+  },
+  {
+   "id": "st-01",
+   "station": "steril",
+   "typ": "basic",
+   "vorne": "Was prüfst du, bevor du Sterilgut öffnest?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Verpackung unbeschädigt und trocken, Indikator umgeschlagen, Verfalls- bzw. Lagerdatum, Freigabe-/Chargenetikett vorhanden.",
+   "hintergrund": "Ist einer der Punkte nicht erfüllt, gilt das Gut als unsteril. Das Chargenetikett kommt in die OP-Dokumentation, damit sich jede Aufbereitung zurückverfolgen lässt.",
+   "quellen": [
+    {
+     "titel": "MPBetreibV § 8 Aufbereitung",
+     "url": "https://www.gesetze-im-internet.de/mpbetreibv/__8.html"
+    }
+   ]
+  },
+  {
+   "id": "st-02",
+   "station": "steril",
+   "typ": "mc",
+   "vorne": "Was sagt ein umgeschlagener Prozessindikator auf der Verpackung aus?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "optionen": [
+    "Der Inhalt ist sicher steril",
+    "Das Paket hat einen Sterilisationsprozess durchlaufen",
+    "Das Paket ist noch nicht abgelaufen",
+    "Die Instrumente sind vollständig"
+   ],
+   "richtig": [
+    1
+   ],
+   "hintergrund": "Der Indikator unterscheidet nur behandelt von unbehandelt. Ob die Sterilisation wirksam war, zeigen die Prozessdokumentation und die Freigabe.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Sterilisationsindikator",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Sterilisationsindikator"
+    }
+   ]
+  },
+  {
+   "id": "st-03",
+   "station": "steril",
+   "typ": "basic",
+   "vorne": "Wie reicht der Springer Sterilgut auf den Tisch an?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Verpackung so öffnen, dass nur die Außenseite berührt wird, Ränder zurückschlagen, Inhalt von der Instrumentierenden abnehmen lassen oder ohne Berührung auf den Tisch gleiten lassen; dabei nicht über das sterile Feld greifen.",
+   "hintergrund": "Die Kante einer geöffneten Verpackung gilt als unsteril – darauf ruht kein steriles Material.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Asepsis",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Asepsis"
+    }
+   ]
+  },
+  {
+   "id": "st-04",
+   "station": "steril",
+   "typ": "basic",
+   "vorne": "Was gilt, wenn du nicht sicher bist, ob etwas steril geblieben ist?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Im Zweifel unsteril: ansagen, austauschen oder steril abdecken, Handschuh bzw. Kittel wechseln.",
+   "hintergrund": "Ehrliches Ansagen ist Teil der Berufsrolle. Niemand muss beweisen, dass etwas unsteril ist – der Zweifel reicht.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Asepsis",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Asepsis"
+    }
+   ]
+  },
+  {
+   "id": "st-05",
+   "station": "steril",
+   "typ": "basic",
+   "vorne": "Warum tragen Instrumentierende oft zwei Paar Handschuhe?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Der innere Handschuh schützt, wenn der äußere durchstochen wird; mit Indikatorsystem (farbiger Innenhandschuh) wird ein Loch sofort sichtbar.",
+   "hintergrund": "Durch einen Handschuh wird bei einem Stich weniger Blut übertragen. Der äußere Handschuh wird bei Perforation und nach festen Abständen laut Standard gewechselt.",
+   "quellen": [
+    {
+     "titel": "BAuA: TRBA 250",
+     "url": "https://www.baua.de/DE/Angebote/Regelwerk/TRBA/TRBA-250"
+    }
+   ]
+  },
+  {
+   "id": "st-06",
+   "station": "steril",
+   "typ": "basic",
+   "vorne": "Wie wird Sterilgut gelagert?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Trocken, staub- und lichtgeschützt, nicht direkt auf dem Boden, ohne Knicken oder Gummibänder; ältere Ware zuerst verbrauchen.",
+   "hintergrund": "Die Lagerdauer hängt von Verpackung und Lagerart ab (geschlossener Schrank länger als offenes Regal). Beschädigte oder feuchte Verpackungen gehen zurück in die Aufbereitung.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Sterilgut",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Sterilgut"
+    }
+   ]
+  },
+  {
+   "id": "st-07",
+   "station": "steril",
+   "typ": "basic",
+   "vorne": "Wann wird der Instrumententisch gerichtet – und darf er allein stehen?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Möglichst kurz vor dem Eingriff. Ein gerichteter Tisch wird nicht unbeaufsichtigt gelassen; wenn doch, wird er steril abgedeckt.",
+   "hintergrund": "Je länger ein Tisch offen steht, desto mehr Partikel können sich absetzen – und niemand kann bezeugen, dass er unberührt blieb.",
+   "quellen": [
+    {
+     "titel": "KRINKO: Prävention postoperativer Wundinfektionen (2018)",
+     "url": "https://edoc.rki.de/handle/176904/6416"
+    }
+   ]
+  }
+ ]
+}
