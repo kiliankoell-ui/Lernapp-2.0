@@ -68,6 +68,8 @@ export type Uebernahme = { art: 'beigetreten' | 'aktualisiert' | 'aelter' | 'eig
  */
 export function uebernimm(g: Lerngruppe | null, d: GruppenDatei, ich: string): Uebernahme {
   if (g && g.id !== d.gruppe.id) return { art: 'andere-gruppe', gruppe: g };
+  // Beitritt: ohne Namen oder mit dem Namen der einladenden Person einen eigenen wählen (sonst gälte ihr Stand als „eigener“)
+  if (!g && (!ich.trim() || nameSchluessel(ich) === nameSchluessel(d.beitrag.name))) ich = ich.trim() ? `${ich.trim()} 2` : 'Ich';
   const basis: Lerngruppe = g ?? { id: d.gruppe.id, name: d.gruppe.name, ziel: d.gruppe.ziel, ich, beitraege: [] };
   if (nameSchluessel(d.beitrag.name) === nameSchluessel(basis.ich)) return { art: 'eigener', gruppe: basis };
   const gleich = (b: Beitrag) => nameSchluessel(b.name) === nameSchluessel(d.beitrag.name) && b.woche === d.beitrag.woche;

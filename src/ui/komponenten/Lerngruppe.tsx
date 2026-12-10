@@ -63,14 +63,14 @@ export function LerngruppeBereich() {
     if (!f) return;
     const r = pruefeGruppenDatei(await f.text());
     if (!r.ok) { setMeldung(r.fehler); return; }
-    const u = uebernimm(l!.gruppe, r.datei, l!.gruppe?.ich ?? geraet ?? 'Ich');
+    const u = uebernimm(l!.gruppe, r.datei, l!.gruppe?.ich ?? geraet);
     const n = r.datei.beitrag.name;
     if (u.art === 'andere-gruppe') { setMeldung(`Die Datei gehört zur Gruppe „${r.datei.gruppe.name}“. Verlasse erst deine Gruppe, um ihr beizutreten.`); return; }
     if (u.art === 'eigener') { setMeldung('Das ist dein eigener Stand – nichts zu tun.'); return; }
     if (u.art === 'aelter') { setMeldung(`Von ${n} ist schon ein neuerer Stand da.`); return; }
     await speichere(u.gruppe);
     setMeldung(u.art === 'beigetreten'
-      ? `Du bist der Gruppe „${u.gruppe.name}“ beigetreten. Prüfe deinen Namen und teile dann deinen Stand.`
+      ? `Du bist der Gruppe „${u.gruppe.name}“ als „${u.gruppe.ich}“ beigetreten. Den Namen änderst du unter „Gruppe bearbeiten“; dann deinen Stand teilen.`
       : `Stand von ${n} übernommen.`);
   }
 
