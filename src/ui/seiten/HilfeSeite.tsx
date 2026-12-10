@@ -20,6 +20,10 @@ export function HilfeSeite() {
         „Lernplan übernehmen“ verteilt die neuen Karten bis zum Termin. Kurz vorher: <a href={link('probeklausur')}>Probeklausur</a> mit
         Zeitlimit schreiben; was nicht ganz richtig war, übst du danach unter „Schwächen üben“ auf dem Lernpfad.
         Unter <a href={link('ausbildung')}>Ausbildung</a> siehst du, wie sicher du in jedem Schwerpunkt bist.</p>
+      <p>Ab 7 Tagen vor dem nächsten Termin schaltet sich auf „Heute“ der <strong>Prüfungsmodus</strong> ein: Neue Karten kommen nur
+        noch aus dem Prüfungsstoff (am Tag davor und am Prüfungstag gar keine mehr), fällige Wiederholungen des Stoffs zuerst.
+        „Prüfungsstoff wiederholen“ nimmt dir die unsichersten Karten des Stoffs vor, die „Mini-Probeklausur“ (10 Fragen, 10 Minuten)
+        eignet sich für jeden Tag. Brauchst du ihn nicht, schaltest du ihn für diesen Termin aus.</p>
 
       <h2 id="muendlich">Mündliche Prüfung</h2>
       <p>Die mündliche Prüfung fragt Fälle aus SP 3, 4 und 6. Fall-Karten bekommst du als Kartenpaket, schreibst sie selbst

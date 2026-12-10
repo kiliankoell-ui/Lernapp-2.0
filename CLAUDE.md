@@ -501,6 +501,14 @@ e2e/           Playwright-Tests
   wirksame Bewertungen (davon neu), XP (`Erfolge.xpTage`), Trefferquote der Wiederholungen, stärkste/schwächste Station (≥ 5 Wiederholungen)
   und ein Vorschlag (< 4 Lerntage → Regelmäßigkeit; Station < 70 % → diese üben; Lernzeit < 80 % der Vorwoche; keine neuen Karten).
   Nur wenn in der Vorwoche gelernt wurde; „Rückblick schließen“ merkt die Woche in `meta.wochenrueckblick` (lokal).
+- **Prüfungsmodus** (2026-12-10, Ideenliste Punkt 5): `src/domain/pruefungsmodus.ts`. Aktiv, wenn der nächste Termin in 0–7
+  Kalendertagen liegt und Stoff hat (inkl. SP-Stationen), außer `meta.pruefungsmodusAus` = diese Prüfungs-ID (lokal, „für diesen Termin
+  ausschalten“). Warteschlange (`pruefungsModus` in der Eingabe, auch für die Zahlen auf „Heute“): neue Karten nur aus dem Stoff, ab
+  Termin − 1 keine (wie Lernplan-Puffer 2 Tage); fällige Wiederholungen des Stoffs zuerst (sonst nach Fälligkeit). `#/lernen?modus=pruefung`
+  „Prüfungsstoff wiederholen“: gelernte Abfragen des Stoffs der nächsten Prüfung, heute noch nicht bewertet, niedrigste
+  Abrufwahrscheinlichkeit zuerst, höchstens 30, jede einmal je Sitzung (normale FSRS-Bewertung). Mini-Probeklausur =
+  `#/probeklausur?pruefung=<id>&mini=1` (10 Fragen, 10 Min., änderbar), ✓ wenn heute schon eine zur Prüfung geschrieben wurde.
+  `LernenSeite` hat jetzt `key = modus` (Wechsel zwischen Modi baut die Sitzung neu auf).
 - **Wissenspakete** (Kilian, 2026-12-10: „Hintergrundwissen auch aus dem Internet“, „fest in der App“, alle SP, Medizinstudium
   vorbereiten): `wissen/basis.kartenpaket.json` (SP 1–8, je Station ein SP), `wissen/op-praxis.kartenpaket.json` (Instrumente, Lagerung,
   Naht, Notfälle, Sterilgut; Stationen mit SP 1/7/8) und `wissen/vertiefung.kartenpaket.json`

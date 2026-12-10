@@ -40,7 +40,7 @@ export function App() {
   const [seite, param] = route.pfad;
   let inhalt;
   switch (seite) {
-    case 'lernen': inhalt = <LernenSeite modus={route.query.get('modus')} />; break;
+    case 'lernen': inhalt = <LernenSeite key={route.query.get('modus') ?? ''} modus={route.query.get('modus')} />; break;
     case 'pruefen': inhalt = <PruefenSeite />; break;
     case 'lernpfad': inhalt = <LernpfadSeite />; break;
     case 'bibliothek': inhalt = <BibliothekSeite />; break;
@@ -51,7 +51,7 @@ export function App() {
     case 'bildkarte': inhalt = <BildKarteEditorSeite key={param + route.query.toString()} id={param ?? 'neu'} query={route.query} />; break;
     case 'karten': inhalt = <KartenSeite />; break;
     case 'mehr': inhalt = <MehrSeite />; break;
-    case 'probeklausur': inhalt = <ProbeklausurSeite key={(param ?? '') + route.query.toString()} id={param} pruefungId={route.query.get('pruefung')} />; break;
+    case 'probeklausur': inhalt = <ProbeklausurSeite key={(param ?? '') + route.query.toString()} id={param} pruefungId={route.query.get('pruefung')} mini={route.query.has('mini')} />; break;
     case 'statistik': inhalt = <StatistikSeite />; break;
     case 'pruefungen': inhalt = <PruefungenSeite />; break;
     case 'pruefung': inhalt = <PruefungFormularSeite key={param} id={param ?? 'neu'} />; break;

@@ -9,6 +9,7 @@ import {
 } from '../../domain/probeklausur';
 import { alleStationen, mitSpStoff } from '../../domain/pruefungen';
 import { link, navigiere } from '../../router';
+import { MINI_KLAUSUR } from '../../domain/pruefungsmodus';
 import { useFsrsZustaende } from '../daten';
 import { TYP_NAME } from '../komponenten/KartenVorschau';
 import { AntwortBewerten } from '../komponenten/Ki';
@@ -258,19 +259,20 @@ function Selbstbewertung({ lauf, ergebnisse, setErgebnisse, onFertig }: {
 
 // ---------- Start ----------
 
-export function ProbeklausurSeite({ id, pruefungId }: { id?: string; pruefungId: string | null }) {
+export function ProbeklausurSeite({ id, pruefungId, mini = false }: { id?: string; pruefungId: string | null; mini?: boolean }) {
   if (id) return <ProbeklausurErgebnis id={id} />;
-  return <ProbeklausurStart pruefungId={pruefungId} />;
+  return <ProbeklausurStart pruefungId={pruefungId} mini={mini} />;
 }
 
-function ProbeklausurStart({ pruefungId }: { pruefungId: string | null }) {
+function ProbeklausurStart({ pruefungId, mini }: { pruefungId: string | null; mini: boolean }) {
   const lernpfade = useLiveQuery(() => db.lernpfade.toArray(), []);
   const karten = useLiveQuery(() => db.karten.toArray(), []);
   const pruefung = useLiveQuery(async () => (pruefungId ? (await db.pruefungen.get(pruefungId)) ?? null : null), [pruefungId]);
   const verlauf = useLiveQuery(() => db.probeklausuren.orderBy('abgegebenAm').reverse().toArray(), []);
   const zustaende = useFsrsZustaende();
   const [stationen, setStationen] = useState<string[] | null>(null);
-  const [anzahl, setAnzahl] = useState(STANDARD_ANZAHL);
+  // Prüfungsmodus: „Mini-Probeklausur“ mit 10 Fragen in 10 Minuten (änderbar)
+  const [anzahl, setAnzahl] = useState<number>(mini ? MINI_KLAUSUR.anzahl : STANDARD_ANZAHL);
   const [zeit, setZeit] = useState<number | null>(null);
   const [typen, setTypen] = useState<Kartentyp[]>(KLAUSUR_TYPEN);
   const [lauf, setLauf] = useState<Lauf | null>(null);
@@ -279,9 +281,9 @@ function ProbeklausurStart({ pruefungId }: { pruefungId: string | null }) {
   useEffect(() => {
     if (stationen === null && pruefung !== undefined && lernpfade) {
       setStationen(pruefung ? mitSpStoff(pruefung, lernpfade).stationIds : lernpfade.flatMap(alleStationen));
-      setZeit(standardZeitlimit(pruefung?.art));
+      setZeit(mini ? MINI_KLAUSUR.minuten : standardZeitlimit(pruefung?.art));
     }
-  }, [pruefung, lernpfade, stationen]);
+  }, [pruefung, lernpfade, stationen, mini]);
 
   const pool = useMemo(() => {
     if (!karten || !stationen) return 0;
