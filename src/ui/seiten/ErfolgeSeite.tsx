@@ -1,5 +1,6 @@
 import { XP, xpAbLevel } from '../../domain/erfolge';
 import { LerngruppeBereich } from '../komponenten/Lerngruppe';
+import { LernkalenderKarte } from '../komponenten/Lernkalender';
 import { AbzeichenKachel, AktivitaetsRinge, LevelKarte, Tagesaufgaben, useErfolge } from '../komponenten/Spiel';
 
 // Erfolge (2026-12-10): Level, Ringe, Tagesaufgaben, Abzeichen-Sammlung und wie man XP bekommt.
@@ -14,6 +15,7 @@ export function ErfolgeSeite() {
       <LevelKarte e={e} />
       <AktivitaetsRinge e={e} />
       <Tagesaufgaben e={e} />
+      <LernkalenderKarte />
       <LerngruppeBereich />
 
       <div className="karten-kopf" style={{ marginTop: '1.5rem' }}>
