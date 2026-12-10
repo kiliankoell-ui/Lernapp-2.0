@@ -418,3 +418,78 @@ button:focus-visible, summary:focus-visible, [tabindex]:focus-visible, .segment-
 .feld.gruppe > legend + * { clear: both; }
 .diagramm { box-shadow: var(--schatten); }
 .diagramm-tabelle summary { color: var(--akzent); font-weight: 600; }
+
+/* Heute: Serie mit Flamme und Wochenpunkten (spielerisches Lernen) */
+.serie-karte { display: flex; flex-direction: column; gap: 0.85rem; border-radius: 20px; }
+.serie-kopf { display: flex; align-items: center; gap: 0.75rem; }
+.flamme path { fill: var(--flaeche-2); }
+.flamme .kern { fill: var(--rand-stark); }
+.flamme.an path { fill: #f97316; }
+.flamme.an .kern { fill: #fcd34d; }
+@media (prefers-reduced-motion: no-preference) { .flamme.an { animation: flackern 2.4s ease-in-out infinite; transform-origin: 50% 90%; } }
+@keyframes flackern { 0%, 100% { transform: scale(1) rotate(0); } 50% { transform: scale(1.05) rotate(-2deg); } }
+.woche { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.25rem; }
+.wochentag { display: flex; flex-direction: column; align-items: center; gap: 0.25rem; }
+.wochentag .punkt { width: 2rem; height: 2rem; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 0.95rem;
+  background: var(--flaeche-2); color: var(--leise); }
+.wochentag .kurz { font-size: 0.8rem; color: var(--leise); }
+.wochentag.gelernt .punkt { background: var(--akzent); color: var(--akzent-text, #fff); }
+.wochentag.joker .punkt { background: #dbeafe; color: #1e40af; }
+.wochentag.heute .punkt { background: transparent; box-shadow: inset 0 0 0 2.5px var(--akzent); }
+.wochentag.heute .kurz { color: var(--text); font-weight: 700; }
+.wochentag.spaeter .punkt { background: transparent; box-shadow: inset 0 0 0 1.5px var(--rand); }
+.klein { font-size: 0.85rem; }
+.heute-raster { grid-template-columns: 1fr 1fr; }
+.heute-raster .ziel-kachel { grid-row: span 2; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+@media (prefers-color-scheme: dark) { :root:not([data-thema='hell']) .wochentag.joker .punkt { background: #1e3a5f; color: #bfdbfe; } }
+:root[data-thema='dunkel'] .wochentag.joker .punkt { background: #1e3a5f; color: #bfdbfe; }
+
+/* Lernen: Fortschritt, „n richtig in Folge“, Sitzungsende mit Konfetti */
+.lern-kopf { position: relative; }
+.lern-kopf .balken { height: 10px; background: color-mix(in srgb, var(--akzent) 14%, var(--flaeche-2)); }
+.folge-ort { position: absolute; right: 0; top: 100%; margin-top: 0.4rem; z-index: 2; pointer-events: none; }
+.folge { display: inline-block; background: #fff4e5; color: #8a3b00; border: 1px solid #f9c98b; border-radius: 999px;
+  padding: 0.2rem 0.7rem; font-size: 0.85rem; font-weight: 700; box-shadow: var(--schatten); }
+@media (prefers-color-scheme: dark) { :root:not([data-thema='hell']) .folge { background: #3a2410; color: #ffd8a8; border-color: #7a4a1a; } }
+:root[data-thema='dunkel'] .folge { background: #3a2410; color: #ffd8a8; border-color: #7a4a1a; }
+@media (prefers-reduced-motion: no-preference) { .folge { animation: auftauchen 0.35s cubic-bezier(.2, 1.4, .4, 1); } }
+@keyframes auftauchen { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.sitzung-ende { position: relative; overflow: hidden; }
+.konfetti { position: absolute; inset: 0; pointer-events: none; }
+.konfetti span { position: absolute; top: -12px; width: 8px; height: 14px; border-radius: 2px; opacity: 0; }
+.konfetti .f0 { background: var(--akzent); } .konfetti .f1 { background: #f97316; } .konfetti .f2 { background: var(--b3); }
+.konfetti .f3 { background: var(--b4); } .konfetti .f4 { background: #fcd34d; } .konfetti .f5 { background: #e879f9; }
+@media (prefers-reduced-motion: no-preference) { .konfetti span { animation-name: konfetti; animation-timing-function: cubic-bezier(.3, .6, .5, 1); animation-fill-mode: forwards; } }
+@keyframes konfetti { 0% { opacity: 1; transform: translate(0, 0) rotate(0); } 85% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--weit), 260px) rotate(var(--dreh)); } }
+.verteilung { display: flex; gap: 2px; height: 8px; margin-top: 0.4rem; border-radius: 999px; overflow: hidden; }
+.verteilung span { min-width: 6px; }
+.verteilung .b1 { background: var(--b1); } .verteilung .b2 { background: var(--b2); } .verteilung .b3 { background: var(--b3); } .verteilung .b4 { background: var(--b4); }
+.serie-belohnung { margin: 0; font-size: 1.05rem; }
+
+/* Lernpfad als Pfad: Knoten je Station, verbunden durch eine Linie */
+.pfad-station { display: grid; grid-template-columns: 2.5rem 1fr; gap: 0.85rem; align-items: start; position: relative; }
+.pfad-station .knoten { width: 2.5rem; height: 2.5rem; border-radius: 50%; display: grid; place-items: center; font-weight: 750;
+  background: var(--flaeche-2); color: var(--leise); position: relative; z-index: 1; }
+.pfad-station:not(:last-child)::before { content: ''; position: absolute; left: calc(1.1rem + 1.25rem - 1.5px); top: 3.35rem; bottom: -0.85rem;
+  width: 3px; background: var(--rand); border-radius: 2px; }
+.pfad-station.geschafft .knoten { background: var(--erfolg); color: var(--hg); }
+.pfad-station.geschafft:not(:last-child)::before { background: color-mix(in srgb, var(--erfolg, #2e7d32) 60%, var(--rand)); }
+.pfad-station.aktuell .knoten { background: var(--akzent); color: var(--akzent-text); box-shadow: 0 0 0 4px color-mix(in srgb, var(--akzent) 25%, transparent); }
+.marke.weiter { background: color-mix(in srgb, var(--akzent) 14%, var(--flaeche)); color: var(--akzent); }
+.marke { white-space: nowrap; }
+.zusammenfassung { grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr)); }
+.serie-karte { gap: 0.6rem; padding-block: 0.9rem; }
+.serie-kopf .zahl { font-size: 1.9rem; }
+.heute-raster .ziel-kachel .ring { width: 104px; height: 104px; }
+/* Kompakte Dreierreihe: Tagesziel-Ring, fällig, neu – „Lernen“ bleibt am iPhone über dem Rand */
+.heute-raster { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; }
+.heute-raster > .flaeche { padding: 0.75rem 0.6rem; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.heute-raster .ziel-kachel { grid-row: auto; }
+.heute-raster .ziel-kachel .ring { width: 72px; height: 72px; }
+.heute-raster .ring text { font-size: 24px; }
+.heute-raster .zahl { font-size: 1.9rem; }
+.heute-raster .leise { font-size: 0.85rem; line-height: 1.25; }
+.start-aktionen { margin-top: 1rem; }
+
+/* Prüfen: lange Vorderseiten (Fälle) in der Liste auf drei Zeilen kürzen – die geöffnete Karte zeigt sie ganz */
+.drei-zeilen { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }

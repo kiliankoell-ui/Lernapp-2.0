@@ -8,6 +8,7 @@ import { useFsrsZustaende } from '../daten';
 import { useEinstellungen } from '../hooks';
 import { ErsteSchritte } from '../komponenten/ErsteSchritte';
 import { HomeBildschirmHinweis } from '../komponenten/HomeBildschirmHinweis';
+import { BeispielKnopf } from '../komponenten/BeispielKnopf';
 
 function Ring({ anteil, text }: { anteil: number; text: string }) {
   const r = 50;
@@ -18,6 +19,18 @@ function Ring({ anteil, text }: { anteil: number; text: string }) {
       <circle className="ring-vg" cx="60" cy="60" r={r} strokeDasharray={umfang}
               strokeDashoffset={umfang * (1 - anteil)} transform="rotate(-90 60 60)" />
       <text x="60" y="67" textAnchor="middle">{text}</text>
+    </svg>
+  );
+}
+
+const WOCHEN_TEXT = { gelernt: 'gelernt', joker: 'Joker genutzt', verpasst: 'nicht gelernt', heute: 'heute', spaeter: 'kommt noch' } as const;
+
+/** Flamme der Lern-Serie: farbig, sobald heute gelernt wurde (wie bei gängigen Lern-Apps). */
+function Flamme({ an }: { an: boolean }) {
+  return (
+    <svg className={'flamme' + (an ? ' an' : '')} viewBox="0 0 24 24" width="44" height="44" aria-hidden="true">
+      <path d="M12 2c.6 3.2-1.2 5-2.7 6.7C7.8 10.4 6.5 12 6.5 14.6A5.5 5.5 0 0 0 12 20a5.5 5.5 0 0 0 5.5-5.4c0-2.3-1-4-2.2-5.3-.2 1.4-.9 2.4-2 2.9.4-3.3-.3-7.2-1.3-10.2z" />
+      <path className="kern" d="M12 20a2.8 2.8 0 0 1-2.8-2.8c0-1.6 1.2-2.4 2-3.6.3 1 .9 1.6 1.6 2 .9.6 2 1.2 2 2.4A2.8 2.8 0 0 1 12 20z" />
     </svg>
   );
 }
@@ -45,8 +58,9 @@ export function HeuteSeite() {
         <HomeBildschirmHinweis />
         <div className="flaeche stapel">
           <p>Willkommen! Noch keine Karten vorhanden.</p>
-          <p className="leise">Importiere zuerst ein Kartenpaket und das passende PDF in der Bibliothek.</p>
-          <a className="knopf primaer gross" href={link('bibliothek')}>Zur Bibliothek</a>
+          <p className="leise">Importiere zuerst ein Kartenpaket und das passende PDF in der Bibliothek – oder probiere die App mit erfundenen Beispielkarten aus.</p>
+          <BeispielKnopf primaer />
+          <a className="knopf gross" href={link('bibliothek')}>Zur Bibliothek</a>
         </div>
       </section>
     );
@@ -95,8 +109,27 @@ export function HeuteSeite() {
         </div>
       )}
 
+      <div className={'flaeche serie-karte' + (z.serie.heuteGelernt ? ' an' : '')} data-testid="kachel-serie">
+        <div className="serie-kopf">
+          <Flamme an={z.serie.heuteGelernt} />
+          <div>
+            <div className="zahl">{z.serie.tage} {z.serie.tage === 1 ? 'Tag' : 'Tage'}</div>
+            <div className="leise">Lern-Serie{!z.serie.heuteGelernt && z.serie.tage > 0 ? ' – heute noch lernen!' : z.serie.heuteGelernt ? ' – heute geschafft' : ''}</div>
+          </div>
+        </div>
+        <ol className="woche" aria-label="Diese Woche">
+          {z.serie.woche.map((t) => (
+            <li key={t.tag} className={'wochentag ' + t.status} aria-label={`${t.kurz}: ${WOCHEN_TEXT[t.status]}`}>
+              <span className="punkt" aria-hidden="true">{t.status === 'gelernt' ? '✓' : t.status === 'joker' ? '❄' : ''}</span>
+              <span className="kurz" aria-hidden="true">{t.kurz}</span>
+            </li>
+          ))}
+        </ol>
+        <div className="leise klein" data-testid="joker" title="Ein Joker überbrückt einen Tag ohne Lernen.">❄ Joker diese Woche: {z.serie.jokerUebrig} von {JOKER_PRO_WOCHE}</div>
+      </div>
+
       <div className="heute-raster">
-        <div className="flaeche mitte" data-testid="kachel-ziel">
+        <div className="flaeche mitte ziel-kachel" data-testid="kachel-ziel">
           <Ring anteil={z.zielAnteil} text={`${z.gelerntMin}/${z.tageszielMin}`} />
           <div className="leise">Minuten heute</div>
         </div>
@@ -107,11 +140,6 @@ export function HeuteSeite() {
         <div className="flaeche" data-testid="kachel-neu">
           <div className="zahl">{z.neuHeute}</div>
           <div className="leise">neue Karten heute</div>
-        </div>
-        <div className="flaeche" data-testid="kachel-serie">
-          <div className="zahl">{z.serie.tage} {z.serie.tage === 1 ? 'Tag' : 'Tage'}</div>
-          <div className="leise">Lern-Serie{!z.serie.heuteGelernt && z.serie.tage > 0 ? ' – heute noch lernen!' : ''}</div>
-          <div className="leise" data-testid="joker">Joker diese Woche: {z.serie.jokerUebrig} von {JOKER_PRO_WOCHE}</div>
         </div>
       </div>
 

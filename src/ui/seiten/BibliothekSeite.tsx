@@ -10,6 +10,9 @@ import { setzeDokumentSchwerpunkte } from '../../domain/schwerpunktzuordnung';
 import { SpWahl, spText } from '../komponenten/SpWahl';
 import { useBreit } from '../hooks';
 import { PdfZuordnen } from '../komponenten/PdfZuordnen';
+import { BeispielKnopf } from '../komponenten/BeispielKnopf';
+import { BEISPIEL_PAKET_IDS, entferneBeispiel } from '../dienste/beispiel';
+import { entfernePaket, paketUmfang } from '../../domain/paketentfernen';
 import { ACCEPT_KARTENPAKET, ACCEPT_PDF } from '../dateitypen';
 
 type Meldung = { art: 'ok' | 'fehler'; titel: string; zeilen: string[] };
@@ -38,6 +41,18 @@ export function BibliothekSeite() {
   const spVorwahl = Number(useRoute().query.get('sp'));
   const vorwahl = schwerpunkt(spVorwahl) ? [spVorwahl] : [];
   const [spOffen, setSpOffen] = useState<{ ids: string[]; namen: string[]; sp: number[] } | null>(null);
+
+  async function entferne(id: string, titel: string) {
+    const u = await paketUmfang(db, id);
+    const verlauf = u.ereignisse ? ` und ${u.ereignisse} Bewertungen aus deinem Lernverlauf` : '';
+    if (!confirm(`„${titel}“ mit ${u.karten} Karten${verlauf} von diesem Gerät entfernen?`)) return;
+    await entfernePaket(db, id);
+  }
+
+  async function beispielWeg() {
+    if (!confirm('Alle Beispielkarten, ihren Lernverlauf und das Beispiel-PDF von diesem Gerät entfernen?')) return;
+    await entferneBeispiel();
+  }
 
   async function verarbeite(dateien: File[]) {
     const neu: Meldung[] = [];
@@ -125,7 +140,19 @@ export function BibliothekSeite() {
       ))}
 
       <h2>Kartenpakete</h2>
-      {pakete.length === 0 ? <p className="leise">Noch kein Kartenpaket importiert.</p> : (
+      {pakete.length === 0 ? (
+        <div className="stapel" style={{ gap: '0.5rem' }}>
+          <p className="leise" style={{ margin: 0 }}>Noch kein Kartenpaket importiert. Zum Kennenlernen gibt es erfundene Beispielkarten samt PDF.</p>
+          <BeispielKnopf />
+        </div>
+      ) : (
+        <>
+        {pakete.some((p) => BEISPIEL_PAKET_IDS.includes(p.id)) && (
+          <div className="flaeche stapel">
+            <p>Die Beispielkarten sind erfunden und nur zum Ausprobieren da.</p>
+            <div><button type="button" className="knopf" onClick={() => void beispielWeg()}>Beispiel entfernen</button></div>
+          </div>
+        )}
         <ul className="liste gruppiert">
           {pakete.map((p) => {
             const dok = dokumente.find((d) => d.dateiname === p.dokumentDateiname);
@@ -136,10 +163,14 @@ export function BibliothekSeite() {
                   ? <div>Unterlage: <a href={link('dokument', dok.id)}>{dok.titel}</a> <span className="leise">({dok.seiten} Seiten)</span></div>
                   : <div className="stapel"><div>Unterlage: {p.dokumentDateiname} <span className="leise">(PDF nicht importiert)</span></div>
                       <PdfZuordnen dateiname={p.dokumentDateiname} /></div>}
+                {!BEISPIEL_PAKET_IDS.includes(p.id) && (
+                  <div><button type="button" className="knopf" onClick={() => void entferne(p.id, p.titel)}>Entfernen</button></div>
+                )}
               </li>
             );
           })}
         </ul>
+        </>
       )}
 
       <h2>Dokumente</h2>

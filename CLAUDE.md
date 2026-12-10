@@ -336,6 +336,9 @@ e2e/           Playwright-Tests
   zählt zum Dokumentzusatz. Aufzählung: Punkt „Bestandteile:“ (≤ 4 Wörter, endet auf „:“) ist kein Punkt; Überschrift mit > 8 Wörtern
   (ohne Klammerinhalt) ist ein Satz → vorne ohne „Nenne:“. Reihenfolge-Signal nur im Plural („Schichten“, „Abschnitte“, „Phasen“,
   „Schritte“) – „Glanzschicht“ oder „Abschnitt“ allein ist ein einzelnes Teil, keine Folge.
+  Nachtrag (2026-12-09): Steckbrief-Teil endet an der nächsten anderen Überschrift (Zeile auf „:“ ≤ 6 Wörter oder kurze
+  Zeile ohne Aufzählungszeichen, groß, ohne Satzende/Zahl) – vorher klebte er an allen späteren Feldern (15 PDFs: ~20 Karten
+  in 4 Unterlagen bekommen den richtigen Kontext, keine Verschlechterung).
 - **Härtung M17 (vorbeugend)** (Phase 3, entschieden; `docs/GERAETETEST.md` fehlt noch → Befunde folgen am Ende):
   - Installations-Hinweis auf „Heute“, wenn nicht `display-mode: standalone` / `navigator.standalone`; Safari-Text
     „Teilen → Zum Home-Bildschirm“, sonst „App installieren“. **Unter** den Lernen-Knöpfen (Einhandbedienung iPhone),
@@ -433,6 +436,27 @@ e2e/           Playwright-Tests
   `--schatten-hoch`), Radius 16/12 px, Navigation mit Glaseffekt und Pille hinter dem aktiven Symbol, Segmente als Pillen,
   getönte Bewertungsknöpfe, „Mehr“ und Listen (Lernpfad, Bibliothek, Karten, Glossar, Prüfungen) als gruppierte Karte (`.liste.gruppiert`), Fokusring an Eingaben. Dunkler Hintergrund `#0e1114`. Kontraste
   bleiben axe-geprüft (hell/dunkel), Treffflächen unverändert ≥ 44 px.
+- **Spielerisches Lernen** (2026-12-09, Kilians Wunsch „moderne Oberfläche, spielerisch, Stärken von Lernplattformen“):
+  Heute zeigt die Serie als Karte mit Flamme (farbig, sobald heute gelernt) und Wochenpunkten Mo–So (`berechneSerie().woche`:
+  gelernt / joker / verpasst / heute / später; Joker = Tag ohne Lernen, den die laufende Serie überbrückt). Tagesziel, fällig, neu
+  als kompakte Dreierreihe, damit „Lernen“ am iPhone (664 px sichtbar) in der unteren Hälfte bleibt. Lernen: dickerer Balken,
+  Plakette „n richtig in Folge“ ab 3 Treffern (Gut/Leicht, `trefferInFolge`), Sitzungsende mit einmaligem CSS-Konfetti (nicht bei
+  „Bewegung reduzieren“), „Beste Folge“, Verteilungsbalken und „Lern-Serie: n Tage“. Lernpfad als Pfad mit Knoten (✓ geschafft,
+  hervorgehoben „als Nächstes“). Keine Punkte/Ligen/Ranglisten: Motivation über Serie, Ziel und Fortschritt, nicht über Vergleich.
+- **Beispiel ausprobieren** (2026-12-09, für Kilians ersten Test mit einer zweiten Person): Knopf auf dem leeren „Heute“ und in
+  der leeren Bibliothek lädt die erfundenen Testdaten (`beispiel`, `faelle`, `reflexion` + Beispiel-PDF) über Vite-`?url`-Assets
+  aus `testdaten/` (Precache enthält dafür `json,pdf`, also offline verfügbar) und springt nach „Prüfen“ – so lernt man die
+  Prüf-Warteschlange gleich kennen. Testanleitung `docs/TEST_LERNGRUPPE.md`. E2E `beispiel.spec.ts`.
+- **Paket entfernen** (2026-12-09): Bibliothek › „Entfernen“ je Kartenpaket (Rückfrage nennt Karten und Bewertungen) löscht
+  Karten, deren Lernereignisse und FSRS-Stände, Widersprüche und Bilder des Pakets; den Lernpfad nur, wenn keine anderen Karten
+  und kein anderes Paket ihn nutzen; das PDF bleibt (kann zu anderen Karten gehören). „Beispiel entfernen“ nimmt alle drei
+  Beispielpakete und das Beispiel-PDF (falls keine Karte mehr darauf verweist). Ereignisse werden hier ausnahmsweise gelöscht –
+  der Nutzer will die Karten ja ganz loswerden. Ein Lernstand-Import von einem Gerät, das das Paket noch hat, bringt es zurück.
+  `src/domain/paketentfernen.ts` (+ Test).
+- **Prüfen-Liste** (2026-12-09): Stationen nur aus Fall-Karten stehen zuletzt (kurze Karten sind der leichtere Einstieg);
+  Vorderseiten in der Liste auf drei Zeilen gekürzt (`.drei-zeilen`), die geöffnete Karte zeigt den ganzen Text.
+  Lernpfad-Seite: Lernpfade mit Lernkarten vor reinen Fall-/Reflexionspfaden, sonst nach Titel (vorher Zufall nach ID).
+  Lernsitzung: neue Fall-Karten nach den übrigen neuen Karten (vorher entschied die Lernpfad-ID, ob Fälle zuerst kamen).
 - **Dexie v3** (Phase 3, entschieden): alle neuen Tabellen (`regelfeedback`, `simulationen`, `ablaufplaene`, `aufnahmen`) in einer
   Version, wie in Phase 2.
 
