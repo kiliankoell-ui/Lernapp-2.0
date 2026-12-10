@@ -3,6 +3,7 @@ import type { Bewertung, Karte, Lernereignis, Lernpfad, Probeklausur, Simulation
 import { wirksameEreignisse } from './fsrs';
 import { karteSicher, lernpfadFortschritt } from './fortschritt';
 import { berechneSerie } from './heute';
+import { spUebersicht } from './schwerpunkte';
 import { lerntagSchluessel } from './zeit';
 import { kurzHash } from './regelimport';
 
@@ -116,6 +117,7 @@ function werteAufgaben(tag: string, d: TagDaten, zielMin: number): Aufgabe[] {
 }
 
 // ---------- Abzeichen ----------
+export const SP_MIN_KARTEN = 20;
 export interface Abzeichen {
   id: string;
   symbol: string;
@@ -124,7 +126,12 @@ export interface Abzeichen {
   wert: number;
   ziel: number;
   erreicht: boolean;
+  /** Große Momente (lange Serien, viele Karten, ganzer Schwerpunkt …): am Sitzungsende mit Rückblick gefeiert */
+  meilenstein?: boolean;
 }
+
+/** Gesamt-Rückblick für Meilensteine */
+export interface Gesamt { ersterTag: string | null; lerntage: number; bewertungen: number; minuten: number; sicher: number }
 
 export interface ErfolgeEingabe {
   ereignisse: Ereignis[];
@@ -146,6 +153,7 @@ export interface Erfolge {
   besteSerie: number;
   /** XP je Lerntag (JJJJ-MM-TT), z. B. für den Wochenrückblick */
   xpTage: Map<string, number>;
+  gesamt: Gesamt;
 }
 
 export function berechneErfolge(e: ErfolgeEingabe): Erfolge {
@@ -236,23 +244,32 @@ export function berechneErfolge(e: ErfolgeEingabe): Erfolge {
   const praktisch = e.simulationen.filter((s) => s.art !== 'muendlich').length;
   const besteNote = Math.min(99, ...e.probeklausuren.map((p) => p.note));
 
-  const z = (id: string, symbol: string, titel: string, text: string, wert: number, ziel: number): Abzeichen =>
-    ({ id, symbol, titel, text, wert: Math.min(wert, ziel), ziel, erreicht: wert >= ziel });
+  // Schwerpunkt komplett sicher: mindestens 20 Karten (ohne verworfene), alle sicher
+  const spSicher = spUebersicht(e.lernpfade, e.karten, e.zustaende, e.jetzt).filter((u) => u.karten >= SP_MIN_KARTEN && u.sicher === u.karten).length;
+  const level = levelAus(xp).level;
+
+  const z = (id: string, symbol: string, titel: string, text: string, wert: number, ziel: number, meilenstein = false): Abzeichen =>
+    ({ id, symbol, titel, text, wert: Math.min(wert, ziel), ziel, erreicht: wert >= ziel, ...(meilenstein ? { meilenstein } : {}) });
   const abzeichen: Abzeichen[] = [
     z('start', '🌱', 'Erster Schritt', 'Bewerte deine erste Karte.', wirksam.length, 1),
     z('b100', '📚', 'Fleißig', 'Bewerte 100 Karten.', wirksam.length, 100),
-    z('b1000', '🏋️', 'Unermüdlich', 'Bewerte 1.000 Karten.', wirksam.length, 1000),
-    z('b5000', '🏃', 'Karten-Marathon', 'Bewerte 5.000 Karten.', wirksam.length, 5000),
+    z('b1000', '🏋️', 'Unermüdlich', 'Bewerte 1.000 Karten.', wirksam.length, 1000, true),
+    z('b5000', '🏃', 'Karten-Marathon', 'Bewerte 5.000 Karten.', wirksam.length, 5000, true),
+    z('b10000', '🌌', 'Zehntausend', 'Bewerte 10.000 Karten.', wirksam.length, 10_000, true),
     z('s3', '🔥', 'Feuer gefangen', 'Lerne 3 Tage in Serie.', besteSerie, 3),
     z('s7', '📅', 'Eine Woche dran', 'Lerne 7 Tage in Serie.', besteSerie, 7),
-    z('s30', '🌙', 'Monats-Serie', 'Lerne 30 Tage in Serie.', besteSerie, 30),
-    z('s100', '💯', 'Hundert Tage', 'Lerne 100 Tage in Serie.', besteSerie, 100),
+    z('s30', '🌙', 'Monats-Serie', 'Lerne 30 Tage in Serie.', besteSerie, 30, true),
+    z('s100', '💯', 'Hundert Tage', 'Lerne 100 Tage in Serie.', besteSerie, 100, true),
+    z('s365', '🎆', 'Ein ganzes Jahr', 'Lerne 365 Tage in Serie.', besteSerie, 365, true),
+    z('tage100', '📆', 'Hundert Lerntage', 'Lerne an 100 Tagen – Serie egal.', lerntage.length, 100, true),
     z('ziel1', '🎯', 'Volltreffer', 'Erreiche dein Tagesziel.', zielTage, 1),
     z('ziel10', '🏹', 'Zielstrebig', 'Erreiche dein Tagesziel an 10 Tagen.', zielTage, 10),
     z('f10', '⚡', 'Im Lauf', '10 richtige Antworten in Folge.', folge, 10),
     z('f25', '🚀', 'Unaufhaltsam', '25 richtige Antworten in Folge.', folge, 25),
     z('sicher50', '🧠', 'Sitzt!', '50 Karten sicher im Langzeitgedächtnis.', sicher, 50),
-    z('sicher250', '🏛️', 'Wissensspeicher', '250 Karten sicher im Langzeitgedächtnis.', sicher, 250),
+    z('sicher250', '🏛️', 'Wissensspeicher', '250 Karten sicher im Langzeitgedächtnis.', sicher, 250, true),
+    z('sp', '🎓', 'Schwerpunkt gemeistert', `Alle Karten eines Kompetenzschwerpunkts sicher (mindestens ${SP_MIN_KARTEN}).`, spSicher, 1, true),
+    z('level10', '👑', 'Level 10', 'Erreiche Level 10.', level, 10, true),
     z('station', '🏁', 'Station geschafft', 'Bringe eine Station auf 80 % sicher.', stationenGeschafft, 1),
     z('station5', '🗺️', 'Pfadfinder:in', 'Schaffe 5 Stationen.', stationenGeschafft, 5),
     z('klausur', '📝', 'Klausur-Probe', 'Schreibe eine Probeklausur.', e.probeklausuren.length, 1),
@@ -276,6 +293,10 @@ export function berechneErfolge(e: ErfolgeEingabe): Erfolge {
     abzeichen,
     besteSerie,
     xpTage,
+    gesamt: {
+      ersterTag: lerntage[0] ?? null, lerntage: lerntage.length, bewertungen: wirksam.length, sicher,
+      minuten: Math.round(sortiert.reduce((s, x) => s + x.dauerMs, 0) / 60_000),
+    },
   };
 }
 

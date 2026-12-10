@@ -496,6 +496,10 @@ e2e/           Playwright-Tests
   „Medizin-Meister:in“. Drei Tagesaufgaben (erste immer Tagesziel, zwei aus einem Pool, deterministisch je Lerntag), drei Ringe
   wie Apple Watch (Lernzeit/Tagesziel, 20 Bewertungen, Aufgaben), 25 Abzeichen. Beim Lernen „+N XP“ je Bewertung, am Ende
   gesammelte XP, Level-Aufstieg, neue Abzeichen. Seite `#/erfolge` (unter „Mehr“, Level-Karte auf „Heute“ verlinkt).
+- **Meilensteine** (2026-12-10, Ideenliste Punkt 9): Abzeichen mit `meilenstein: true` (b1000, b5000, b10000, s30, s100, s365,
+  tage100 = 100 Lerntage ohne Serie, sicher250, sp = ein Kompetenzschwerpunkt mit ≥ 20 Karten ganz sicher, level10). Am Sitzungsende
+  eine große Karte „Meilenstein erreicht!“ mit Rückblick aus `Erfolge.gesamt` (dabei seit, Lerntage, Bewertungen, Lernzeit, sichere
+  Karten); in der Sammlung umrandet. Weiter nur aus vorhandenen Daten berechnet.
 - **Wochenrückblick** (2026-12-10, Kilian: Ideenliste Punkt 4): `src/domain/wochenrueckblick.ts`. Ab Montag auf „Heute“ eine Karte zur
   Vorwoche (Kalenderwoche Mo–So nach Lerntagen): Lernzeit (auch zurückgenommene, wie „Heute“) mit Vergleich zur Woche davor, Lerntage,
   wirksame Bewertungen (davon neu), XP (`Erfolge.xpTage`), Trefferquote der Wiederholungen, stärkste/schwächste Station (≥ 5 Wiederholungen)

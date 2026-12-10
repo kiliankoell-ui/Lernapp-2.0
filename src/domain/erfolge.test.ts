@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { Bewertung, Karte } from '../db/typen';
+import { createEmptyCard, State, type Card } from 'ts-fsrs';
+import type { Bewertung, Karte, Lernpfad } from '../db/typen';
 import { aufgabenFuer, berechneErfolge, levelAus, neuErreicht, xpAbLevel, XP, type ErfolgeEingabe } from './erfolge';
 
 let n = 0;
@@ -78,5 +79,26 @@ describe('Erfolge', () => {
     expect(neu.abzeichen.map((a) => a.id)).toContain('vertiefung');
     expect(neu.levelAuf).toBe(true);
     expect(neu.xp).toBe(nachher.xp);
+  });
+
+  it('Meilensteine: 100 Lerntage, Schwerpunkt gemeistert, Rückblick-Zahlen', () => {
+    // 100 Lerntage mit Lücken (jeder zweite Tag) – keine lange Serie, aber Meilenstein „Hundert Lerntage“
+    const tage = Array.from({ length: 100 }, (_, i) => new Date(2026, 0, 1 + i * 2, 10));
+    const liste = tage.map((d, i) => ev(d.toISOString(), 3, 'a' + i, 60_000));
+    const lp = { id: 'lp', titel: 'SP 1', schwerpunkte: [1], stationen: [{ id: 's', titel: 'S' }] } as unknown as Lernpfad;
+    const karten = Array.from({ length: 20 }, (_, i) => ({ id: 'k' + i, typ: 'basic', lernpfadId: 'lp', stationId: 's', status: 'geprueft', herkunft: 'kartenpaket' } as unknown as Karte));
+    const jetzt = new Date(2026, 6, 1, 12);
+    const sicher: Card = { ...createEmptyCard(jetzt), state: State.Review, stability: 400, last_review: jetzt, due: new Date(2027, 6, 1) };
+    const r = berechneErfolge(eingabe({ ereignisse: liste, karten, lernpfade: [lp], zustaende: new Map(karten.map((k) => [k.id, sicher])), jetzt }));
+    const a = (id: string) => r.abzeichen.find((x) => x.id === id)!;
+    expect(a('tage100')).toMatchObject({ erreicht: true, meilenstein: true });
+    expect(a('sp')).toMatchObject({ erreicht: true, meilenstein: true });
+    expect(a('s3').meilenstein).toBeUndefined();
+    expect(r.gesamt).toEqual({ ersterTag: '2026-01-01', lerntage: 100, bewertungen: 100, minuten: 100, sicher: 20 });
+    // Eine Karte weniger sicher → Schwerpunkt nicht gemeistert; unter 20 Karten zählt nicht
+    const fast = berechneErfolge(eingabe({ karten, lernpfade: [lp], zustaende: new Map(karten.slice(1).map((k) => [k.id, sicher])), jetzt }));
+    expect(fast.abzeichen.find((x) => x.id === 'sp')!.erreicht).toBe(false);
+    const wenig = berechneErfolge(eingabe({ karten: karten.slice(0, 19), lernpfade: [lp], zustaende: new Map(karten.map((k) => [k.id, sicher])), jetzt }));
+    expect(wenig.abzeichen.find((x) => x.id === 'sp')!.erreicht).toBe(false);
   });
 });
