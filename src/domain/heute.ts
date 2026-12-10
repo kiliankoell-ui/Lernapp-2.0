@@ -2,6 +2,7 @@ import type { Card } from 'ts-fsrs';
 import type { Einstellungen, Karte, Lernereignis, Lernpfad, Pruefung } from '../db/typen';
 import { baueWarteschlange, neueAbfragenHeute } from './lernen';
 import { effektiveNeueProTag, vorrangStationen } from './pruefungen';
+import { pruefungsModus } from './pruefungsmodus';
 import { lerntagBeginn, lerntagSchluessel } from './zeit';
 import { wirksameEreignisse } from './fsrs';
 
@@ -107,6 +108,8 @@ export interface HeuteEingabe {
   einstellungen: Pick<Einstellungen, 'tageszielMin' | 'neueProTag' | 'neuePlan'>;
   /** Prüfungstermine: Stoff der nächsten Prüfung zuerst */
   pruefungen?: Pruefung[];
+  /** Prüfungs-ID, für die der Prüfungsmodus ausgeschaltet wurde (meta.pruefungsmodusAus) */
+  pruefungsmodusAus?: string;
   letzterExport?: string;
   jetzt: Date;
 }
@@ -122,6 +125,7 @@ export function berechneHeute(e: HeuteEingabe): HeuteZahlen {
     karten: e.karten, lernpfade: e.lernpfade, zustaende: e.zustaende, jetzt: e.jetzt,
     neueHeute: neueAbfragenHeute(e.ereignisse, e.jetzt).size, neueProTag: effektiveNeueProTag(e.einstellungen, e.jetzt),
     vorrang: vorrangStationen(e.pruefungen ?? [], e.jetzt, e.lernpfade),
+    pruefungsModus: pruefungsModus(e.pruefungen ?? [], e.lernpfade, e.jetzt, e.pruefungsmodusAus) ?? undefined,
   });
   const lerntage = new Set(wirksam.map((x) => lerntagSchluessel(new Date(x.zeitpunkt))));
   let exportHinweis: HeuteZahlen['exportHinweis'] = null;

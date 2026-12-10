@@ -1210,6 +1210,290 @@
      "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Methicillin-resistenter%20Staphylococcus%20aureus"
     }
    ]
+  },
+  {
+   "id": "sp3-05",
+   "station": "sp3",
+   "typ": "zuordnung",
+   "vorne": "Wer im OP-Team ist wofür zuständig?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "paare": [
+    {
+     "element": "Führt den Eingriff durch, verantwortet die Lagerung zum Eingriff",
+     "gruppe": "Operateur"
+    },
+    {
+     "element": "Narkose, Vitalfunktionen, Lagerung zur Narkose",
+     "gruppe": "Anästhesie"
+    },
+    {
+     "element": "Steriler Tisch, Anreichen, Zählkontrolle",
+     "gruppe": "Instrumentierende"
+    },
+    {
+     "element": "Unsteriler Bereich, Nachreichen, Dokumentation",
+     "gruppe": "Springer"
+    }
+   ],
+   "hintergrund": "Interprofessionell heißt: verschiedene Berufe arbeiten an einem gemeinsamen Ziel. Wer seine Rolle und die der anderen kennt, kann Lücken früh erkennen.",
+   "quellen": [
+    {
+     "titel": "ATA-OTA-APrV (gesetze-im-internet.de)",
+     "url": "https://www.gesetze-im-internet.de/ata-ota-aprv/BJNR229510020.html"
+    },
+    {
+     "titel": "Wikipedia: Operationstechnischer Assistent",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Operationstechnischer%20Assistent"
+    }
+   ]
+  },
+  {
+   "id": "sp3-06",
+   "station": "sp3",
+   "typ": "basic",
+   "vorne": "Was besagt die „Two-Challenge-Rule“?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Wer ein Sicherheitsrisiko sieht, spricht es deutlich an. Wird es übergangen, spricht man es ein zweites Mal an. Reagiert niemand, darf (und soll) man die Handlung stoppen bzw. die nächste Instanz einschalten.",
+   "hintergrund": "Die Regel stammt aus dem Crew Resource Management der Luftfahrt. Sie gibt auch Berufsanfängerinnen das Recht, Hierarchien für die Sicherheit zu überspringen.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Crew Resource Management",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Crew%20Resource%20Management"
+    }
+   ]
+  },
+  {
+   "id": "sp3-07",
+   "station": "sp3",
+   "typ": "basic",
+   "vorne": "Wie sprichst du einen Konflikt mit einer Kollegin konstruktiv an?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Zeitnah, aber nicht während einer kritischen OP-Phase; unter vier Augen; Beobachtung statt Vorwurf, Ich-Botschaften („Ich habe bemerkt …, mir ist wichtig …“); gemeinsam eine Lösung vereinbaren.",
+   "hintergrund": "Die gewaltfreie Kommunikation nach Rosenberg trennt Beobachtung, Gefühl, Bedürfnis und Bitte – das macht Kritik hörbar, ohne den anderen anzugreifen.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Gewaltfreie Kommunikation",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Gewaltfreie%20Kommunikation"
+    }
+   ]
+  },
+  {
+   "id": "sp3-08",
+   "station": "sp3",
+   "typ": "basic",
+   "vorne": "Was übergibst du dem Aufwachraum?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Patient und Eingriff, Besonderheiten im Verlauf, Drainagen, Katheter und Verbände, Lagerungsauffälligkeiten und Hautbefund (z. B. an der Neutralelektrode), mitgegebene Präparate oder Unterlagen.",
+   "hintergrund": "Die Übergabe ist eine der gefährlichsten Schnittstellen: Strukturierte Schemata wie SBAR helfen, nichts zu vergessen.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Aufwachraum",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Aufwachraum"
+    }
+   ]
+  },
+  {
+   "id": "sp4-04",
+   "station": "sp4",
+   "typ": "basic",
+   "vorne": "Wo findest du fundiertes, aktuelles Fachwissen für deinen Beruf?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "In Leitlinien (AWMF-Register), Empfehlungen von Fachgesellschaften und Behörden (z. B. KRINKO), Fachzeitschriften und Fortbildungen – im Alltag in den Standards deiner Klinik.",
+   "hintergrund": "Lebenslanges Lernen ist ausdrücklich Ausbildungsziel. Leitlinien werden regelmäßig überarbeitet – auf das Datum achten.",
+   "quellen": [
+    {
+     "titel": "AWMF-Leitlinienregister",
+     "url": "https://register.awmf.org/de/start"
+    }
+   ]
+  },
+  {
+   "id": "sp4-05",
+   "station": "sp4",
+   "typ": "basic",
+   "vorne": "Wie schonst du deinen Rücken bei langen Eingriffen?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "OP-Tisch auf die eigene Arbeitshöhe einstellen lassen oder Tritt nutzen, Gewicht verlagern, Haken möglichst körpernah halten, in Pausen bewegen; beim Umlagern Hilfsmittel und genug Personen.",
+   "hintergrund": "Langes Stehen in vorgebeugter Haltung belastet Wirbelsäule und Beinvenen. Kompressionsstrümpfe und Bewegung in den Pausen helfen gegen Beinbeschwerden.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Ergonomie",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Ergonomie"
+    }
+   ]
+  },
+  {
+   "id": "sp4-06",
+   "station": "sp4",
+   "typ": "basic",
+   "vorne": "Was versteht man unter Resilienz?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Die Fähigkeit, Belastungen und Krisen zu bewältigen und sich davon zu erholen – sie lässt sich trainieren (z. B. soziale Unterstützung, Grenzen setzen, Erholung, Reflexion).",
+   "hintergrund": "Gesundheitsberufe haben ein erhöhtes Burnout-Risiko. Frühe Warnzeichen sind anhaltende Erschöpfung, innere Distanz zur Arbeit und das Gefühl, nichts mehr zu schaffen.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Resilienz",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Resilienz"
+    },
+    {
+     "titel": "Wikipedia: Burnout",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Burnout"
+    }
+   ]
+  },
+  {
+   "id": "sp4-07",
+   "station": "sp4",
+   "typ": "basic",
+   "vorne": "Ist „Operationstechnische Assistentin“ eine geschützte Berufsbezeichnung?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Ja. Seit dem ATA-OTA-Gesetz (2022 in Kraft) darf sie nur führen, wer die staatliche Prüfung bestanden und die Erlaubnis erhalten hat.",
+   "hintergrund": "Vorher war die OTA-Ausbildung nur über Empfehlungen der Deutschen Krankenhausgesellschaft geregelt. Das Gesetz vereinheitlicht Ausbildung und Prüfung bundesweit.",
+   "quellen": [
+    {
+     "titel": "ATA-OTA-Gesetz (gesetze-im-internet.de)",
+     "url": "https://www.gesetze-im-internet.de/ata-ota-g/"
+    }
+   ]
+  },
+  {
+   "id": "sp5-07",
+   "station": "sp5",
+   "typ": "basic",
+   "vorne": "Ein Medizinprodukt hat einen Patienten gefährdet (z. B. ein defektes Instrument). Wohin wird das gemeldet?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Intern sofort an Vorgesetzte bzw. Medizinprodukte-Sicherheitsbeauftragte; schwerwiegende Vorkommnisse gehen an das Bundesinstitut für Arzneimittel und Medizinprodukte (BfArM). Produkt und Verpackung aufbewahren.",
+   "hintergrund": "Nur gemeldete Fehler können Hersteller und Behörde auswerten. Einrichtungen mit regelmäßig mehr als 20 Beschäftigten müssen eine Person als Medizinprodukte-Sicherheitsbeauftragte benennen.",
+   "quellen": [
+    {
+     "titel": "Medizinprodukte-Betreiberverordnung",
+     "url": "https://www.gesetze-im-internet.de/mpbetreibv/"
+    },
+    {
+     "titel": "Wikipedia: Bundesinstitut für Arzneimittel und Medizinprodukte",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Bundesinstitut%20f%C3%BCr%20Arzneimittel%20und%20Medizinprodukte"
+    }
+   ]
+  },
+  {
+   "id": "sp5-08",
+   "station": "sp5",
+   "typ": "cloze",
+   "vorne": "Nach dem Arbeitszeitgesetz brauchen Beschäftigte nach Arbeitsende eine ununterbrochene Ruhezeit von mindestens {{c1::11}} Stunden.",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hintergrund": "In Krankenhäusern darf die Ruhezeit um bis zu eine Stunde verkürzt werden, wenn das an anderer Stelle ausgeglichen wird (§ 5 Abs. 2 ArbZG).",
+   "quellen": [
+    {
+     "titel": "ArbZG § 5 Ruhezeit",
+     "url": "https://www.gesetze-im-internet.de/arbzg/__5.html"
+    }
+   ]
+  },
+  {
+   "id": "sp6-04",
+   "station": "sp6",
+   "typ": "basic",
+   "vorne": "Was gehört zum aktiven Zuhören?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Zugewandte Haltung und Blickkontakt, ausreden lassen, Gehörtes mit eigenen Worten wiederholen (Paraphrasieren), Gefühle ansprechen, offene Fragen stellen.",
+   "hintergrund": "Das Konzept geht auf Carl Rogers zurück. Patienten fühlen sich ernst genommen, und Missverständnisse fallen früh auf.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Aktives Zuhören",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Aktives%20Zuh%C3%B6ren"
+    }
+   ]
+  },
+  {
+   "id": "sp6-05",
+   "station": "sp6",
+   "typ": "basic",
+   "vorne": "Wie begleitest du ein Kind in die Narkoseeinleitung?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Altersgerecht und ehrlich erklären (nichts versprechen, was nicht stimmt, z. B. „tut gar nicht weh“), Bezugsperson und Kuscheltier nach Klinikstandard dabei lassen, ablenken, Berührungen ankündigen, ruhige Umgebung.",
+   "hintergrund": "Angst vor der Narkose kann bei Kindern zu Verhaltensauffälligkeiten nach der OP führen. Ehrlichkeit erhält das Vertrauen auch beim nächsten Eingriff.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Kinderanästhesie",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Kinderan%C3%A4sthesie"
+    }
+   ]
+  },
+  {
+   "id": "sp6-06",
+   "station": "sp6",
+   "typ": "basic",
+   "vorne": "Die Patientin versteht kaum Deutsch. Wer übersetzt bei der Aufklärung – und wer nicht?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Möglichst professionelle Dolmetscher oder geschulte Sprachmittler. Nicht Kinder der Patientin und möglichst nicht Angehörige, die Inhalte filtern könnten.",
+   "hintergrund": "Die Aufklärung muss für die Patientin verständlich sein (§ 630e BGB) – sonst ist die Einwilligung unwirksam.",
+   "quellen": [
+    {
+     "titel": "BGB § 630e Aufklärung",
+     "url": "https://www.gesetze-im-internet.de/bgb/__630e.html"
+    }
+   ]
+  },
+  {
+   "id": "sp6-07",
+   "station": "sp6",
+   "typ": "basic",
+   "vorne": "Wie kommunizierst du mit einem Menschen mit Demenz vor der OP?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Ruhig, kurze Sätze, eine Information nach der anderen, mit Namen ansprechen, Blickkontakt auf Augenhöhe, Berührungen ankündigen, Bezugsperson einbeziehen, nicht diskutieren oder korrigieren.",
+   "hintergrund": "Ungewohnte Umgebung, Lärm und Nüchternheit erhöhen das Risiko eines postoperativen Delirs. Orientierungshilfen (Brille, Hörgerät) möglichst lange lassen.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Demenz",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Demenz"
+    },
+    {
+     "titel": "Wikipedia: Delir",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Delir"
+    }
+   ]
   }
  ]
 }

@@ -4,3 +4,4 @@
 export const ACCEPT_KARTENPAKET = '.json,.zip,application/json,text/json,application/zip,application/x-zip-compressed';
 export const ACCEPT_PDF = '.pdf,application/pdf,application/x-pdf';
 export const ACCEPT_LERNSTAND = '.json,.zip,application/json,text/json,application/zip,application/x-zip-compressed';
+export const ACCEPT_LERNGRUPPE = '.json,application/json,text/json';

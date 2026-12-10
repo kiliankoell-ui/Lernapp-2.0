@@ -175,7 +175,12 @@ export async function erstelleLernstand(d: LernDb, jetzt: Date): Promise<{ lerns
  * Erzeugt die Exportdatei. Mit PDFs oder Bildern als ZIP (lernstand.json + pdfs/<sha256>.pdf +
  * bilder/<id>.webp). Bilder gehören zu Karten und kommen deshalb immer mit.
  */
-export async function exportiereLernstand(d: LernDb, optionen: { mitPdfs: boolean; jetzt?: Date }): Promise<ExportDatei> {
+/** Merkt den Zeitpunkt der letzten Sicherung (für die Sicherungs-Erinnerung). */
+export async function merkeExport(jetzt: Date, d: LernDb): Promise<void> {
+  await schreibeMeta('letzterExport', jetzt.toISOString(), d);
+}
+
+export async function exportiereLernstand(d: LernDb, optionen: { mitPdfs: boolean; jetzt?: Date; merken?: boolean }): Promise<ExportDatei> {
   const jetzt = optionen.jetzt ?? new Date();
   const { lernstand, dokumente, bilder } = await erstelleLernstand(d, jetzt);
   const zip = (optionen.mitPdfs && dokumente.length > 0) || bilder.length > 0;
@@ -194,7 +199,8 @@ export async function exportiereLernstand(d: LernDb, optionen: { mitPdfs: boolea
   } else {
     ergebnis = { dateiname, mime: 'application/json', bytes: strToU8(JSON.stringify(lernstand, null, 1)) };
   }
-  await schreibeMeta('letzterExport', jetzt.toISOString(), d);
+  // merken: false = nur vorbereiten (Schnell-Sicherung auf „Heute“); gemerkt wird erst nach dem Teilen/Speichern
+  if (optionen.merken !== false) await merkeExport(jetzt, d);
   return ergebnis;
 }
 

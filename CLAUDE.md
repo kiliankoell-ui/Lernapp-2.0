@@ -338,7 +338,10 @@ e2e/           Playwright-Tests
   und mit mindestens einer Seite Fachbegriff oder bekanntes deutsches Organwort. Tests mit erfundenen Zeilen (`Lernzettel-Aufbau`).
   Seiten mit ≤ 5 Wörtern ohne Regel-Treffer, die keinen Abschnitt beginnen, keine Titelfolie sind und keine URL/Browser-Reste
   enthielten → Bild-Verdecken-Kandidat (`ohneText`). „Abb. …/Abbildung/Grafik/Foto“ ist nie ein Abschnittstitel. Seiten mit
-  Überschrift + Bild bleiben unerkannt (dafür müsste der PDF-Import „Seite hat Bild“ speichern – offen).
+  Überschrift + Bild (2026-12-10): der PDF-Import misst je Seite den Anteil des größten Bildes (`Seitentext.bild`, aus der
+  pdf.js-Operatorliste über die Transformationsmatrix, `src/domain/bildflaeche.ts`). Kandidat „(mit Abbildung)“, wenn keine Regel greift,
+  Bild 20–90 % der Seite (darüber = Folienhintergrund), ≤ 30 Wörter, und der Anteil nicht auf ≥ 3 und > 30 % der Seiten gleich ist
+  (Vorlagen-Schmuck). Ältere Seitentexte ohne Messung: „Text neu auslesen“ wird angeboten.
   Aufzählung: allgemeine Überschriften (Lage, Funktion, Aufgaben, Aufbau, Eigenschaften …) bekommen das Thema in Klammern
   (nächste spezifische Überschrift darüber, sonst Thema der Seite); ein Dokumenttitel als Überschrift wird zum Thema.
   Nachtrag (15 PDFs): „X sind/ist/enthält/gibt …:“ ist kein Steckbrief-Feld; Fragewort-Felder heißen sprechend (Was → „Was ist das“,
@@ -355,6 +358,10 @@ e2e/           Playwright-Tests
     ausblendbar (`meta.homeHinweis = 'aus'`). Die persisted()-Erklärung stand schon in den Einstellungen.
   - Sicherungs-Erinnerung „Lernstand sichern“: nie exportiert, > 7 Tage oder ≥ 200 Lernereignisse mit `zeitpunkt` nach
     `meta.letzterExport` (auch importierte – sie fehlen ja ebenfalls in der Sicherung). Nur bei vorhandenen Ereignissen.
+    **Sicherung mit einem Tipp** (2026-12-10, Ideenliste Punkt 10): Der Hinweis auf „Heute“ (`SchnellSicherung.tsx`) bereitet die
+    Datei schon beim Anzeigen vor (ohne PDFs, `exportiereLernstand(…, { merken: false })`, neu bei neuen Ereignissen); „Jetzt sichern“
+    ruft `navigator.share` ohne vorherige asynchrone Arbeit auf (Safari-Nutzeraktion), sonst Download. `letzterExport` wird erst nach
+    erfolgreichem Teilen/Speichern gemerkt (Zeitpunkt der Datei); Abbrechen zählt nicht. Apple-Geräte: Hinweis „In Dateien sichern“.
   - `accept` zentral in `src/ui/dateitypen.ts` (Endungen + MIME, u. a. `application/x-zip-compressed` für Windows).
   - Exportname `lernstand-<geraet>-<JJJJ-MM-TT-HHmm>.json|zip` (Ortszeit).
   - Import-Zusammenfassung als Tabelle je Art (Karten, Lernereignisse, Lernpfade, Kartenpakete, PDFs, Bilder, Glossar,
@@ -493,8 +500,39 @@ e2e/           Playwright-Tests
   „Medizin-Meister:in“. Drei Tagesaufgaben (erste immer Tagesziel, zwei aus einem Pool, deterministisch je Lerntag), drei Ringe
   wie Apple Watch (Lernzeit/Tagesziel, 20 Bewertungen, Aufgaben), 25 Abzeichen. Beim Lernen „+N XP“ je Bewertung, am Ende
   gesammelte XP, Level-Aufstieg, neue Abzeichen. Seite `#/erfolge` (unter „Mehr“, Level-Karte auf „Heute“ verlinkt).
+- **Meilensteine** (2026-12-10, Ideenliste Punkt 9): Abzeichen mit `meilenstein: true` (b1000, b5000, b10000, s30, s100, s365,
+  tage100 = 100 Lerntage ohne Serie, sicher250, sp = ein Kompetenzschwerpunkt mit ≥ 20 Karten ganz sicher, level10). Am Sitzungsende
+  eine große Karte „Meilenstein erreicht!“ mit Rückblick aus `Erfolge.gesamt` (dabei seit, Lerntage, Bewertungen, Lernzeit, sichere
+  Karten); in der Sammlung umrandet. Weiter nur aus vorhandenen Daten berechnet.
+- **Wochenrückblick** (2026-12-10, Kilian: Ideenliste Punkt 4): `src/domain/wochenrueckblick.ts`. Ab Montag auf „Heute“ eine Karte zur
+  Vorwoche (Kalenderwoche Mo–So nach Lerntagen): Lernzeit (auch zurückgenommene, wie „Heute“) mit Vergleich zur Woche davor, Lerntage,
+  wirksame Bewertungen (davon neu), XP (`Erfolge.xpTage`), Trefferquote der Wiederholungen, stärkste/schwächste Station (≥ 5 Wiederholungen)
+  und ein Vorschlag (< 4 Lerntage → Regelmäßigkeit; Station < 70 % → diese üben; Lernzeit < 80 % der Vorwoche; keine neuen Karten).
+  Nur wenn in der Vorwoche gelernt wurde; „Rückblick schließen“ merkt die Woche in `meta.wochenrueckblick` (lokal).
+- **Prüfungsmodus** (2026-12-10, Ideenliste Punkt 5): `src/domain/pruefungsmodus.ts`. Aktiv, wenn der nächste Termin in 0–7
+  Kalendertagen liegt und Stoff hat (inkl. SP-Stationen), außer `meta.pruefungsmodusAus` = diese Prüfungs-ID (lokal, „für diesen Termin
+  ausschalten“). Warteschlange (`pruefungsModus` in der Eingabe, auch für die Zahlen auf „Heute“): neue Karten nur aus dem Stoff, ab
+  Termin − 1 keine (wie Lernplan-Puffer 2 Tage); fällige Wiederholungen des Stoffs zuerst (sonst nach Fälligkeit). `#/lernen?modus=pruefung`
+  „Prüfungsstoff wiederholen“: gelernte Abfragen des Stoffs der nächsten Prüfung, heute noch nicht bewertet, niedrigste
+  Abrufwahrscheinlichkeit zuerst, höchstens 30, jede einmal je Sitzung (normale FSRS-Bewertung). Mini-Probeklausur =
+  `#/probeklausur?pruefung=<id>&mini=1` (10 Fragen, 10 Min., änderbar), ✓ wenn heute schon eine zur Prüfung geschrieben wurde.
+  `LernenSeite` hat jetzt `key = modus` (Wechsel zwischen Modi baut die Sitzung neu auf).
+- **Verwechslungsgefahr** (2026-12-10, Ideenliste Punkt 6): `src/domain/verwechslung.ts`, Seite `#/verwechslungen` unter „Mehr“.
+  Begriffe = Glossar (nicht gelöscht) + Basic-Karten mit kurzer Antwort (≤ 4 Wörter, kein Satz, Frage ≤ 140 Zeichen, nicht verworfen,
+  nicht schon über das Glossar abgedeckt). Paar, wenn gleich viele Wörter und genau ein Wort anders („ein Wort anders“, ab 2 Wörtern)
+  oder Levenshtein ≤ 2 und ≤ 25 % bei ≥ 4 Zeichen („ähnlich geschrieben“); gleiche Schreibweise (gefaltet) und gleiche Frage zählen nicht.
+  Vorfilter über Eimer (Wortzahl + erste zwei Buchstaben bzw. „alle Wörter bis auf eins“). Sortiert nach „Nochmal“ beider Karten.
+  „Anlegen“ erzeugt eine Zuordnungs-Karte „Nicht verwechseln: A oder B?“ (ID `verwechslungen/<hash>`, stabil, Lernpfad
+  „Verwechslungsgefahr“ › „Ähnliche Begriffe“, `herkunft: 'regel'`, `vorgeschlagen`); vorhandene bleiben unangetastet.
+- **Lerngruppen-Wochenziel** (2026-12-10, Ideenliste Punkt 8): `src/domain/lerngruppe.ts`, Bereich auf „Erfolge“, Zeile auf „Heute“.
+  Ohne Server: jede Person teilt eine kleine JSON-Datei (`ota-lernapp-lerngruppe` v1: Gruppe {id, name, ziel} + eigener Beitrag {name,
+  woche, bewertungen, minuten, stand}); sie ist zugleich Einladung. Je Name (ohne Groß-/Klein) und Woche gilt der jüngste Stand; der Name
+  statt der Geräte-Kennung, damit iPad und iPhone einer Person zusammenfallen. Angezeigt: Summe zum Ziel und alphabetisch, wer beigetragen
+  hat – keine Einzelzahlen anderer, keine Rangliste. Gruppe nur in `meta.lerngruppe` (lokal, nie im Lernstand); ältere Wochen als die
+  vorige werden beim Speichern aufgeräumt. Teilen in einem Schritt (Datei entsteht synchron, Safari-Nutzeraktion bleibt erhalten).
 - **Wissenspakete** (Kilian, 2026-12-10: „Hintergrundwissen auch aus dem Internet“, „fest in der App“, alle SP, Medizinstudium
-  vorbereiten): `wissen/basis.kartenpaket.json` (SP 1–8, je Station ein SP) und `wissen/vertiefung.kartenpaket.json`
+  vorbereiten): `wissen/basis.kartenpaket.json` (SP 1–8, je Station ein SP), `wissen/op-praxis.kartenpaket.json` (Instrumente, Lagerung,
+  Naht, Notfälle, Sterilgut; Stationen mit SP 1/7/8) und `wissen/vertiefung.kartenpaket.json`
   (Anatomie/Physiologie/Chirurgie auf Studienniveau). Neue optionale Kartenfelder `stufe` (basis/vertiefung), `hintergrund`,
   `wortherkunft`, `quellen [{titel, url}]` (nur https; Kartenpaket, Lernstand, Teilen). Anzeige nach dem Aufdecken und in
   „Prüfen“; Quellen sind normale Links (Navigation erst beim Antippen, kein Laufzeitaufruf). Laden automatisch beim Start

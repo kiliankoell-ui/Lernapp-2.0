@@ -180,7 +180,7 @@ export function VorschlaegeSeite({ dokumentId }: { dokumentId: string }) {
   const gewaehlt = (v: Vorschlag) => wahl.get(v.schluessel) ?? !oftVerworfen(v);
   const offene = ergebnis?.vorschlaege.filter((v) => !istVorhanden(v)) ?? [];
   const ausgewaehlt = offene.filter(gewaehlt);
-  const ohneLage = !!seiten?.length && seiten.every((s) => !s.layout);
+  const ohneLage = !!seiten?.length && seiten.every((s) => !s.layout || s.bild === undefined);
   const pfad = lernpfade.find((l) => l.id === pfadWahl);
   const spVorgabe = pfad ? spNummern(pfad.schwerpunkte) : dokument.schwerpunkte ?? [];
   const sp = spWahl ?? spVorgabe;
@@ -237,7 +237,7 @@ export function VorschlaegeSeite({ dokumentId }: { dokumentId: string }) {
       {liest && <p role="status">{liest}</p>}
       {ohneLage && !liest && (
         <div className="hinweis stapel" data-testid="ohne-lage">
-          <p>Dieser Text wurde mit einer älteren App-Version ausgelesen. Neu auslesen verbessert die Erkennung (Folgezeilen, Spalten, Titelfolien).</p>
+          <p>Dieser Text wurde mit einer älteren App-Version ausgelesen. Neu auslesen verbessert die Erkennung (Folgezeilen, Spalten, Titelfolien, Seiten mit Abbildung).</p>
           <button className="knopf" onClick={() => void textAuslesen()}>Text neu auslesen</button>
         </div>
       )}

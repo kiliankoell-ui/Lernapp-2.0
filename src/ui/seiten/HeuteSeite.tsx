@@ -1,5 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { db, leseMeta } from '../../db/db';
+import { db, leseMeta, schreibeMeta } from '../../db/db';
+import { miniKlausurHeute, pruefungsModus } from '../../domain/pruefungsmodus';
 import { berechneHeute, JOKER_PRO_WOCHE } from '../../domain/heute';
 import { mitSpStoff, naechstePruefung, ohneErgebnis, stoffBereit, tageBis } from '../../domain/pruefungen';
 import { link } from '../../router';
@@ -11,6 +12,9 @@ import { istWissenspaket } from '../dienste/wissen';
 import { HomeBildschirmHinweis } from '../komponenten/HomeBildschirmHinweis';
 import { BeispielKnopf } from '../komponenten/BeispielKnopf';
 import { AktivitaetsRinge, LevelKarte, Tagesaufgaben, useErfolge } from '../komponenten/Spiel';
+import { WochenRueckblickKarte } from '../komponenten/Wochenrueckblick';
+import { LerngruppeZeile } from '../komponenten/Lerngruppe';
+import { SchnellSicherung } from '../komponenten/SchnellSicherung';
 
 const WOCHEN_TEXT = { gelernt: 'gelernt', joker: 'Joker genutzt', verpasst: 'nicht gelernt', heute: 'heute', spaeter: 'kommt noch' } as const;
 
@@ -41,6 +45,8 @@ export function HeuteSeite() {
   const ereignisse = useLiveQuery(() => db.lernereignisse.toArray(), []);
   const pruefungen = useLiveQuery(() => db.pruefungen.toArray(), []);
   const letzterExport = useLiveQuery(() => leseMeta<string>('letzterExport'), [], undefined);
+  const pruefungsmodusAus = useLiveQuery(() => leseMeta<string>('pruefungsmodusAus'), [], undefined);
+  const probeklausuren = useLiveQuery(() => db.probeklausuren.toArray(), []);
   const ersteSchritte = useLiveQuery(async () => (await leseMeta<string>('ersteSchritte')) ?? 'neu', [], 'laedt');
   const zustaende = useFsrsZustaende();
   const einstellungen = useEinstellungen();
@@ -70,7 +76,8 @@ export function HeuteSeite() {
   }
 
   const jetzt = new Date();
-  const z = berechneHeute({ karten, lernpfade, zustaende, ereignisse, einstellungen, letzterExport, jetzt, pruefungen });
+  const z = berechneHeute({ karten, lernpfade, zustaende, ereignisse, einstellungen, letzterExport, jetzt, pruefungen, pruefungsmodusAus });
+  const pm = pruefungsModus(pruefungen, lernpfade, jetzt, pruefungsmodusAus);
   const naechsteRoh = naechstePruefung(pruefungen, jetzt);
   const naechste = naechsteRoh && mitSpStoff(naechsteRoh, lernpfade); // Stoff inkl. Stationen der SP
   const bereit = naechste ? stoffBereit(naechste, karten, zustaende, jetzt) : null;
@@ -93,15 +100,7 @@ export function HeuteSeite() {
           <strong>{z.pruefWartend} {z.pruefWartend === 1 ? 'Karte wartet' : 'Karten warten'}</strong> in der Prüf-Warteschlange. Jetzt prüfen →
         </a>
       )}
-      {z.exportHinweis && (
-        <a className="hinweis" href={link('einstellungen')} data-testid="hinweis-export" style={{ display: 'block', textDecoration: 'none', color: 'inherit' }}>
-          <strong>Lernstand sichern:</strong>{' '}
-          {z.exportHinweis === 'nie' ? 'Du hast deinen Lernstand noch nie gesichert.'
-            : z.exportHinweis === 'alt' ? 'Dein letzter Export ist älter als 7 Tage.'
-              : 'Seit dem letzten Export hast du über 200 Karten bewertet.'}{' '}
-          <strong>Jetzt exportieren →</strong>
-        </a>
-      )}
+      {z.exportHinweis && <SchnellSicherung art={z.exportHinweis} stand={ereignisse.length} />}
 
       {offen.map((p) => (
         <a key={p.id} className="hinweis" href={link('pruefung', p.id)} data-testid="hinweis-ergebnis" style={{ display: 'block', textDecoration: 'none', color: 'inherit' }}>
@@ -118,6 +117,24 @@ export function HeuteSeite() {
         </div>
       )}
 
+      {pm && (
+        <div className="flaeche stapel pruefungsmodus" data-testid="pruefungsmodus">
+          <div>
+            <strong><span aria-hidden="true">🎓 </span>Prüfungsmodus</strong>
+            <div className="leise">{pm.tage === 0 ? 'Heute' : pm.tage === 1 ? 'Morgen' : `In ${pm.tage} Tagen`}: {pm.pruefung.titel}</div>
+          </div>
+          <p style={{ margin: 0 }}>
+            {pm.neueErlaubt ? 'Neue Karten kommen nur noch aus dem Prüfungsstoff' : 'Keine neuen Karten mehr – jetzt zählt Wiederholen'}; fällige Wiederholungen des Stoffs zuerst.
+          </p>
+          <div className="knopf-reihe">
+            <a className="knopf" href={link('lernen') + '?modus=pruefung'}>Prüfungsstoff wiederholen</a>
+            <a className="knopf" href={`${link('probeklausur')}?pruefung=${encodeURIComponent(pm.pruefung.id)}&mini=1`} data-testid="mini-klausur">
+              {probeklausuren && miniKlausurHeute(probeklausuren, pm.pruefung.id, jetzt) ? '✓ ' : ''}Mini-Probeklausur (10 Min.)
+            </a>
+          </div>
+          <button className="knopf" onClick={() => void schreibeMeta('pruefungsmodusAus', pm.pruefung.id)}>Prüfungsmodus für diesen Termin ausschalten</button>
+        </div>
+      )}
       {erfolge && <LevelKarte e={erfolge} kompakt />}
       {erfolge && <AktivitaetsRinge e={erfolge} />}
 
@@ -141,6 +158,8 @@ export function HeuteSeite() {
       </div>
 
       {erfolge && <Tagesaufgaben e={erfolge} />}
+      {erfolge && <WochenRueckblickKarte ereignisse={ereignisse} karten={karten} lernpfade={lernpfade} erfolge={erfolge} jetzt={jetzt} />}
+      <LerngruppeZeile />
 
       {/* Schwebt unten über der Navigation (Daumenzone am iPhone), bis man ans Seitenende scrollt */}
       <div className="start-aktionen" data-testid="start-aktionen">

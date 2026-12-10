@@ -132,9 +132,10 @@ export function Tagesaufgaben({ e }: { e: Erfolge }) {
 
 export function AbzeichenKachel({ a }: { a: Abzeichen }) {
   return (
-    <li className={'abzeichen' + (a.erreicht ? ' erreicht' : '')} data-testid="abzeichen">
+    <li className={'abzeichen' + (a.erreicht ? ' erreicht' : '') + (a.meilenstein ? ' meilenstein' : '')} data-testid="abzeichen">
       <span className="abzeichen-medaille" aria-hidden="true">{a.symbol}</span>
       <strong>{a.titel}</strong>
+      {a.meilenstein && <span className="klein meilenstein-marke">Meilenstein</span>}
       <span className="leise klein">{a.text}</span>
       {a.erreicht
         ? <span className="marke geschafft">geschafft</span>
@@ -143,12 +144,38 @@ export function AbzeichenKachel({ a }: { a: Abzeichen }) {
   );
 }
 
+const datum = (t: string) => { const [j, m, d] = t.split('-').map(Number); return new Date(j!, m! - 1, d!, 12).toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' }); };
+
+/** Ein großer Moment: Meilenstein-Abzeichen mit Rückblick auf den ganzen Lernweg. */
+export function MeilensteinKarte({ meilensteine, e }: { meilensteine: Abzeichen[]; e: Erfolge }) {
+  const g = e.gesamt;
+  const stunden = g.minuten >= 120 ? `${zahl(Math.round(g.minuten / 60))} Stunden` : `${zahl(g.minuten)} Minuten`;
+  return (
+    <div className="meilenstein-karte" data-testid="meilenstein" role="status">
+      <div className="meilenstein-symbole" aria-hidden="true">{meilensteine.map((a) => a.symbol).join(' ')}</div>
+      <p className="meilenstein-kopf">Meilenstein erreicht!</p>
+      <p className="meilenstein-titel"><strong>{meilensteine.map((a) => a.titel).join(' · ')}</strong></p>
+      <p className="klein" style={{ margin: 0 }}>{meilensteine[0]!.text}</p>
+      <ul className="meilenstein-rueckblick" data-testid="meilenstein-rueckblick">
+        {g.ersterTag && <li>Dabei seit dem <strong>{datum(g.ersterTag)}</strong></li>}
+        <li><strong>{zahl(g.lerntage)}</strong> {g.lerntage === 1 ? 'Lerntag' : 'Lerntage'}</li>
+        <li><strong>{zahl(g.bewertungen)}</strong> Karten bewertet</li>
+        <li><strong>{stunden}</strong> gelernt</li>
+        <li><strong>{zahl(g.sicher)}</strong> Karten sicher</li>
+      </ul>
+      <p className="klein" style={{ margin: 0 }}>Das ist dein Weg – Schritt für Schritt. Weiter so!</p>
+    </div>
+  );
+}
+
 /** Am Ende einer Lernsitzung: gesammelte XP, Fortschritt im Level, Level-Aufstieg und neue Abzeichen. */
 export function SitzungsErfolge({ vorher, nachher }: { vorher: Erfolge; nachher: Erfolge }) {
   const neu = neuErreicht(vorher, nachher);
   const s = nachher.stand;
+  const meilensteine = neu.abzeichen.filter((a) => a.meilenstein);
   return (
     <div className="sitzung-erfolge stapel" data-testid="sitzung-erfolge">
+      {meilensteine.length > 0 && <MeilensteinKarte meilensteine={meilensteine} e={nachher} />}
       <p className="xp-gewonnen"><strong>+{zahl(Math.max(0, neu.xp))} XP</strong> gesammelt</p>
       {neu.levelAuf && (
         <p className="level-auf" data-testid="level-auf"><span aria-hidden="true">⭐ </span>Level {s.level} erreicht: <strong>{s.titel}</strong></p>

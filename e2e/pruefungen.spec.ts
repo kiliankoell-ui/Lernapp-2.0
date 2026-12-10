@@ -47,7 +47,9 @@ test('Prüfungskalender: Countdown, Stoff bereit, Lernplan, .ics', async ({ page
   const karte = page.getByTestId('naechste-pruefung');
   await expect(karte).toContainText('Klausur Darm');
   await expect(karte.getByTestId('countdown')).toHaveText('in 3 Tagen');
-  await expect(page.getByTestId('kachel-neu').locator('.zahl')).toHaveText('13'); // alle 13 Abfragen (Kontingent 15)
+  // Prüfungsmodus (≤ 7 Tage): neue Karten nur noch aus dem Stoff – die 4 Darm-Abfragen statt aller 13
+  await expect(page.getByTestId('pruefungsmodus')).toContainText('In 3 Tagen: Klausur Darm');
+  await expect(page.getByTestId('kachel-neu').locator('.zahl')).toHaveText('4');
   await karte.getByRole('button', { name: 'übernehmen' }).click();
   await expect(karte.getByText('✓ übernommen')).toBeVisible();
   await expect(page.getByTestId('kachel-neu').locator('.zahl')).toHaveText('2');

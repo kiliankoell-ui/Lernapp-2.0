@@ -4,6 +4,7 @@ import type { PDFDocumentProxy } from 'pdfjs-dist';
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import { stueckeZuZeilen, zeilenUndLayout, type TextStueck } from '../domain/textzeilen';
 import type { ZeilenLayout } from '../domain/regelimport';
+import { groessterBildAnteil, type BildOps } from '../domain/bildflaeche';
 
 pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
 
@@ -50,7 +51,13 @@ export async function zaehleSeiten(daten: ArrayBuffer): Promise<number> {
 }
 
 /** Liest den Text jeder Seite als Zeilen (für Regel-Import, Suche und KI). */
-export interface SeitenZeilen { zeilen: string[]; layout: ZeilenLayout[] }
+export interface SeitenZeilen { zeilen: string[]; layout: ZeilenLayout[]; bild?: number }
+
+const BILD_OPS: BildOps = {
+  save: pdfjs.OPS.save, restore: pdfjs.OPS.restore, transform: pdfjs.OPS.transform,
+  paintFormXObjectBegin: pdfjs.OPS.paintFormXObjectBegin, paintFormXObjectEnd: pdfjs.OPS.paintFormXObjectEnd,
+  bilder: [pdfjs.OPS.paintImageXObject, pdfjs.OPS.paintInlineImageXObject, pdfjs.OPS.paintImageMaskXObject],
+};
 
 export async function leseSeitenZeilen(daten: ArrayBuffer, fortschritt?: (seite: number, gesamt: number) => void): Promise<SeitenZeilen[]> {
   const dok = await oeffnePdf(daten);
@@ -64,7 +71,14 @@ export async function leseSeitenZeilen(daten: ArrayBuffer, fortschritt?: (seite:
         if (!('str' in item)) continue;
         stuecke.push({ str: item.str, x: item.transform[4], y: item.transform[5], hoehe: item.height, breite: item.width });
       }
-      ergebnis.push(zeilenUndLayout(stueckeZuZeilen(stuecke, seite.getViewport({ scale: 1 }).width)));
+      const vp = seite.getViewport({ scale: 1 });
+      const zeilen: SeitenZeilen = zeilenUndLayout(stueckeZuZeilen(stuecke, vp.width));
+      try {
+        // „Seite hat Bild“: Anteil des größten Bildes an der Seitenfläche (für Bild-Verdecken-Vorschläge)
+        const ops = await seite.getOperatorList();
+        zeilen.bild = Math.round(groessterBildAnteil(ops.fnArray, ops.argsArray, BILD_OPS, vp.width * vp.height) * 100) / 100;
+      } catch { /* ohne Bildangabe weiter */ }
+      ergebnis.push(zeilen);
       seite.cleanup();
       fortschritt?.(n, dok.numPages);
     }

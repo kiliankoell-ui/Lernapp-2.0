@@ -85,3 +85,21 @@ test('5-Minuten-Modus endet nach 5 Minuten', async ({ page }) => {
   await expect(page.getByText('Zeit um!')).toBeVisible();
   await expect(page.getByText('1 Karten bewertet.')).toBeVisible();
 });
+
+test('Lernstand mit einem Tipp sichern (Heute)', async ({ page }) => {
+  await importiereBeispiel(page, { pdf: false });
+  await nimmAlleAn(page);
+  await page.goto('./#/lernen');
+  await page.getByRole('button', { name: /^(Aufdecken|Auflösen)$/ }).click();
+  await page.getByRole('button', { name: /^Gut/ }).click();
+  await page.goto('./#/heute');
+  const hinweis = page.getByTestId('hinweis-export');
+  await expect(hinweis).toContainText('noch nie gesichert');
+  // Vorbereiten merkt noch keine Sicherung
+  await expect(page.getByTestId('schnell-sichern')).toHaveText('Jetzt sichern');
+  await page.reload();
+  await expect(hinweis).toContainText('noch nie gesichert');
+  const [download] = await Promise.all([page.waitForEvent('download'), page.getByTestId('schnell-sichern').click()]);
+  expect(download.suggestedFilename()).toMatch(/^lernstand-.+\.json$/);
+  await expect(hinweis).toHaveCount(0);
+});

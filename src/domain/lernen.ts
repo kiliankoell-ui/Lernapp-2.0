@@ -5,6 +5,8 @@ import { abfragenFuerKarte, type Abfrage } from './abfragen';
 import { bewerte, normalisiereCard, speicherbar, spieleAb, wirksameEreignisse } from './fsrs';
 import { aktualisiereSchwaeche } from './probeklausur';
 import { vorrangStationen } from './pruefungen';
+import { pruefungsModus } from './pruefungsmodus';
+import { leseMeta } from '../db/db';
 import { lerntagBeginn, naechsterLerntagBeginn } from './zeit';
 
 /** Lernkarten mit Kurzzeit-Schritten dürfen bis zu 20 Minuten vorgezogen werden (wie Anki). */
@@ -24,6 +26,8 @@ export interface WarteschlangenEingabe {
   zuletzt?: string;
   /** Stationen (`lernpfadId/stationId`), deren neue Karten zuerst kommen (Stoff der nächsten Prüfung). */
   vorrang?: Set<string>;
+  /** Prüfungsmodus: nur neue Karten aus dem Stoff (oder gar keine), fällige Wiederholungen des Stoffs zuerst. */
+  pruefungsModus?: { stoff: Set<string>; neueErlaubt: boolean };
 }
 
 export interface Warteschlange {
@@ -68,6 +72,15 @@ export function baueWarteschlange(e: WarteschlangenEingabe): Warteschlange {
     }
   }
   faellig.sort((x, y) => x.due - y.due);
+  const pm = e.pruefungsModus;
+  const stationVon = new Map(aktiv.map((k) => [k.id, `${k.lernpfadId}/${k.stationId}`]));
+  const imStoff = (a: Abfrage) => !!pm?.stoff.has(stationVon.get(a.karteId) ?? '');
+  if (pm) {
+    faellig.sort((x, y) => Number(!imStoff(x.a)) - Number(!imStoff(y.a))); // stabil: innerhalb nach Fälligkeit
+    const nurStoff = pm.neueErlaubt ? neuAlle.filter(imStoff) : [];
+    neuAlle.length = 0;
+    neuAlle.push(...nurStoff);
+  }
   if (e.vorrang?.size) {
     const v = e.vorrang;
     const station = new Map(aktiv.map((k) => [k.id, `${k.lernpfadId}/${k.stationId}`]));
@@ -118,8 +131,10 @@ export async function ladeWarteschlangenEingabe(d: LernDb, neueProTag: number, j
     ? await d.lernereignisse.where('abfrageId').anyOf(kandidaten).and((e) => e.zeitpunkt < lerntagBeginn(jetzt).toISOString()).toArray()
     : [];
   const neueHeute = neueAbfragenHeute([...heute, ...fruehere], jetzt).size;
+  const pm = pruefungsModus(pruefungen, lernpfade, jetzt, await leseMeta<string>('pruefungsmodusAus', d));
   return {
     karten, lernpfade, neueProTag, neueHeute, jetzt, zuletzt, vorrang: vorrangStationen(pruefungen, jetzt, lernpfade),
+    pruefungsModus: pm ?? undefined,
     zustaende: new Map(fsrs.map((z) => [z.abfrageId, normalisiereCard(z.card)])),
   };
 }

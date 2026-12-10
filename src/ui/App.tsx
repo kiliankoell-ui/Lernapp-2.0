@@ -23,6 +23,7 @@ import { GlossarSeite } from './seiten/GlossarSeite';
 import { TutorSeite } from './seiten/TutorSeite';
 import { AusbildungSeite, SchwerpunktSeite } from './seiten/AusbildungSeite';
 import { HilfeSeite } from './seiten/HilfeSeite';
+import { VerwechslungenSeite } from './seiten/VerwechslungenSeite';
 import { ErfolgeSeite } from './seiten/ErfolgeSeite';
 import { SimulationSeite } from './seiten/SimulationSeite';
 import { AblaufplanSeite, PraxisSeite } from './seiten/PraxisSeite';
@@ -40,7 +41,7 @@ export function App() {
   const [seite, param] = route.pfad;
   let inhalt;
   switch (seite) {
-    case 'lernen': inhalt = <LernenSeite modus={route.query.get('modus')} />; break;
+    case 'lernen': inhalt = <LernenSeite key={route.query.get('modus') ?? ''} modus={route.query.get('modus')} />; break;
     case 'pruefen': inhalt = <PruefenSeite />; break;
     case 'lernpfad': inhalt = <LernpfadSeite />; break;
     case 'bibliothek': inhalt = <BibliothekSeite />; break;
@@ -51,7 +52,7 @@ export function App() {
     case 'bildkarte': inhalt = <BildKarteEditorSeite key={param + route.query.toString()} id={param ?? 'neu'} query={route.query} />; break;
     case 'karten': inhalt = <KartenSeite />; break;
     case 'mehr': inhalt = <MehrSeite />; break;
-    case 'probeklausur': inhalt = <ProbeklausurSeite key={(param ?? '') + route.query.toString()} id={param} pruefungId={route.query.get('pruefung')} />; break;
+    case 'probeklausur': inhalt = <ProbeklausurSeite key={(param ?? '') + route.query.toString()} id={param} pruefungId={route.query.get('pruefung')} mini={route.query.has('mini')} />; break;
     case 'statistik': inhalt = <StatistikSeite />; break;
     case 'pruefungen': inhalt = <PruefungenSeite />; break;
     case 'pruefung': inhalt = <PruefungFormularSeite key={param} id={param ?? 'neu'} />; break;
@@ -63,6 +64,7 @@ export function App() {
     case 'ablaufplan': inhalt = <AblaufplanSeite key={route.pfad.join('/') + route.query.toString()} id={param ?? 'neu'} art={route.query.get('art')} unter={route.pfad[2]} pruefungId={route.query.get('pruefung')} gespeichert={route.query.has('gespeichert')} />; break;
     case 'hilfe': inhalt = <HilfeSeite />; break;
     case 'erfolge': inhalt = <ErfolgeSeite />; break;
+    case 'verwechslungen': inhalt = <VerwechslungenSeite />; break;
     case 'ausbildung': inhalt = param ? <SchwerpunktSeite nr={Number(param)} /> : <AusbildungSeite />; break;
     default: inhalt = <HeuteSeite />;
   }

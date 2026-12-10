@@ -29,6 +29,7 @@ const seedIndex = args.indexOf('--seed');
 const seed = seedIndex >= 0 ? Number(args[seedIndex + 1]) : 20261209;
 
 const { module: regel } = await runnerImport(resolve(wurzel, 'src/domain/regelcheck.ts'), { root: wurzel, logLevel: 'error' });
+const { module: bild } = await runnerImport(resolve(wurzel, 'src/domain/bildflaeche.ts'), { root: wurzel, logLevel: 'error' });
 const seiten = [];
 if (pdfPfad.endsWith('.json')) {
   // Erfundene Struktur-Seiten (testdaten/folien-struktur.json): Seiten als Zeilenlisten
@@ -42,7 +43,16 @@ if (pdfPfad.endsWith('.json')) {
     const seite = await dok.getPage(n);
     const inhalt = await seite.getTextContent();
     const breite = seite.getViewport({ scale: 1 }).width;
-    seiten.push(regel.seiteAusTextinhalt(n, inhalt.items, breite));
+    const vp = seite.getViewport({ scale: 1 });
+    const s = regel.seiteAusTextinhalt(n, inhalt.items, breite);
+    try {
+      const ops = await seite.getOperatorList();
+      const O = pdfjs.OPS;
+      s.bild = Math.round(bild.groessterBildAnteil(ops.fnArray, ops.argsArray, { save: O.save, restore: O.restore, transform: O.transform,
+        paintFormXObjectBegin: O.paintFormXObjectBegin, paintFormXObjectEnd: O.paintFormXObjectEnd,
+        bilder: [O.paintImageXObject, O.paintInlineImageXObject, O.paintImageMaskXObject] }, vp.width * vp.height) * 100) / 100;
+    } catch { /* ohne Bildangabe */ }
+    seiten.push(s);
     seite.cleanup();
   }
   await dok.loadingTask.destroy();

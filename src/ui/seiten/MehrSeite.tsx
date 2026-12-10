@@ -12,6 +12,7 @@ export const MEHR_SEITEN = [
   { id: 'statistik', text: 'Statistik', info: 'Lernzeit, Prognose, Trefferquote, Bestand, Probeklausuren', symbol: '📊', farbe: '#15803d' },
   { id: 'tutor', text: 'Tutor', info: 'Frag die Unterlagen (KI) – Antworten mit Seitenangaben', symbol: '💬', farbe: '#0e7490' },
   { id: 'glossar', text: 'Glossar', info: 'Fachbegriffe und deutsche Begriffe, alphabetisch', symbol: '🔤', farbe: '#be185d' },
+  { id: 'verwechslungen', text: 'Verwechslungsgefahr', info: 'Ähnliche Begriffe gegenüberstellen (Ileum ↔ Ilium)', symbol: '🔀', farbe: '#9d174d' },
   { id: 'einstellungen', text: 'Einstellungen', info: 'Lernziel, Darstellung, KI, Lernstand übertragen', symbol: '⚙️', farbe: '#52525b' },
   { id: 'hilfe', text: 'Hilfe', info: 'Kurzanleitung, Rundgang, Prüfungsteile, Lernstand sichern', symbol: '❓', farbe: '#1d4ed8' },
 ];

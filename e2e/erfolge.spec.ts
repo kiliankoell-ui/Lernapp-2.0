@@ -34,6 +34,34 @@ test('XP beim Lernen, Sitzungsende mit neuem Abzeichen, Erfolge-Seite', async ({
   await expect(page.locator('.abzeichen.erreicht')).toContainText('Erster Schritt');
 });
 
+test('Wochenrückblick erscheint in der Folgewoche und lässt sich schließen', async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.clock.install({ time: new Date('2026-12-01T09:00:00Z') }); // Dienstag
+  await importiereBeispiel(page, { pdf: false });
+  await nimmAlleAn(page);
+  await page.goto('./#/lernen');
+  await page.getByRole('button', { name: /^(Aufdecken|Auflösen)$/ }).click();
+  await page.getByRole('button', { name: /^Gut/ }).click();
+  await expect(page.getByTestId('xp-plus')).toBeVisible();
+  await page.goto('./#/heute');
+  await expect(page.getByTestId('level-karte')).toBeVisible();
+  await expect(page.getByTestId('wochenrueckblick')).toHaveCount(0); // diese Woche: noch kein Rückblick
+
+  await page.clock.setSystemTime(new Date('2026-12-08T09:00:00Z'));
+  await page.reload();
+  const r = page.getByTestId('wochenrueckblick');
+  await expect(r).toContainText('Deine Woche');
+  await expect(r).toContainText('30. November – 6. Dezember');
+  await expect(r).toContainText('1 von 7');
+  await expect(r).toContainText('+20 XP');
+  await expect(page.getByTestId('wochen-vorschlag')).toContainText('4 Tagen');
+  await r.getByRole('button', { name: 'Rückblick schließen' }).click();
+  await expect(r).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByTestId('level-karte')).toBeVisible();
+  await expect(page.getByTestId('wochenrueckblick')).toHaveCount(0);
+});
+
 test('Sitzungsende zeigt gesammelte XP und neue Abzeichen', async ({ page }) => {
   test.setTimeout(120_000);
   await importiereBeispiel(page, { pdf: false });
@@ -97,4 +125,34 @@ test.describe('Wissenspakete', () => {
     await page.getByTestId('wissen-laden').getByRole('button', { name: 'Laden' }).click();
     await expect(page.getByTestId('wissen-laden')).toHaveCount(0);
   });
+});
+
+test('Meilenstein am Sitzungsende mit Rückblick', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.clock.install({ time: new Date('2026-12-08T09:00:00Z') });
+  await importiereBeispiel(page, { pdf: false });
+  await nimmAlleAn(page);
+  // 995 ältere Bewertungen an einem Tag im November: die Sitzung überschreitet 1.000 → Meilenstein „Unermüdlich“
+  await page.evaluate(async () => {
+    const req = indexedDB.open('ota-lernapp');
+    const dbx: IDBDatabase = await new Promise((r) => { req.onsuccess = () => r(req.result); });
+    const tx = dbx.transaction('lernereignisse', 'readwrite');
+    const st = tx.objectStore('lernereignisse');
+    for (let i = 0; i < 995; i++) {
+      st.put({ id: `alt-${i}`, karteId: `alt/${i}`, abfrageId: `alt/${i}`, zeitpunkt: new Date(Date.UTC(2026, 10, 20, 9, 0, i)).toISOString(), bewertung: 3, dauerMs: 6000, geraet: 'Test' });
+    }
+    await new Promise((r) => { tx.oncomplete = r; });
+  });
+  await page.goto('./#/lernen');
+  for (let i = 0; i < 40; i++) {
+    if (await page.getByTestId('sitzung-ende').isVisible()) break;
+    await page.getByRole('button', { name: /^(Aufdecken|Auflösen)$/ }).click();
+    await page.getByRole('button', { name: /^Leicht/ }).click();
+    await expect(page.getByRole('group', { name: 'Bewertung' })).toHaveCount(0);
+  }
+  const m = page.getByTestId('meilenstein');
+  await expect(m).toContainText('Meilenstein erreicht!');
+  await expect(m).toContainText('Unermüdlich');
+  await expect(page.getByTestId('meilenstein-rueckblick')).toContainText('Dabei seit dem 20. November 2026');
+  await expect(page.getByTestId('meilenstein-rueckblick')).toContainText('2 Lerntage');
 });

@@ -6,7 +6,7 @@ import { pruefeKartenpaket } from './kartenpaket';
 const lade = (datei: string) => readFileSync(`${process.cwd()}/wissen/${datei}`, 'utf8');
 
 describe('Wissenspakete', () => {
-  for (const [datei, stufe] of [['basis.kartenpaket.json', 'basis'], ['vertiefung.kartenpaket.json', 'vertiefung']] as const) {
+  for (const [datei, stufe] of [['basis.kartenpaket.json', 'basis'], ['op-praxis.kartenpaket.json', 'basis'], ['vertiefung.kartenpaket.json', 'vertiefung']] as const) {
     it(`${datei} ist ein gültiges Kartenpaket mit Quellen`, () => {
       const r = pruefeKartenpaket(lade(datei));
       if (!r.ok) throw new Error(r.fehler.join('\n'));
@@ -20,6 +20,17 @@ describe('Wissenspakete', () => {
       }
     });
   }
+
+  it('Karten-IDs sind über alle Pakete eindeutig und Stationen gehören zum Lernpfad', () => {
+    for (const datei of ['basis.kartenpaket.json', 'op-praxis.kartenpaket.json', 'vertiefung.kartenpaket.json']) {
+      const r = pruefeKartenpaket(lade(datei));
+      if (!r.ok) throw new Error('ungültig');
+      const ids = r.paket.karten.map((k) => k.id);
+      expect(new Set(ids).size, datei).toBe(ids.length);
+      const stationen = new Set(r.paket.lernpfad.stationen.map((s) => s.id));
+      for (const k of r.paket.karten) expect(stationen.has(k.station), k.id).toBe(true);
+    }
+  });
 
   it('Grundlagen decken alle 8 Kompetenzschwerpunkte ab', () => {
     const r = pruefeKartenpaket(lade('basis.kartenpaket.json'));

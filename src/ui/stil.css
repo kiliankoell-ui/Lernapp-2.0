@@ -706,3 +706,23 @@ a.level-karte:focus-visible { outline: 3px solid var(--akzent); outline-offset: 
 .wissen p + p { margin-top: 0.6rem; }
 .wissen-titel { display: block; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--leise); margin-bottom: 0.15rem; }
 .wissen .quellen a { display: inline-block; padding-block: 0.6rem; }
+
+/* Lerngruppe (2026-12-10) */
+.lerngruppe-zeile { display: flex; gap: 0.75rem; align-items: center; color: inherit; text-decoration: none; min-height: 44px; }
+.lerngruppe-zeile .balken { display: block; }
+.lerngruppe-mitglieder { list-style: none; padding: 0; margin: 0.25rem 0 0; display: flex; flex-wrap: wrap; gap: 0.35rem 0.9rem; }
+
+/* Meilensteine (2026-12-10) */
+.abzeichen.meilenstein.erreicht { box-shadow: 0 0 0 2px color-mix(in srgb, var(--ring-aufgaben) 55%, transparent), var(--schatten); }
+.meilenstein-marke { font-weight: 600; color: var(--leise); text-transform: uppercase; letter-spacing: 0.04em; font-size: 0.7rem; }
+.meilenstein-karte { text-align: center; padding: 1.25rem 1rem; border-radius: var(--radius); background: var(--flaeche);
+  border: 2px solid color-mix(in srgb, var(--ring-aufgaben) 60%, var(--rand)); box-shadow: var(--schatten-hoch); display: grid; gap: 0.5rem; }
+.meilenstein-symbole { font-size: 2.5rem; line-height: 1.1; }
+.meilenstein-kopf { margin: 0; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.8rem; font-weight: 700; color: var(--leise); }
+.meilenstein-titel { margin: 0; font-size: 1.3rem; }
+.meilenstein-rueckblick { list-style: none; margin: 0.25rem 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.35rem 1rem; }
+@media (prefers-reduced-motion: no-preference) { .meilenstein-karte { animation: meilenstein-auf 0.5s ease-out; } }
+@keyframes meilenstein-auf { from { transform: scale(0.92); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* Lange deutsche Wörter in großen Titeln („Verwechslungsgefahr“) dürfen auf schmalen Bildschirmen trennen statt überzulaufen */
+h1, h2 { hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; }
