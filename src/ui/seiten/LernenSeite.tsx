@@ -1,3 +1,5 @@
+import { VorlesenKnopf } from '../komponenten/Vorlesen';
+import { vorleseText } from '../../domain/vorlesen';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Card } from 'ts-fsrs';
 import { db, ladeEinstellungen } from '../../db/db';
@@ -259,6 +261,7 @@ export function LernenSeite({ modus }: { modus: string | null }) {
       )}
       <div className="knopf-reihe">
         <button className="knopf" onClick={() => setQuelleOffen((q) => !q)} aria-pressed={quelleOffen}>Quelle</button>
+        <VorlesenKnopf text={vorleseText(aktuell.karte, aktuell.abfrage, aufgedeckt)} />
         <button className="knopf gefahr" onClick={() => void stimmtNicht()}>Stimmt nicht</button>
         {rueckgaengigKnopf}
       </div>
