@@ -11,6 +11,7 @@ import { istWissenspaket } from '../dienste/wissen';
 import { HomeBildschirmHinweis } from '../komponenten/HomeBildschirmHinweis';
 import { BeispielKnopf } from '../komponenten/BeispielKnopf';
 import { AktivitaetsRinge, LevelKarte, Tagesaufgaben, useErfolge } from '../komponenten/Spiel';
+import { WochenRueckblickKarte } from '../komponenten/Wochenrueckblick';
 
 const WOCHEN_TEXT = { gelernt: 'gelernt', joker: 'Joker genutzt', verpasst: 'nicht gelernt', heute: 'heute', spaeter: 'kommt noch' } as const;
 
@@ -141,6 +142,7 @@ export function HeuteSeite() {
       </div>
 
       {erfolge && <Tagesaufgaben e={erfolge} />}
+      {erfolge && <WochenRueckblickKarte ereignisse={ereignisse} karten={karten} lernpfade={lernpfade} erfolge={erfolge} jetzt={jetzt} />}
 
       {/* Schwebt unten über der Navigation (Daumenzone am iPhone), bis man ans Seitenende scrollt */}
       <div className="start-aktionen" data-testid="start-aktionen">

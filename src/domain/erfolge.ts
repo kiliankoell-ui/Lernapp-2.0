@@ -144,6 +144,8 @@ export interface Erfolge {
   abzeichen: Abzeichen[];
   /** Längste Lern-Serie (mit Jokern) bisher */
   besteSerie: number;
+  /** XP je Lerntag (JJJJ-MM-TT), z. B. für den Wochenrückblick */
+  xpTage: Map<string, number>;
 }
 
 export function berechneErfolge(e: ErfolgeEingabe): Erfolge {
@@ -164,6 +166,8 @@ export function berechneErfolge(e: ErfolgeEingabe): Erfolge {
   for (const x of sortiert) { const d = holeTag(tagVon(x.zeitpunkt)); d.alle.push(x); d.ms += x.dauerMs; }
   let xp = 0;
   let xpHeute = 0;
+  const xpTage = new Map<string, number>();
+  const bucheTag = (t: string, p: number) => xpTage.set(t, (xpTage.get(t) ?? 0) + p);
   for (const x of wirksam) {
     const t = tagVon(x.zeitpunkt);
     const istErste = !gesehen.has(x.abfrageId);
@@ -171,6 +175,7 @@ export function berechneErfolge(e: ErfolgeEingabe): Erfolge {
     holeTag(t).ereignisse.push(x);
     const p = xpFuerBewertung(x.bewertung, istErste);
     xp += p;
+    bucheTag(t, p);
     if (t === heuteTag) xpHeute += p;
   }
   let zielTage = 0;
@@ -182,6 +187,7 @@ export function berechneErfolge(e: ErfolgeEingabe): Erfolge {
     let bonus = aufgaben.filter((a) => a.erledigt).length * XP.aufgabe + (ziel ? XP.tagesziel : 0);
     if (aufgaben.every((a) => a.erledigt)) bonus += XP.alleAufgaben;
     xp += bonus;
+    if (bonus) bucheTag(t, bonus);
     if (t === heuteTag) { xpHeute += bonus; heuteAufgaben = aufgaben; }
   }
   const heuteDaten = tage.get(heuteTag);
@@ -190,10 +196,12 @@ export function berechneErfolge(e: ErfolgeEingabe): Erfolge {
   for (const pk of e.probeklausuren) {
     const p = XP.probeklausur + Math.round(pk.prozent);
     xp += p;
+    bucheTag(tagVon(pk.abgegebenAm), p);
     if (tagVon(pk.abgegebenAm) === heuteTag) xpHeute += p;
   }
   for (const s of e.simulationen) {
     xp += XP.simulation;
+    bucheTag(tagVon(s.beendetAm), XP.simulation);
     if (tagVon(s.beendetAm) === heuteTag) xpHeute += XP.simulation;
   }
 
@@ -267,6 +275,7 @@ export function berechneErfolge(e: ErfolgeEingabe): Erfolge {
     },
     abzeichen,
     besteSerie,
+    xpTage,
   };
 }
 

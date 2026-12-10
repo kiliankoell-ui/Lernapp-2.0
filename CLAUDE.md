@@ -496,6 +496,11 @@ e2e/           Playwright-Tests
   „Medizin-Meister:in“. Drei Tagesaufgaben (erste immer Tagesziel, zwei aus einem Pool, deterministisch je Lerntag), drei Ringe
   wie Apple Watch (Lernzeit/Tagesziel, 20 Bewertungen, Aufgaben), 25 Abzeichen. Beim Lernen „+N XP“ je Bewertung, am Ende
   gesammelte XP, Level-Aufstieg, neue Abzeichen. Seite `#/erfolge` (unter „Mehr“, Level-Karte auf „Heute“ verlinkt).
+- **Wochenrückblick** (2026-12-10, Kilian: Ideenliste Punkt 4): `src/domain/wochenrueckblick.ts`. Ab Montag auf „Heute“ eine Karte zur
+  Vorwoche (Kalenderwoche Mo–So nach Lerntagen): Lernzeit (auch zurückgenommene, wie „Heute“) mit Vergleich zur Woche davor, Lerntage,
+  wirksame Bewertungen (davon neu), XP (`Erfolge.xpTage`), Trefferquote der Wiederholungen, stärkste/schwächste Station (≥ 5 Wiederholungen)
+  und ein Vorschlag (< 4 Lerntage → Regelmäßigkeit; Station < 70 % → diese üben; Lernzeit < 80 % der Vorwoche; keine neuen Karten).
+  Nur wenn in der Vorwoche gelernt wurde; „Rückblick schließen“ merkt die Woche in `meta.wochenrueckblick` (lokal).
 - **Wissenspakete** (Kilian, 2026-12-10: „Hintergrundwissen auch aus dem Internet“, „fest in der App“, alle SP, Medizinstudium
   vorbereiten): `wissen/basis.kartenpaket.json` (SP 1–8, je Station ein SP), `wissen/op-praxis.kartenpaket.json` (Instrumente, Lagerung,
   Naht, Notfälle, Sterilgut; Stationen mit SP 1/7/8) und `wissen/vertiefung.kartenpaket.json`

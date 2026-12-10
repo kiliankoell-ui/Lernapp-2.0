@@ -34,6 +34,34 @@ test('XP beim Lernen, Sitzungsende mit neuem Abzeichen, Erfolge-Seite', async ({
   await expect(page.locator('.abzeichen.erreicht')).toContainText('Erster Schritt');
 });
 
+test('Wochenrückblick erscheint in der Folgewoche und lässt sich schließen', async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.clock.install({ time: new Date('2026-12-01T09:00:00Z') }); // Dienstag
+  await importiereBeispiel(page, { pdf: false });
+  await nimmAlleAn(page);
+  await page.goto('./#/lernen');
+  await page.getByRole('button', { name: /^(Aufdecken|Auflösen)$/ }).click();
+  await page.getByRole('button', { name: /^Gut/ }).click();
+  await expect(page.getByTestId('xp-plus')).toBeVisible();
+  await page.goto('./#/heute');
+  await expect(page.getByTestId('level-karte')).toBeVisible();
+  await expect(page.getByTestId('wochenrueckblick')).toHaveCount(0); // diese Woche: noch kein Rückblick
+
+  await page.clock.setSystemTime(new Date('2026-12-08T09:00:00Z'));
+  await page.reload();
+  const r = page.getByTestId('wochenrueckblick');
+  await expect(r).toContainText('Deine Woche');
+  await expect(r).toContainText('30. November – 6. Dezember');
+  await expect(r).toContainText('1 von 7');
+  await expect(r).toContainText('+20 XP');
+  await expect(page.getByTestId('wochen-vorschlag')).toContainText('4 Tagen');
+  await r.getByRole('button', { name: 'Rückblick schließen' }).click();
+  await expect(r).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByTestId('level-karte')).toBeVisible();
+  await expect(page.getByTestId('wochenrueckblick')).toHaveCount(0);
+});
+
 test('Sitzungsende zeigt gesammelte XP und neue Abzeichen', async ({ page }) => {
   test.setTimeout(120_000);
   await importiereBeispiel(page, { pdf: false });
