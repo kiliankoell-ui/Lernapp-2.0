@@ -509,6 +509,13 @@ e2e/           Playwright-Tests
   Abrufwahrscheinlichkeit zuerst, höchstens 30, jede einmal je Sitzung (normale FSRS-Bewertung). Mini-Probeklausur =
   `#/probeklausur?pruefung=<id>&mini=1` (10 Fragen, 10 Min., änderbar), ✓ wenn heute schon eine zur Prüfung geschrieben wurde.
   `LernenSeite` hat jetzt `key = modus` (Wechsel zwischen Modi baut die Sitzung neu auf).
+- **Verwechslungsgefahr** (2026-12-10, Ideenliste Punkt 6): `src/domain/verwechslung.ts`, Seite `#/verwechslungen` unter „Mehr“.
+  Begriffe = Glossar (nicht gelöscht) + Basic-Karten mit kurzer Antwort (≤ 4 Wörter, kein Satz, Frage ≤ 140 Zeichen, nicht verworfen,
+  nicht schon über das Glossar abgedeckt). Paar, wenn gleich viele Wörter und genau ein Wort anders („ein Wort anders“, ab 2 Wörtern)
+  oder Levenshtein ≤ 2 und ≤ 25 % bei ≥ 4 Zeichen („ähnlich geschrieben“); gleiche Schreibweise (gefaltet) und gleiche Frage zählen nicht.
+  Vorfilter über Eimer (Wortzahl + erste zwei Buchstaben bzw. „alle Wörter bis auf eins“). Sortiert nach „Nochmal“ beider Karten.
+  „Anlegen“ erzeugt eine Zuordnungs-Karte „Nicht verwechseln: A oder B?“ (ID `verwechslungen/<hash>`, stabil, Lernpfad
+  „Verwechslungsgefahr“ › „Ähnliche Begriffe“, `herkunft: 'regel'`, `vorgeschlagen`); vorhandene bleiben unangetastet.
 - **Wissenspakete** (Kilian, 2026-12-10: „Hintergrundwissen auch aus dem Internet“, „fest in der App“, alle SP, Medizinstudium
   vorbereiten): `wissen/basis.kartenpaket.json` (SP 1–8, je Station ein SP), `wissen/op-praxis.kartenpaket.json` (Instrumente, Lagerung,
   Naht, Notfälle, Sterilgut; Stationen mit SP 1/7/8) und `wissen/vertiefung.kartenpaket.json`
