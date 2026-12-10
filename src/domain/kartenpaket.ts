@@ -25,6 +25,11 @@ const basisKarte = {
   quelle: quelleKarte,
   hinweis: z.string().optional(),
   konflikte: z.array(text).optional(),
+  // Wissenspaket (2026-12-10): Stufe Basis (OTA) / Vertiefung (Medizinstudium), Hintergrund, Wortherkunft, Quellen
+  stufe: z.enum(['basis', 'vertiefung']).optional(),
+  hintergrund: z.string().trim().max(2000).optional(),
+  wortherkunft: z.string().trim().max(500).optional(),
+  quellen: z.array(z.object({ titel: text, url: z.string().url().startsWith('https://') })).max(10).optional(),
 };
 
 const anteil = z.number().min(0).max(1);
@@ -199,6 +204,10 @@ function inhaltAusPaket(p: Kartenpaket, k: Kartenpaket['karten'][number]): Karte
   };
   if (k.hinten !== undefined && k.hinten !== '') basis.hinten = k.hinten;
   if (k.hinweis) basis.hinweis = k.hinweis;
+  if (k.stufe) basis.stufe = k.stufe;
+  if (k.hintergrund) basis.hintergrund = k.hintergrund;
+  if (k.wortherkunft) basis.wortherkunft = k.wortherkunft;
+  if (k.quellen?.length) basis.quellen = k.quellen;
   if (k.konflikte?.length) basis.konfliktIds = k.konflikte.map((id) => paketKarteId(p.paket.id, id));
   if (k.typ === 'mc') { basis.optionen = k.optionen; basis.richtig = [...k.richtig].sort((a, b) => a - b); }
   if (k.typ === 'reihenfolge') basis.elemente = k.elemente;
@@ -215,7 +224,8 @@ function inhaltAusPaket(p: Kartenpaket, k: Kartenpaket['karten'][number]): Karte
 export const paketBildId = (paketId: string, karteId: string) => `${paketId}/bild/${karteId}`;
 
 const INHALTSFELDER = ['lernpfadId', 'stationId', 'typ', 'vorne', 'hinten', 'optionen', 'richtig', 'elemente',
-  'paare', 'quelle', 'hinweis', 'konfliktIds', 'bildId', 'verdeckungen', 'modus', 'leitfragen', 'erwartung', 'schwerpunkte', 'fallArt'] as const;
+  'paare', 'quelle', 'hinweis', 'konfliktIds', 'bildId', 'verdeckungen', 'modus', 'leitfragen', 'erwartung', 'schwerpunkte', 'fallArt',
+  'stufe', 'hintergrund', 'wortherkunft', 'quellen'] as const;
 
 export function gleicherInhalt(a: Partial<Karte>, b: Partial<Karte>): boolean {
   return INHALTSFELDER.every((f) => JSON.stringify(a[f] ?? null) === JSON.stringify(b[f] ?? null));

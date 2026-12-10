@@ -7,21 +7,10 @@ import { countdownText, datumLang, LernplanEmpfehlung } from './PruefungenSeite'
 import { useFsrsZustaende } from '../daten';
 import { useEinstellungen } from '../hooks';
 import { ErsteSchritte } from '../komponenten/ErsteSchritte';
+import { istWissenspaket } from '../dienste/wissen';
 import { HomeBildschirmHinweis } from '../komponenten/HomeBildschirmHinweis';
 import { BeispielKnopf } from '../komponenten/BeispielKnopf';
-
-function Ring({ anteil, text }: { anteil: number; text: string }) {
-  const r = 50;
-  const umfang = 2 * Math.PI * r;
-  return (
-    <svg className="ring" viewBox="0 0 120 120" role="img" aria-label={`Tagesziel: ${Math.round(anteil * 100)} %`}>
-      <circle className="ring-hg" cx="60" cy="60" r={r} />
-      <circle className="ring-vg" cx="60" cy="60" r={r} strokeDasharray={umfang}
-              strokeDashoffset={umfang * (1 - anteil)} transform="rotate(-90 60 60)" />
-      <text x="60" y="67" textAnchor="middle">{text}</text>
-    </svg>
-  );
-}
+import { AktivitaetsRinge, LevelKarte, Tagesaufgaben, useErfolge } from '../komponenten/Spiel';
 
 const WOCHEN_TEXT = { gelernt: 'gelernt', joker: 'Joker genutzt', verpasst: 'nicht gelernt', heute: 'heute', spaeter: 'kommt noch' } as const;
 
@@ -35,6 +24,17 @@ function Flamme({ an }: { an: boolean }) {
   );
 }
 
+/** Großer Titel wie in iOS mit Datum darüber. */
+function TitelHeute() {
+  const datum = new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' });
+  return (
+    <header className="gross-titel">
+      <div className="datum-zeile">{datum}</div>
+      <h1>Heute</h1>
+    </header>
+  );
+}
+
 export function HeuteSeite() {
   const karten = useLiveQuery(() => db.karten.toArray(), []);
   const lernpfade = useLiveQuery(() => db.lernpfade.toArray(), []);
@@ -44,16 +44,19 @@ export function HeuteSeite() {
   const ersteSchritte = useLiveQuery(async () => (await leseMeta<string>('ersteSchritte')) ?? 'neu', [], 'laedt');
   const zustaende = useFsrsZustaende();
   const einstellungen = useEinstellungen();
+  const erfolge = useErfolge();
 
   if (!karten || !lernpfade || !ereignisse || !zustaende || !pruefungen) return <section><h1>Heute</h1></section>;
 
   // Beim ersten Start (noch keine Karten) und nach „Erste Schritte erneut zeigen“
-  const anleitung = ersteSchritte === 'zeigen' || (ersteSchritte === 'neu' && karten.length === 0) ? <ErsteSchritte /> : null;
+  // (die eingebauten Wissenspakete zählen dabei nicht – sie sind von Anfang an da)
+  const eigene = karten.filter((k) => !istWissenspaket(k.paketId)).length;
+  const anleitung = ersteSchritte === 'zeigen' || (ersteSchritte === 'neu' && eigene === 0) ? <ErsteSchritte /> : null;
 
   if (karten.length === 0) {
     return (
       <section className="stapel">
-        <h1>Heute</h1>
+        <TitelHeute />
         {anleitung}
         <HomeBildschirmHinweis />
         <div className="flaeche stapel">
@@ -75,9 +78,15 @@ export function HeuteSeite() {
   const nichtsZuTun = z.faelligHeute === 0 && z.neuHeute === 0;
 
   return (
-    <section className="stapel">
-      <h1>Heute</h1>
+    <section className="stapel heute">
+      <TitelHeute />
       {anleitung}
+      {eigene === 0 && (
+        <div className="flaeche stapel" data-testid="ohne-eigene">
+          <p style={{ margin: 0 }}>In „Prüfen“ warten schon die eingebauten Wissenskarten. Deine eigenen Karten entstehen aus deinen PDFs in der Bibliothek – oder probiere die App mit erfundenen Beispielkarten aus.</p>
+          <BeispielKnopf />
+        </div>
+      )}
 
       {z.pruefWartend > 0 && (
         <a className="hinweis" href={link('pruefen')} data-testid="hinweis-pruefen" style={{ display: 'block', textDecoration: 'none', color: 'inherit' }}>
@@ -109,6 +118,9 @@ export function HeuteSeite() {
         </div>
       )}
 
+      {erfolge && <LevelKarte e={erfolge} kompakt />}
+      {erfolge && <AktivitaetsRinge e={erfolge} />}
+
       <div className={'flaeche serie-karte' + (z.serie.heuteGelernt ? ' an' : '')} data-testid="kachel-serie">
         <div className="serie-kopf">
           <Flamme an={z.serie.heuteGelernt} />
@@ -128,29 +140,24 @@ export function HeuteSeite() {
         <div className="leise klein" data-testid="joker" title="Ein Joker überbrückt einen Tag ohne Lernen.">❄ Joker diese Woche: {z.serie.jokerUebrig} von {JOKER_PRO_WOCHE}</div>
       </div>
 
-      <div className="heute-raster">
-        <div className="flaeche mitte ziel-kachel" data-testid="kachel-ziel">
-          <Ring anteil={z.zielAnteil} text={`${z.gelerntMin}/${z.tageszielMin}`} />
-          <div className="leise">Minuten heute</div>
-        </div>
-        <div className="flaeche" data-testid="kachel-faellig">
-          <div className="zahl">{z.faelligHeute}</div>
-          <div className="leise">fällig heute</div>
-        </div>
-        <div className="flaeche" data-testid="kachel-neu">
-          <div className="zahl">{z.neuHeute}</div>
-          <div className="leise">neue Karten heute</div>
-        </div>
-      </div>
+      {erfolge && <Tagesaufgaben e={erfolge} />}
 
-      <div className="start-aktionen stapel">
+      {/* Schwebt unten über der Navigation (Daumenzone am iPhone), bis man ans Seitenende scrollt */}
+      <div className="start-aktionen" data-testid="start-aktionen">
+        <div className="start-zahlen">
+          <span data-testid="kachel-faellig"><span className="zahl">{z.faelligHeute}</span> fällig</span>
+          <span data-testid="kachel-neu"><span className="zahl">{z.neuHeute}</span> neu</span>
+          <span data-testid="kachel-ziel"><span className="zahl">{z.gelerntMin}/{z.tageszielMin}</span> Min.</span>
+        </div>
         {nichtsZuTun
-          ? <p className="mitte leise">Für heute ist alles erledigt. {z.pruefWartend > 0 ? 'Prüfe neue Karten, um weiterzulernen.' : ''}</p>
+          ? <p className="mitte leise start-hinweis">Für heute ist alles erledigt. {z.pruefWartend > 0 ? 'Prüfe neue Karten, um weiterzulernen.' : ''}</p>
           : z.gelerntMin < z.tageszielMin
-            ? <p className="mitte" data-testid="hinweis-ziel">Noch {z.tageszielMin - z.gelerntMin} {z.tageszielMin - z.gelerntMin === 1 ? 'Minute' : 'Minuten'} bis zum Tagesziel.</p>
-            : <p className="mitte erfolg" data-testid="hinweis-ziel">Tagesziel erreicht – stark!</p>}
-        <a className={'knopf primaer gross' + (nichtsZuTun ? ' deaktiviert' : '')} href={link('lernen')} aria-disabled={nichtsZuTun || undefined}>Lernen</a>
-        <a className="knopf gross" href={link('lernen') + '?modus=5min'}>Nur 5 Minuten</a>
+            ? <p className="mitte start-hinweis" data-testid="hinweis-ziel">Noch {z.tageszielMin - z.gelerntMin} {z.tageszielMin - z.gelerntMin === 1 ? 'Minute' : 'Minuten'} bis zum Tagesziel.</p>
+            : <p className="mitte erfolg start-hinweis" data-testid="hinweis-ziel">Tagesziel erreicht – stark!</p>}
+        <div className="start-knoepfe">
+          <a className={'knopf primaer gross' + (nichtsZuTun ? ' deaktiviert' : '')} href={link('lernen')} aria-disabled={nichtsZuTun || undefined}>Lernen</a>
+          <a className="knopf gross" href={link('lernen') + '?modus=5min'}>Nur 5 Minuten</a>
+        </div>
       </div>
       {/* Unter den Hauptknöpfen, damit „Lernen“ am iPhone in Daumenreichweite bleibt */}
       <HomeBildschirmHinweis />

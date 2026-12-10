@@ -3,7 +3,13 @@ import { test as basis, expect, type Page } from '@playwright/test';
 // Abnahmekriterium 8: keine Netzwerkaufrufe außer zum eigenen Hosting.
 // Alle Anfragen des Kontexts (Seiten und Service Worker) werden mitgeschnitten; jede an einen
 // fremden Host lässt den Test scheitern. Bewusst ohne context.route(): Routing umgeht den Service Worker.
-export const test = basis.extend<{ fremdeAnfragen: string[]; erlaubteHosts: string[] }>({
+export const test = basis.extend<{ fremdeAnfragen: string[]; erlaubteHosts: string[]; mitWissen: boolean; ohneWissen: void }>({
+  // Eingebaute Wissenspakete laden sonst beim Start automatisch – die meisten Tests rechnen mit festen Kartenzahlen.
+  mitWissen: [false, { option: true }],
+  ohneWissen: [async ({ context, mitWissen }, use) => {
+    if (!mitWissen) await context.addInitScript(() => localStorage.setItem('ota-ohne-wissen', '1'));
+    await use();
+  }, { auto: true }],
   // Einzige Ausnahme (Phase 2): mit eingeschalteter KI darf api.anthropic.com angesprochen werden (in Tests gemockt).
   erlaubteHosts: [[], { option: true }],
   fremdeAnfragen: [async ({ context, baseURL, erlaubteHosts }, use) => {

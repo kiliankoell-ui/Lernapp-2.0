@@ -66,6 +66,11 @@ Hast du alle Karten einer Station angesehen, kannst du mit **„Station komplett
 
 Nur angenommene Karten werden gelernt.
 
+**Schon eingebaut:** In „Prüfen“ warten von Anfang an zwei Wissenspakete – „Wissen OTA – Grundlagen“ (zu allen
+8 Kompetenzschwerpunkten) und „Vertiefung Medizinstudium“. Nach dem Aufdecken zeigen diese Karten Hintergrund,
+Wortherkunft und Quellen (Links zum Nachlesen). Brauchst du sie nicht, entferne sie in der Bibliothek – sie lassen
+sich dort jederzeit wieder laden.
+
 ## 6. Lernen
 
 1. Unten auf **„Heute“** tippen → **„Lernen“** (oder **„5 Minuten“**, wenn wenig Zeit ist).
@@ -77,6 +82,8 @@ Nur angenommene Karten werden gelernt.
    - **Leicht** – sofort gewusst
 4. Die App merkt sich alles und zeigt jede Karte genau dann wieder, wenn du sie sonst vergessen würdest.
    **Am besten jeden Tag ein paar Minuten** – das hält die Serie (Flamme auf „Heute“) am Leben.
+5. Jede Bewertung bringt **XP** (auch „Nochmal“ – ehrlich sein lohnt sich). Damit steigst du im **Level**, füllst die drei
+   **Ringe** auf „Heute“ (Lernzeit, Karten, Tagesaufgaben) und sammelst **Abzeichen**. Die Level-Karte antippen zeigt alles.
 
 Am iPad quer: Nach dem Aufdecken erscheint rechts automatisch die passende PDF-Seite.
 

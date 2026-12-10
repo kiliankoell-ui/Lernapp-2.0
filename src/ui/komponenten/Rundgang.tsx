@@ -34,6 +34,9 @@ export const RUNDGANG: RundgangSchritt[] = [
   { ziel: link('heute'), titel: 'Heute: dein Tagesplan', markiere: 'text:Lernen',
     text: 'Dein Start jeden Tag: was fällig ist, neue Karten, Tagesziel und Serie (die Flamme). „Lernen“ startet eine Sitzung, '
       + '„5 Minuten“ eine kurze für zwischendurch.' },
+  { ziel: link('heute'), titel: 'Level, Ringe, Aufgaben', markiere: '[data-testid="level-karte"]',
+    text: 'Jede Bewertung bringt XP – auch „Nochmal“, ehrlich sein lohnt sich. Die drei Ringe füllen sich mit Lernzeit, Karten und '
+      + 'Tagesaufgaben. Antippen der Level-Karte zeigt deine Abzeichen. Keine Ranglisten: du spielst nur gegen dich selbst.' },
   { ziel: link('heute'), titel: 'So lernst du', markiere: 'text:Lernen',
     text: 'Frage lesen, im Kopf antworten, „Aufdecken“, ehrlich bewerten: Nochmal · Schwer · Gut · Leicht. Die App plant, wann '
       + 'die Karte wiederkommt – kurz bevor du sie vergessen würdest. „Stimmt nicht“ schickt eine fehlerhafte Karte zurück nach '

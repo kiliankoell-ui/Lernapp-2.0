@@ -9,7 +9,7 @@ const GERAETE = [
 ];
 
 const SEITEN = ['heute', 'lernpfad', 'pruefen', 'bibliothek', 'mehr', 'einstellungen', 'karten', 'glossar', 'pruefungen',
-  'pruefung/neu', 'probeklausur', 'statistik', 'suche?q=magen', 'tutor', 'karte/neu', 'bildkarte/neu', 'lernen',
+  'pruefung/neu', 'probeklausur', 'statistik', 'erfolge', 'suche?q=magen', 'tutor', 'karte/neu', 'bildkarte/neu', 'lernen',
   'ausbildung', 'ausbildung/1', 'simulation', 'karte/neu?typ=fall', 'praxis', 'ablaufplan/neu?art=ablaufplan', 'ablaufplan/neu?art=fallvorstellung', 'simulation?art=reflexion', 'hilfe'];
 
 for (const g of GERAETE) {

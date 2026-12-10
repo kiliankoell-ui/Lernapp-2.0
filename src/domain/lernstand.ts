@@ -59,6 +59,8 @@ const karteSchema = z.object({
   leitfragen: z.array(z.string()).optional(), erwartung: z.array(z.array(z.string())).optional(),
   schwerpunkte: z.array(spNummer).optional(),
   fallArt: z.enum(['muendlich', 'reflexion']).optional(),
+  stufe: z.enum(['basis', 'vertiefung']).optional(), hintergrund: z.string().optional(), wortherkunft: z.string().optional(),
+  quellen: z.array(z.object({ titel: z.string(), url: z.string() })).optional(),
 });
 
 const simulationSchema = z.object({

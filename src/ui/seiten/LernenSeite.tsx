@@ -7,6 +7,8 @@ import { normalisiereCard, vorschau } from '../../domain/fsrs';
 import { baueWarteschlange, bewerteAbfrage, intervallText, ladeWarteschlangenEingabe, naechsteAbfrage, storniereEreignis, vorschlag } from '../../domain/lernen';
 import { FOLGE_AB, sitzungsZusammenfassung, trefferInFolge, type SitzungsBewertung } from '../../domain/sitzung';
 import { Konfetti, SerieNachSitzung } from '../komponenten/Belohnung';
+import { SitzungsErfolge, useErfolge } from '../komponenten/Spiel';
+import { xpFuerBewertung, type Erfolge } from '../../domain/erfolge';
 import { melden } from '../../domain/pruefen';
 import { link } from '../../router';
 import { useBreit } from '../hooks';
@@ -58,6 +60,11 @@ export function LernenSeite({ modus }: { modus: string | null }) {
   const durchgang = useRef(0);
   const beschaeftigt = useRef(false);
   const breit = useBreit();
+  // Erfolge zu Beginn der Sitzung merken (für „+N XP“, Level-Aufstieg und neue Abzeichen am Ende)
+  const erfolge = useErfolge();
+  const startErfolge = useRef<Erfolge | null>(null);
+  if (erfolge && !startErfolge.current) startErfolge.current = erfolge;
+  const [xpPlus, setXpPlus] = useState<{ wert: number; nr: number } | null>(null);
 
   const zeige = useCallback(async (a: Abfrage | null) => {
     if (!a) { setAktuell(null); setGeladen(true); return; }
@@ -97,6 +104,7 @@ export function LernenSeite({ modus }: { modus: string | null }) {
       const { ereignis } = await bewerteAbfrage(db, { abfrage: aktuell.abfrage, bewertung: b, dauerMs: Date.now() - aktuell.gezeigtUm, geraet: e.geraeteName, jetzt: new Date() });
       setLetztes({ ereignisId: ereignis.id, abfrage: aktuell.abfrage });
       bewertungen.current.push({ bewertung: b, dauerMs: ereignis.dauerMs });
+      setXpPlus((x) => ({ wert: xpFuerBewertung(b, !aktuell.card), nr: (x?.nr ?? 0) + 1 }));
       setAnzahl((n) => n + 1);
       if (fuenfMinuten && Date.now() - sitzungStart.current >= FUENF_MINUTEN) { setBeendet(true); return; }
       await ladeNaechste(aktuell.abfrage.abfrageId);
@@ -158,8 +166,13 @@ export function LernenSeite({ modus }: { modus: string | null }) {
     <div className="stapel lern-kopf" style={{ gap: '0.35rem' }}>
       <div className="pdf-leiste" style={{ justifyContent: 'space-between' }}>
         <h1 style={{ margin: 0 }}>{schwaechen ? 'Meine Schwächen' : 'Lernen'}</h1>
+        <span className="lern-zaehler">
+          {xpPlus && !beendet && aktuell && (
+            <span key={xpPlus.nr} className="xp-plus" aria-hidden="true" data-testid="xp-plus">+{xpPlus.wert} XP</span>
+          )}
         <span className="leise" aria-live="off">
           {anzahl} bewertet{!fuenfMinuten && gesamt ? ` von ${gesamt}` : ''}{fuenfMinuten && ` · noch ${Math.floor(restMs / 60000)}:${String(Math.floor(restMs / 1000) % 60).padStart(2, '0')}`}
+        </span>
         </span>
       </div>
       {fortschritt !== null && !beendet && aktuell && (
@@ -199,6 +212,7 @@ export function LernenSeite({ modus }: { modus: string | null }) {
               </dl>
             );
           })()}
+          {anzahl > 0 && startErfolge.current && erfolge && <SitzungsErfolge vorher={startErfolge.current} nachher={erfolge} />}
           {anzahl > 0 && <SerieNachSitzung />}
           <a className="knopf primaer gross" href={link('heute')}>Zur Übersicht</a>
           {rueckgaengigKnopf}

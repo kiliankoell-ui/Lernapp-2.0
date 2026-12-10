@@ -164,6 +164,8 @@ lernstand-*.json
 # --- OTA-Lern-App: keine Lerninhalte ins Repository (Bauauftrag §8) ---
 *.kartenpaket.json
 !testdaten/*.kartenpaket.json
+# Ausnahme (2026-12-10): selbst geschriebene Wissenspakete mit Quellenangaben, keine Schulunterlagen
+!wissen/*.kartenpaket.json
 *.pdf
 !testdaten/*.pdf
 lernstand-*.json
