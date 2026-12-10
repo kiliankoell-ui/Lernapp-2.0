@@ -1,4 +1,5 @@
 import { link } from '../../router';
+import { starteRundgang } from '../komponenten/Rundgang';
 
 // Kurzanleitung (Phase 3, M22): je Prüfungsteil, Lernstand sichern, drei Geräte, Lerngruppe.
 export function HilfeSeite() {
@@ -6,6 +7,7 @@ export function HilfeSeite() {
     <section className="stapel hilfe" style={{ maxWidth: 720 }}>
       <h1>Hilfe</h1>
       <p className="leise">Kurzanleitung: So übst du mit der App für die staatliche Prüfung. Alles bleibt auf deinem Gerät.</p>
+      <div><button type="button" className="knopf primaer" onClick={starteRundgang}>Rundgang durch die App starten</button></div>
 
       <h2 id="taeglich">Jeden Tag</h2>
       <p>Auf <a href={link('heute')}>Heute</a> „Lernen“ tippen. Die App zeigt fällige Wiederholungen und ein paar neue Karten.

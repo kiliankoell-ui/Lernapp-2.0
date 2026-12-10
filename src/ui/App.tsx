@@ -27,10 +27,12 @@ import { SimulationSeite } from './seiten/SimulationSeite';
 import { AblaufplanSeite, PraxisSeite } from './seiten/PraxisSeite';
 import { link } from '../router';
 import { UpdateHinweis } from './komponenten/UpdateHinweis';
+import { Rundgang, useRundgangSchritt } from './komponenten/Rundgang';
 
 export function App() {
   const route = useRoute();
   const einstellungen = useEinstellungen();
+  const rundgang = useRundgangSchritt();
   useEffect(() => wendeThemaAn(einstellungen.dunkel), [einstellungen.dunkel]);
   useEffect(() => wendeSchriftAn(einstellungen.schrift), [einstellungen.schrift]);
 
@@ -63,7 +65,7 @@ export function App() {
     default: inhalt = <HeuteSeite />;
   }
   return (
-    <div className="app">
+    <div className={'app' + (rundgang !== null ? ' rundgang-aktiv' : '')}>
       <header className="kopfleiste">
         {seite !== 'suche' && (
           <a href={link('suche')} className="lupe" aria-label="Suchen">
@@ -76,6 +78,7 @@ export function App() {
       </header>
       <UpdateHinweis />
       <main className="haupt" id="haupt">{inhalt}</main>
+      <Rundgang />
       <Navigation aktiv={seite ?? 'heute'} />
     </div>
   );

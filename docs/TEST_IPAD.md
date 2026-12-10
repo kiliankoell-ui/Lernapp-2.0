@@ -19,7 +19,7 @@ Ergänzt `docs/TEST_LERNGRUPPE.md` (Ablauf, Fragebogen, Befund-Format gelten wei
 | Schritt | Aufgabe | Darauf achten | Checkliste |
 | --- | --- | --- | --- |
 | A1 | Link in Safari öffnen, **Teilen-Symbol (oben rechts) → Zum Home-Bildschirm**, dann von dort starten | Verschwindet der gelbe Hinweis auf „Heute“? | Nr. 1 |
-| A2 | „Beispiel ausprobieren“ | Landet man in „Prüfen“? Ist klar, was zu tun ist? | – |
+| A2 | **„Rundgang starten“**, im 2. Schritt „Beispiel laden“, den ganzen Rundgang durchtippen (quer und hoch) | Verständlich? Verdeckt das Feld etwas Wichtiges? Zu lang? | – |
 | A3 | Karten einer Station ansehen und „Station komplett annehmen“ | Verständlich, warum erst alle angesehen werden müssen? | – |
 | A4 | **Quer halten**, Heute → Lernen, aufdecken, bewerten | Rechts erscheint nach dem Aufdecken die Quellfolie. Bewertungsknöpfe gut erreichbar? | Nr. 5, 6 |
 | A5 | **Hoch halten**, weiterlernen, „Quelle“ antippen | Folie öffnet sich als Fenster, „Schließen“ unten | Nr. 6 |

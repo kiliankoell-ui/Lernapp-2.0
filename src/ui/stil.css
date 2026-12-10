@@ -347,9 +347,32 @@ summary { cursor: pointer; min-height: var(--tipp); box-sizing: border-box; padd
 .zusammenfassung div { background: var(--flaeche-2); border-radius: var(--radius); padding: 0.6rem; }
 .zusammenfassung dt { color: var(--leise); font-size: 0.85rem; }
 .zusammenfassung dd { margin: 0; font-size: 1.25rem; font-weight: 700; }
-.erste-schritte ol.punkte { display: flex; gap: 0.4rem; list-style: none; padding: 0; margin: 0; }
-.erste-schritte ol.punkte li { width: 10px; height: 10px; border-radius: 50%; background: var(--rand); }
-.erste-schritte ol.punkte li.aktiv { background: var(--akzent); }
+/* Rundgang: Hinweisfeld unten über der Navigation (Daumenzone), Seite bleibt darüber bedienbar */
+.rundgang {
+  position: fixed; z-index: 25; left: 0.75rem; right: 0.75rem; margin: 0 auto; max-width: 560px; box-sizing: border-box;
+  bottom: calc(var(--nav-hoehe) + env(safe-area-inset-bottom) + 0.5rem);
+  max-height: min(50dvh, 26rem); display: flex; flex-direction: column; gap: 0.5rem;
+  padding: 0.6rem 0.9rem 0.8rem; border-radius: 16px; background: var(--flaeche); border: 2px solid var(--akzent);
+  box-shadow: var(--schatten-hoch);
+}
+.rundgang-text { overflow-y: auto; min-height: 0; flex: 1 1 auto; display: flex; flex-direction: column; gap: 0.5rem; }
+.rundgang h2 { margin: 0; font-size: 1.1rem; }
+.rundgang h2:focus { outline: none; }
+.rundgang p { margin: 0; }
+.rundgang .knopf-reihe { flex: none; flex-wrap: nowrap; }
+.rundgang .knopf-reihe .knopf { flex: 1; }
+.rundgang-kopf { display: flex; align-items: center; gap: 0.75rem; }
+.rundgang-kopf .leise { font-size: 0.85rem; white-space: nowrap; }
+.rundgang-balken { flex: 1; height: 6px; border-radius: 3px; background: var(--flaeche-2); overflow: hidden; }
+.rundgang-balken span { display: block; height: 100%; background: var(--akzent); border-radius: 3px; transition: width 0.25s; }
+.rundgang-aktiv .haupt { padding-bottom: calc(var(--nav-hoehe) + min(50dvh, 26rem) + 2rem + env(safe-area-inset-bottom)); }
+.rundgang-markiert { outline: 3px solid var(--akzent) !important; outline-offset: 3px; scroll-margin-top: 5rem;
+  box-shadow: 0 0 0 8px color-mix(in srgb, var(--akzent) 25%, transparent) !important; }
+@media (prefers-reduced-motion: no-preference) {
+  .rundgang-markiert { animation: rundgang-puls 1.6s ease-in-out 3; }
+  @keyframes rundgang-puls { 50% { box-shadow: 0 0 0 14px color-mix(in srgb, var(--akzent) 10%, transparent); } }
+}
+@media print { .rundgang { display: none !important; } }
 :root[data-schrift='gross'] { font-size: 19.5px; }
 :root[data-schrift='sehrgross'] { font-size: 22px; }
 button:focus-visible, summary:focus-visible, [tabindex]:focus-visible, .segment-teil:focus-within, .schalter:focus-within {

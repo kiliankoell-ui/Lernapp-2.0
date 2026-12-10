@@ -20,28 +20,60 @@ async function ohneNamen(page: Page): Promise<string[]> {
   });
 }
 
-test('Erste Schritte: drei Schritte beim ersten Start, erneut über die Einstellungen', async ({ page }) => {
+test('Rundgang: Begrüßung beim ersten Start, führt durch alle Bereiche, erneut über Einstellungen und Hilfe', async ({ page }) => {
+  test.setTimeout(90_000);
   await page.goto('./');
-  const anleitung = page.getByTestId('erste-schritte');
-  await expect(anleitung).toContainText('Schritt 1 von 3');
-  await expect(anleitung).toContainText('Unterlagen importieren');
-  await expect(page.getByText('Noch keine Karten vorhanden.')).toBeVisible();
-  await anleitung.getByRole('button', { name: 'Weiter' }).click();
-  await expect(anleitung).toContainText('Karten prüfen');
-  await anleitung.getByRole('button', { name: 'Weiter' }).click();
-  await expect(anleitung).toContainText('Täglich lernen');
-  await anleitung.getByRole('button', { name: 'Los geht’s' }).click();
-  await expect(anleitung).toHaveCount(0);
-  await page.reload();
-  await expect(page.getByText('Noch keine Karten vorhanden.')).toBeVisible();
-  await expect(anleitung).toHaveCount(0);
+  const willkommen = page.getByTestId('erste-schritte');
+  await expect(willkommen).toContainText('Rundgang');
+  await willkommen.getByRole('button', { name: 'Rundgang starten' }).click();
+  const rundgang = page.getByTestId('rundgang');
+  await expect(rundgang).toContainText('Willkommen!');
+  await expect(willkommen).toHaveCount(0);
+  const gesamt = Number((await rundgang.textContent())!.match(/1 von (\d+)/)![1]);
+  expect(gesamt).toBeGreaterThanOrEqual(15);
 
-  await page.goto('./#/einstellungen');
-  await page.getByRole('button', { name: 'Erste Schritte erneut zeigen' }).click();
+  // Schritt 2: Bibliothek, „PDF importieren“ markiert, Beispiel direkt aus dem Rundgang laden (bleibt auf der Seite)
+  await rundgang.getByRole('button', { name: 'Weiter' }).click();
+  await expect(page).toHaveURL(/#\/bibliothek/);
+  await expect(page.getByRole('button', { name: 'PDF importieren' })).toHaveClass(/rundgang-markiert/);
+  await rundgang.getByRole('button', { name: 'Beispiel laden' }).click();
+  await expect(rundgang).toContainText('Beispiel geladen', { timeout: 20_000 });
+  await expect(page).toHaveURL(/#\/bibliothek/);
+
+  const besucht = new Set<string>();
+  for (let i = 3; i <= gesamt; i++) {
+    await rundgang.getByRole('button', { name: 'Weiter' }).click();
+    await expect(rundgang).toContainText(`${i} von ${gesamt}`);
+    besucht.add(new URL(page.url()).hash.split('?')[0]!);
+    expect(await ohneNamen(page)).toEqual([]);
+  }
+  for (const h of ['#/pruefen', '#/heute', '#/lernpfad', '#/karten', '#/glossar', '#/pruefungen', '#/simulation', '#/praxis', '#/einstellungen', '#/hilfe']) {
+    expect(besucht, h).toContain(h);
+  }
+  await expect(page.locator('.rundgang-markiert')).toHaveCount(0);
+  await rundgang.getByRole('button', { name: 'Zurück' }).click();
+  await expect(page).toHaveURL(/#\/einstellungen/);
+  await expect(page.getByRole('button', { name: 'Lernstand exportieren' })).toHaveClass(/rundgang-markiert/);
+  await rundgang.getByRole('button', { name: 'Weiter' }).click();
+  await rundgang.getByRole('button', { name: 'Fertig' }).click();
+  await expect(rundgang).toHaveCount(0);
   await expect(page).toHaveURL(/#\/heute/);
-  await expect(anleitung).toContainText('Schritt 1 von 3');
-  await anleitung.getByRole('button', { name: 'Überspringen' }).click();
-  await expect(anleitung).toHaveCount(0);
+  await expect(page.locator('.rundgang-markiert')).toHaveCount(0);
+
+  // Erneut starten: Einstellungen und Hilfe; „Beenden“ und Escape schließen
+  await page.goto('./#/einstellungen');
+  await page.getByRole('button', { name: 'Rundgang durch die App starten' }).click();
+  await expect(rundgang).toContainText('1 von');
+  await expect(page).toHaveURL(/#\/heute/);
+  await rundgang.getByRole('button', { name: 'Beenden' }).click();
+  await expect(rundgang).toHaveCount(0);
+  await page.goto('./#/hilfe');
+  await page.getByRole('button', { name: 'Rundgang durch die App starten' }).click();
+  await expect(rundgang).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(rundgang).toHaveCount(0);
+  await page.reload();
+  await expect(willkommen).toHaveCount(0);
 });
 
 test('Schriftgröße normal / groß / sehr groß bleibt nach Neuladen', async ({ page }) => {

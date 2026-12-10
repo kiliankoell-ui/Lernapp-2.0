@@ -19,9 +19,14 @@ Dauer: ca. 10 Minuten zum Einrichten, danach jeden Tag ein paar Minuten lernen.
 
 Tipp: Einmal mit Internet öffnen – danach funktioniert die App auch offline (z. B. im Flugmodus).
 
-## 2. Zum Kennenlernen (optional, 5 Minuten)
+## 2. Rundgang und Beispiel (empfohlen, 5 Minuten)
 
-Auf „Heute“ gibt es **„Beispiel ausprobieren“**. Das lädt erfundene Übungskarten mit einem Beispiel-PDF, damit du
+Beim ersten Öffnen begrüßt dich die App mit **„Rundgang starten“**. Der Rundgang führt dich Seite für Seite durch alle
+Bereiche und markiert jeweils den wichtigen Knopf – einfach immer **„Weiter“** tippen. Im zweiten Schritt kannst du
+**„Beispiel laden“**, dann siehst du unterwegs gleich echte Inhalte. Später neu starten: **Mehr → Hilfe** oder
+**Mehr → Einstellungen → „Rundgang durch die App starten“**.
+
+Ohne Rundgang: Auf „Heute“ gibt es **„Beispiel ausprobieren“**. Das lädt erfundene Übungskarten mit einem Beispiel-PDF, damit du
 alles einmal gefahrlos ausprobieren kannst. Später wieder entfernen: **Bibliothek → „Beispiel entfernen“**.
 
 ## 3. Deine eigenen PDFs in die App holen
