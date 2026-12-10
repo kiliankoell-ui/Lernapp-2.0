@@ -23,6 +23,11 @@ test('App lässt sich nach erstem Laden offline öffnen', async ({ page, context
   await expect(page.getByRole('heading', { name: 'Heute' })).toBeVisible();
   await page.getByRole('link', { name: 'Bibliothek', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Bibliothek' })).toBeVisible();
+  // Seiten, die erst bei Bedarf geladen werden (eigene Teile im Build), kommen offline aus dem Precache
+  for (const [pfad, titel] of [['statistik', 'Statistik'], ['erfolge', 'Erfolge'], ['hilfe', 'Hilfe'], ['probeklausur', 'Probeklausur']]) {
+    await page.goto(`./#/${pfad}`);
+    await expect(page.getByRole('heading', { name: titel, exact: true }).first()).toBeVisible();
+  }
   await context.setOffline(false);
 });
 
@@ -101,4 +106,19 @@ test('Einstellungen: App-Version sichtbar, „Nach Updates suchen“ findet eine
     await writeFile(swPfad, original);
   }
   await expect(bereich.getByRole('button', { name: 'Neue Version laden' })).toBeVisible();
+});
+
+test.describe('Fehlender Seiten-Teil', () => {
+  test.use({ serviceWorkers: 'block' });
+  test('zeigt eine Meldung statt leerer App, Navigation bleibt bedienbar', async ({ page }) => {
+    await page.route(/assets\/StatistikSeite-.*\.js$/, (r) => r.abort());
+    await page.goto('./');
+    await expect(page.getByRole('heading', { name: 'Heute' })).toBeVisible();
+    // Neulade-Schutz greift sofort (sonst lädt die App einmal neu und der Teil fehlt erneut)
+    await page.evaluate(() => sessionStorage.setItem('ota-nachladen', String(Date.now())));
+    await page.goto('./#/statistik');
+    await expect(page.getByRole('heading', { name: 'Seite konnte nicht geladen werden' })).toBeVisible();
+    await page.getByRole('link', { name: 'Heute', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Heute' })).toBeVisible();
+  });
 });

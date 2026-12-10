@@ -11,6 +11,7 @@ import { BibliothekSeite } from './seiten/BibliothekSeite';
 import { MehrSeite } from './seiten/MehrSeite';
 import { link } from '../router';
 import { UpdateHinweis } from './komponenten/UpdateHinweis';
+import { Fehlergrenze } from './komponenten/Fehlergrenze';
 import { Rundgang, useRundgangSchritt } from './komponenten/Rundgang';
 
 // Selten genutzte Seiten laden erst bei Bedarf (kleineres Start-Paket, schnellerer Start am iPhone).
@@ -87,7 +88,7 @@ export function App() {
         )}
       </header>
       <UpdateHinweis />
-      <main className="haupt" id="haupt"><Suspense fallback={<p className="leise" role="status">Wird geladen …</p>}>{inhalt}</Suspense></main>
+      <main className="haupt" id="haupt"><Fehlergrenze schluessel={route.pfad.join('/')}><Suspense fallback={<p className="leise" role="status">Wird geladen …</p>}>{inhalt}</Suspense></Fehlergrenze></main>
       <Rundgang />
       <Navigation aktiv={seite ?? 'heute'} />
     </div>

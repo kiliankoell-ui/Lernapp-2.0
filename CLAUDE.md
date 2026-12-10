@@ -546,7 +546,9 @@ e2e/           Playwright-Tests
 - **Nachtschicht 2026-12-11** (Kilian: „Entwickel weiter bis morgen früh“; ohne Rückfrage entschieden, nicht gemergt):
   - **Ladezeit:** pdf.js (`PdfSeite` → lazy `PdfSeiteInhalt`, `pdfImport`/`LoeschenBereich` per `import()`) und alle selten genutzten
     Seiten (`React.lazy` in `App.tsx`) laden bei Bedarf. Eager bleiben Heute, Lernen, Prüfen, Lernpfad, Bibliothek, Mehr. Start-Paket
-    1.313 → 705 kB (gzip 403 → 226 kB). Alle Teile stehen im Workbox-Precache (offline weiter vollständig).
+    1.313 → 705 kB (gzip 403 → 226 kB). Alle Teile stehen im Workbox-Precache (offline weiter vollständig; `offline.spec.ts` öffnet
+    nachgeladene Seiten offline). Fehlt ein Teil: `vite:preloadError` lädt höchstens einmal je Minute neu, sonst zeigt die
+    `Fehlergrenze` „Seite konnte nicht geladen werden“ – Navigation bleibt bedienbar.
   - **Lernkalender** (`src/domain/lernkalender.ts`, Karte auf „Erfolge“): letzte 26 Wochen Mo–So, Stufe nach Lernzeit relativ zum
     Tagesziel (1 < ½ Ziel, 2 < Ziel, 3 ≥ Ziel, 4 ≥ 2 × Ziel), Farben = Blau-Rampe der Statistik, Antippen zeigt den Tag, „Als Tabelle“
     je Woche. Lernzeit inkl. zurückgenommener Bewertungen (wie „Heute“).
