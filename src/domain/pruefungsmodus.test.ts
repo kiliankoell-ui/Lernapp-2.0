@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import type { Card } from 'ts-fsrs';
+import { createEmptyCard, State, type Card } from 'ts-fsrs';
 import type { Karte, Lernpfad, Pruefung } from '../db/typen';
 import { bewerte } from './fsrs';
 import { baueWarteschlange } from './lernen';
-import { miniKlausurHeute, pruefungsModus, stoffWiederholung } from './pruefungsmodus';
+import { miniKlausurHeute, pruefungsModus, stationsSitzung, stoffWiederholung } from './pruefungsmodus';
 
 const jetzt = new Date(2026, 11, 10, 12); // Do 10.12.2026
 const pruefung = (datum: string, extra: Partial<Pruefung> = {}): Pruefung =>
@@ -54,5 +54,27 @@ describe('Prüfungsmodus', () => {
     expect(miniKlausurHeute(pk, 'p1', jetzt)).toBe(true);
     expect(miniKlausurHeute(pk, 'p2', jetzt)).toBe(false);
     expect(miniKlausurHeute(pk, 'p1', new Date(2026, 11, 11, 12))).toBe(false);
+  });
+});
+
+describe('Station lernen', () => {
+  it('fällige zuerst, dann bis zu 10 neue, dann die unsichersten; nur angenommene der Station', () => {
+    const jetzt = new Date(2026, 11, 10, 12);
+    const k = (id: string, station = 's1', status = 'geprueft') => ({ id, lernpfadId: 'lp', stationId: station, typ: 'basic', vorne: id, status } as unknown as Karte);
+    const karten = [k('alt-faellig'), k('neu-faellig'), ...Array.from({ length: 12 }, (_, i) => k(`n${String(i).padStart(2, '0')}`)),
+      k('sicher'), k('wackelig'), k('heute'), k('fremd', 's2'), k('offen', 's1', 'vorgeschlagen')];
+    const card = (due: Date, stabil: number, last: Date): Card => ({ ...createEmptyCard(last), state: State.Review, stability: stabil, due, last_review: last });
+    const z = new Map<string, Card>([
+      ['alt-faellig', card(new Date(2026, 11, 1), 5, new Date(2026, 10, 20))],
+      ['neu-faellig', card(new Date(2026, 11, 10, 20), 5, new Date(2026, 11, 1))],
+      ['sicher', card(new Date(2027, 1, 1), 300, new Date(2026, 11, 1))],
+      ['wackelig', card(new Date(2026, 11, 20), 3, new Date(2026, 10, 1))],
+      ['heute', card(new Date(2026, 11, 25), 10, new Date(2026, 11, 10, 9))],
+      ['fremd', card(new Date(2026, 11, 1), 5, new Date(2026, 10, 1))],
+    ]);
+    const ids = stationsSitzung(karten, z, 'lp/s1', jetzt).map((a) => a.abfrageId);
+    expect(ids.slice(0, 2)).toEqual(['alt-faellig', 'neu-faellig']);
+    expect(ids.slice(2, 12)).toEqual(Array.from({ length: 10 }, (_, i) => `n${String(i).padStart(2, '0')}`));
+    expect(ids.slice(12)).toEqual(['wackelig', 'sicher']);
   });
 });

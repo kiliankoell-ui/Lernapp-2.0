@@ -18,7 +18,7 @@ import { istInteraktiv, LernKarte } from '../komponenten/LernKarte';
 import { QuellAnsicht } from '../komponenten/QuellAnsicht';
 import { ZweiSpalten } from '../ZweiSpalten';
 import { effektiveNeueProTag, mitSpStoff, naechstePruefung } from '../../domain/pruefungen';
-import { stoffWiederholung } from '../../domain/pruefungsmodus';
+import { stationsSitzung, stoffWiederholung } from '../../domain/pruefungsmodus';
 import { naechsteSchwaeche } from '../../domain/probeklausur';
 import { bewertungAusErgebnis } from '../../domain/kifunktionen';
 import { kiBereit } from '../../domain/ki';
@@ -38,11 +38,15 @@ interface Aktuell {
   durchgang: number;
 }
 
-export function LernenSeite({ modus }: { modus: string | null }) {
+export function LernenSeite({ modus, station }: { modus: string | null; station?: string | null }) {
   const fuenfMinuten = modus === '5min';
   const schwaechen = modus === 'schwaechen';
   /** Prüfungsmodus: „Prüfungsstoff wiederholen“ – feste Liste, jede Abfrage einmal, unsicherste zuerst */
   const stoffModus = modus === 'pruefung';
+  /** Station gezielt lernen: ebenfalls eine feste Liste (fällige, neue, unsicherste der Station) */
+  const stationModus = modus === 'station' && !!station;
+  const listenModus = stoffModus || stationModus;
+  const [stationTitel, setStationTitel] = useState('');
   const stoffListe = useRef<{ liste: Abfrage[]; i: number } | null>(null);
   const [aktuell, setAktuell] = useState<Aktuell | null>(null);
   const [geladen, setGeladen] = useState(false);
@@ -85,12 +89,19 @@ export function LernenSeite({ modus }: { modus: string | null }) {
   }, []);
 
   const ladeNaechste = useCallback(async (zuletzt?: string) => {
-    if (stoffModus) {
+    if (listenModus) {
       if (!stoffListe.current) {
         const [karten, lernpfade, pruefungen, fsrs] = await Promise.all([db.karten.where('status').equals('geprueft').toArray(), db.lernpfade.toArray(), db.pruefungen.toArray(), db.fsrs.toArray()]);
-        const p = naechstePruefung(pruefungen, new Date());
-        const stoff = new Set(p ? mitSpStoff(p, lernpfade).stationIds : []);
-        stoffListe.current = { liste: stoffWiederholung(karten, new Map(fsrs.map((z) => [z.abfrageId, normalisiereCard(z.card)])), stoff, new Date()), i: 0 };
+        const zustaende = new Map(fsrs.map((z) => [z.abfrageId, normalisiereCard(z.card)]));
+        if (stationModus) {
+          const [lpId, stId] = station!.split('/');
+          setStationTitel(lernpfade.find((l) => l.id === lpId)?.stationen.find((s) => s.id === stId)?.titel ?? 'Station');
+          stoffListe.current = { liste: stationsSitzung(karten, zustaende, station!, new Date()), i: 0 };
+        } else {
+          const p = naechstePruefung(pruefungen, new Date());
+          const stoff = new Set(p ? mitSpStoff(p, lernpfade).stationIds : []);
+          stoffListe.current = { liste: stoffWiederholung(karten, zustaende, stoff, new Date()), i: 0 };
+        }
       }
       const l = stoffListe.current;
       setRest(l.liste.length - l.i);
@@ -108,7 +119,7 @@ export function LernenSeite({ modus }: { modus: string | null }) {
     const w = baueWarteschlange(eingabe);
     setRest(w.faellig.length + w.neu.length + w.baldFaellig.length);
     await zeige(naechsteAbfrage(eingabe));
-  }, [zeige, schwaechen, stoffModus]);
+  }, [zeige, schwaechen, stoffModus, listenModus, stationModus, station]);
 
   useEffect(() => { void ladeNaechste(); }, [ladeNaechste]);
 
@@ -183,7 +194,7 @@ export function LernenSeite({ modus }: { modus: string | null }) {
   const kopf = (
     <div className="stapel lern-kopf" style={{ gap: '0.35rem' }}>
       <div className="pdf-leiste" style={{ justifyContent: 'space-between' }}>
-        <h1 style={{ margin: 0 }}>{schwaechen ? 'Meine Schwächen' : stoffModus ? 'Prüfungsstoff' : 'Lernen'}</h1>
+        <h1 style={{ margin: 0 }}>{schwaechen ? 'Meine Schwächen' : stoffModus ? 'Prüfungsstoff' : stationModus ? (stationTitel || 'Station') : 'Lernen'}</h1>
         <span className="lern-zaehler">
           {xpPlus && !beendet && aktuell && (
             <span key={xpPlus.nr} className="xp-plus" aria-hidden="true" data-testid="xp-plus">+{xpPlus.wert} XP</span>
@@ -214,7 +225,7 @@ export function LernenSeite({ modus }: { modus: string | null }) {
         <div className="flaeche stapel mitte sitzung-ende" data-testid="sitzung-ende">
           {anzahl > 0 && <Konfetti />}
           <p className="zahl">{beendet ? 'Zeit um!' : anzahl > 0 ? 'Geschafft!' : 'Gerade nichts zu lernen.'}</p>
-          <p>{anzahl > 0 ? `${anzahl} Karten bewertet.` : stoffModus ? 'Nichts zum Wiederholen: Der Prüfungsstoff ist heute schon wiederholt oder noch nicht gelernt.' : 'Keine fälligen oder neuen Karten. Neue Karten erscheinen erst nach dem Annehmen in „Prüfen“.'}</p>
+          <p>{anzahl > 0 ? `${anzahl} Karten bewertet.` : stoffModus ? 'Nichts zum Wiederholen: Der Prüfungsstoff ist heute schon wiederholt oder noch nicht gelernt.' : stationModus ? 'In dieser Station ist heute nichts mehr offen – alle angenommenen Karten sind wiederholt.' : 'Keine fälligen oder neuen Karten. Neue Karten erscheinen erst nach dem Annehmen in „Prüfen“.'}</p>
           {anzahl > 0 && (() => {
             const z = sitzungsZusammenfassung(bewertungen.current);
             return (

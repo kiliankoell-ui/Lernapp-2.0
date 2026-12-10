@@ -555,6 +555,9 @@ e2e/           Playwright-Tests
   - **Vorlesen** (`src/domain/vorlesen.ts`, Knopf neben „Quelle“): `speechSynthesis` nur mit deutscher Stimme `localService` – sonst
     kein Knopf (Netzstimmen würden Kartentext an Server schicken). Vor dem Aufdecken nur die Frage (Lücke = „Lücke“), danach mit Antwort;
     Kartenwechsel/Aufdecken beendet das Vorlesen.
+  - **Station gezielt lernen:** Knopf „Lernen“ je Station auf dem Lernpfad → `#/lernen?modus=station&station=<lp>/<st>`. Feste Liste
+    (`stationsSitzung`): fällige bis zum nächsten Lerntag (früheste zuerst), bis zu 10 neue (zählen normal zu „neue heute“), dann die
+    übrigen heute noch nicht bewerteten, unsicherste zuerst; höchstens 30. Lernschritte („Nochmal“/„Gut“ bei neuen) erscheinen beim nächsten Öffnen.
   - **Lerngruppe:** Beitritt ohne Gerätenamen → „Ich“, mit dem Namen der einladenden Person → „<Name> 2“ (sonst galt deren Stand als eigener).
   - **Wissenspaket Grundlagen** +10 Karten (SP 2: Blutleere/-sperre, Probenversand, Pneumoperitoneum; SP 7: 4 H und HITS, Defibrillation,
     Brandschutzordnung, Notfall-Kommunikation; SP 8: Reinigung/Desinfektion/Sterilisation, Asepsis/Antisepsis, chirurgische Händedesinfektion),

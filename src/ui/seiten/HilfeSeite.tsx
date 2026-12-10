@@ -13,6 +13,8 @@ export function HilfeSeite() {
       <p>Auf <a href={link('heute')}>Heute</a> „Lernen“ tippen. Die App zeigt fällige Wiederholungen und ein paar neue Karten.
         Antwort überlegen, aufdecken, ehrlich bewerten (Nochmal · Schwer · Gut · Leicht). Neue Karten aus Kartenpaketen, Regeln
         oder der KI kommen erst nach deiner Durchsicht in <a href={link('pruefen')}>Prüfen</a> ins Lernen.</p>
+      <p>Vor einer Unterrichtsstunde oder für ein bestimmtes Thema: Auf dem <a href={link('lernpfad')}>Lernpfad</a> bei einer Station
+        „Lernen“ tippen – dann kommen nur deren Karten (fällige, ein paar neue, dann die unsichersten).</p>
       <p>„Vorlesen“ beim Lernen liest die Karte mit der Stimme deines Geräts vor (nach dem Aufdecken mit Antwort) – gut für unterwegs.
         Der Knopf erscheint nur, wenn das Gerät eine deutsche Stimme mitbringt; der Text verlässt das Gerät nicht.
         Unter <a href={link('erfolge')}>Erfolge</a> zeigt der Lernkalender deine Lerntage der letzten 26 Wochen.</p>

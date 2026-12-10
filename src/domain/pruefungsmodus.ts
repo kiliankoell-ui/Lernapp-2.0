@@ -58,3 +58,34 @@ export function miniKlausurHeute(probeklausuren: Pick<Probeklausur, 'pruefungId'
   const tag = lerntagSchluessel(jetzt);
   return probeklausuren.some((p) => p.pruefungId === pruefungId && lerntagSchluessel(new Date(p.abgegebenAm)) === tag);
 }
+
+// ---------- Station gezielt lernen (2026-12-11, nachts) ----------
+export const STATION_SITZUNG = { max: 30, neu: 10 } as const;
+
+/**
+ * Feste Liste für „Station lernen“ (`#/lernen?modus=station&station=lp/st`): zuerst fällige Abfragen (bis zum nächsten
+ * Lerntag, früheste zuerst), dann bis zu 10 neue in Kartenreihenfolge, dann die übrigen gelernten, heute noch nicht bewerteten
+ * – unsicherste zuerst. Höchstens 30. Neue Karten zählen normal (auch zum Tageskontingent „neue heute“).
+ */
+export function stationsSitzung(karten: Karte[], zustaende: Map<string, Card>, station: string, jetzt: Date): Abfrage[] {
+  const heute = lerntagBeginn(jetzt).getTime();
+  const morgen = heute + 24 * 3600_000;
+  const abfragen = karten
+    .filter((k) => k.status === 'geprueft' && stoffSchluessel(k) === station)
+    .flatMap((k) => abfragenFuerKarte(k));
+  const faellig: { a: Abfrage; due: number }[] = [];
+  const neu: Abfrage[] = [];
+  const uebrig: { a: Abfrage; r: number }[] = [];
+  for (const a of abfragen) {
+    const z = zustaende.get(a.abfrageId);
+    if (!z) { neu.push(a); continue; }
+    const due = new Date(z.due).getTime();
+    if (due < morgen) faellig.push({ a, due });
+    else if (!z.last_review || new Date(z.last_review).getTime() < heute) uebrig.push({ a, r: abrufwahrscheinlichkeit(z, jetzt) });
+  }
+  return [
+    ...faellig.sort((x, y) => x.due - y.due).map((x) => x.a),
+    ...neu.slice(0, STATION_SITZUNG.neu),
+    ...uebrig.sort((x, y) => x.r - y.r).map((x) => x.a),
+  ].slice(0, STATION_SITZUNG.max);
+}

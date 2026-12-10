@@ -48,7 +48,7 @@ export function App() {
   const [seite, param] = route.pfad;
   let inhalt;
   switch (seite) {
-    case 'lernen': inhalt = <LernenSeite key={route.query.get('modus') ?? ''} modus={route.query.get('modus')} />; break;
+    case 'lernen': inhalt = <LernenSeite key={(route.query.get('modus') ?? '') + (route.query.get('station') ?? '')} modus={route.query.get('modus')} station={route.query.get('station')} />; break;
     case 'pruefen': inhalt = <PruefenSeite />; break;
     case 'lernpfad': inhalt = <LernpfadSeite />; break;
     case 'bibliothek': inhalt = <BibliothekSeite />; break;

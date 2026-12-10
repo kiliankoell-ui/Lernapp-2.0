@@ -741,3 +741,6 @@ h1, h2 { hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; }
 .kal-legende { display: inline-flex; align-items: center; gap: 3px; }
 .kal-legende i { display: inline-block; width: 11px; height: 11px; border-radius: 2px; }
 .kal-legende i.kal-stufe-0 { outline: 1px solid var(--rand); }
+
+/* Station gezielt lernen (2026-12-11) */
+.station-fuss { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.25rem 0.75rem; }
