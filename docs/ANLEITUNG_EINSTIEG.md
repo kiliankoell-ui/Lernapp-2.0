@@ -88,19 +88,26 @@ sich dort jederzeit wieder laden.
 
 Am iPad quer: Nach dem Aufdecken erscheint rechts automatisch die passende PDF-Seite.
 
+Nur ein Thema lernen (z. B. vor dem Unterricht): **Lernpfad** → bei der Station auf **„Lernen“** tippen.
+Unterwegs: **„Vorlesen“** liest die Karte mit der Stimme des Geräts vor.
+
 ## 7. Weitere nützliche Dinge (unter „Mehr“)
 
 - **Eigene Karten:** Im PDF auf **„Neue Karte“** tippen, Text auf der Folie markieren und mit „→ Vorderseite“ /
   „→ Rückseite“ übernehmen.
 - **Bild-Karte:** Im PDF auf **„Bild-Karte“** – Beschriftungen einer Abbildung mit dem Finger oder Stift abdecken.
 - **Glossar, Suche (Lupe oben rechts), Prüfungstermine, Probeklausur, Mündliche Prüfung, Statistik.**
+- **Erfolge:** Abzeichen, Lernkalender und die **Lerngruppe** – ein gemeinsames Wochenziel mit anderen, ohne Konto und
+  ohne Rangliste (ihr tauscht eine kleine Datei aus, z. B. per AirDrop).
+- **Tägliche Erinnerung:** Einstellungen → „Erinnerung in den Kalender“ legt einen täglichen Lern-Termin im Kalender an.
 - **Hilfe:** Mehr → Hilfe erklärt alles noch einmal ausführlich.
 
 ## 8. Lernstand sichern
 
 Weil alles nur auf dem Gerät liegt, ab und zu sichern:
 **Mehr → Einstellungen → „Lernstand exportieren“ → „Als Datei speichern“** (z. B. in iCloud Drive).
-Die App erinnert dich daran.
+Die App erinnert dich daran – auf „Heute“ reicht dann ein Tipp auf **„Jetzt sichern“** und im Teilen-Menü
+**„In Dateien sichern“**.
 
 Wichtig: Safari kann Daten von Webseiten löschen, die man wochenlang nicht öffnet. Über das Symbol auf dem Home-Bildschirm
 und regelmäßiges Lernen passiert das normalerweise nicht – eine Sicherung schadet trotzdem nie.

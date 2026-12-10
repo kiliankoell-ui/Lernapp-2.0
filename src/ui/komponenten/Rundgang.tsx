@@ -40,10 +40,12 @@ export const RUNDGANG: RundgangSchritt[] = [
   { ziel: link('heute'), titel: 'So lernst du', markiere: 'text:Lernen',
     text: 'Frage lesen, im Kopf antworten, „Aufdecken“, ehrlich bewerten: Nochmal · Schwer · Gut · Leicht. Die App plant, wann '
       + 'die Karte wiederkommt – kurz bevor du sie vergessen würdest. „Stimmt nicht“ schickt eine fehlerhafte Karte zurück nach '
-      + '„Prüfen“, „↶ Rückgängig“ nimmt die letzte Bewertung zurück.' },
+      + '„Prüfen“, „↶ Rückgängig“ nimmt die letzte Bewertung zurück. „Vorlesen“ liest die Karte vor, wenn dein Gerät eine deutsche '
+      + 'Stimme hat.' },
   { ziel: link('lernpfad'), titel: 'Lernpfad', markiere: nav('lernpfad'),
-    text: 'Deine Themen als Pfad aus Stationen – ein Häkchen heißt: sitzt sicher. Oben erscheint „Schwächen üben“, sobald '
-      + 'dir in einer Probeklausur etwas nicht ganz gelungen ist.' },
+    text: 'Deine Themen als Pfad aus Stationen – ein Häkchen heißt: sitzt sicher. „Lernen“ bei einer Station nimmt nur deren '
+      + 'Karten dran, z. B. vor einer Unterrichtsstunde. Oben erscheint „Schwächen üben“, sobald dir in einer Probeklausur etwas '
+      + 'nicht ganz gelungen ist.' },
   { ziel: link('lernpfad'), titel: 'Suche', markiere: '.lupe',
     text: 'Die Lupe oben rechts gibt es auf jeder Seite. Sie durchsucht Karten, Folientexte und Glossar – auch mit kleinen '
       + 'Tippfehlern und ohne Umlaute („oesophagus“ findet „Ösophagus“).' },
@@ -72,9 +74,13 @@ export const RUNDGANG: RundgangSchritt[] = [
       + 'Fallvorstellung mit 20-Minuten-Timer und Fragen zum Reflexionsgespräch.' },
   { ziel: link('statistik'), titel: 'Statistik',
     text: 'Lernzeit, Prognose für die nächsten Tage, Trefferquote und wie viele Karten schon sicher sitzen.' },
+  { ziel: link('erfolge'), titel: 'Erfolge und Lerngruppe', markiere: '[data-testid="lernkalender"]',
+    text: 'Abzeichen, Level und dein Lernkalender der letzten 26 Wochen. Darunter die Lerngruppe: ein gemeinsames Wochenziel '
+      + 'mit Freundinnen und Freunden – ohne Konto und ohne Rangliste, ihr tauscht nur eine kleine Datei aus.' },
   { ziel: link('einstellungen'), titel: 'Einstellungen und Sicherung', markiere: 'text:Lernstand exportieren',
     text: 'Tagesziel, neue Karten pro Tag, Dunkelmodus, Schriftgröße. Wichtig: „Lernstand exportieren“ sichert alles und bringt '
-      + 'es auf ein anderes Gerät – ab und zu machen, die App erinnert dich. KI-Hilfe ist freiwillig und standardmäßig aus.' },
+      + 'es auf ein anderes Gerät – ab und zu machen, die App erinnert dich. „Erinnerung in den Kalender“ legt einen täglichen '
+      + 'Lern-Termin an. KI-Hilfe ist freiwillig und standardmäßig aus.' },
   { ziel: link('hilfe'), titel: 'Geschafft!',
     text: 'In der Hilfe steht alles noch einmal zum Nachlesen. Den Rundgang kannst du hier oder in den Einstellungen jederzeit '
       + 'neu starten. Viel Erfolg beim Lernen!' },
