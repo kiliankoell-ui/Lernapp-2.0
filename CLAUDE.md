@@ -457,6 +457,18 @@ e2e/           Playwright-Tests
   Vorderseiten in der Liste auf drei Zeilen gekürzt (`.drei-zeilen`), die geöffnete Karte zeigt den ganzen Text.
   Lernpfad-Seite: Lernpfade mit Lernkarten vor reinen Fall-/Reflexionspfaden, sonst nach Titel (vorher Zufall nach ID).
   Lernsitzung: neue Fall-Karten nach den übrigen neuen Karten (vorher entschied die Lernpfad-ID, ob Fälle zuerst kamen).
+- **Glossar-Pflege** (2026-12-10, Kilian): `src/domain/glossar.ts`. Einträge merken `karteIds` (Begriffspaar-Karten), `bearbeitet`,
+  `geloescht` (alle optional, Lernstand trägt sie mit; jüngeres `geaendertAm` gewinnt, `karteIds` werden vereinigt).
+  - Annehmen in „Prüfen“ (jede Herkunft, also auch Kartenpakete) legt für basic-Karten „(Wie heißt der) Fachbegriff für X?“ → Y bzw.
+    „Was bedeutet Y?“ → X (Antwort ≤ 5 Wörter, kein Satz) einen Eintrag an bzw. ergänzt Karte und Seiten. Regel-Übernahme wie bisher, jetzt mit `karteIds`.
+  - Verwerfen bzw. Paket entfernen: Eintrag, der nur noch an verworfenen/fehlenden Karten hängt, wird **gelöscht** (nicht markiert –
+    erneutes Annehmen/Laden holt ihn zurück); von Hand bearbeitete bleiben. Einträge ohne `karteIds` (ältere Stände) bleiben unangetastet.
+  - Von Hand: „Eintrag hinzufügen“, „Bearbeiten“ (→ `bearbeitet`, Regel-Import überschreibt den Text nicht mehr), „Löschen“
+    (Markierung `geloescht`, damit Abgleich und erneutes Vorschlagen ihn nicht zurückholen). Gelöschte sind in Glossar, Suche und
+    Fachbegriff-Erkennung ausgeblendet. Ein gelöschtes Paar von Hand neu anlegen geht.
+- **Quellfolie auf breiten Bildschirmen** (2026-12-10, iPad-Test vorbereitet): ab 900 px zeigt die rechte Spalte beim Lernen die
+  Folie automatisch **nach dem Aufdecken** (vorher würde sie die Antwort verraten); vorher „Die Quellfolie erscheint nach dem Aufdecken.“
+  Schmale Bildschirme unverändert (Knopf „Quelle“ → Overlay). Testanleitung iPad: `docs/TEST_IPAD.md`.
 - **Dexie v3** (Phase 3, entschieden): alle neuen Tabellen (`regelfeedback`, `simulationen`, `ablaufplaene`, `aufnahmen`) in einer
   Version, wie in Phase 2.
 
