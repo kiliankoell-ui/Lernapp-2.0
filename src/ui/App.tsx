@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { useRoute } from '../router';
 import { useEinstellungen } from './hooks';
 import { wendeSchriftAn, wendeThemaAn } from './thema';
@@ -8,28 +8,34 @@ import { LernenSeite } from './seiten/LernenSeite';
 import { PruefenSeite } from './seiten/PruefenSeite';
 import { LernpfadSeite } from './seiten/LernpfadSeite';
 import { BibliothekSeite } from './seiten/BibliothekSeite';
-import { EinstellungenSeite } from './seiten/EinstellungenSeite';
-import { DokumentSeite } from './seiten/DokumentSeite';
-import { VorschlaegeSeite } from './seiten/VorschlaegeSeite';
-import { BildKarteEditorSeite } from './seiten/BildKarteEditorSeite';
-import { KarteEditorSeite } from './seiten/KarteEditorSeite';
-import { KartenSeite } from './seiten/KartenSeite';
 import { MehrSeite } from './seiten/MehrSeite';
-import { PruefungenSeite, PruefungFormularSeite } from './seiten/PruefungenSeite';
-import { ProbeklausurSeite } from './seiten/ProbeklausurSeite';
-import { StatistikSeite } from './seiten/StatistikSeite';
-import { SucheSeite } from './seiten/SucheSeite';
-import { GlossarSeite } from './seiten/GlossarSeite';
-import { TutorSeite } from './seiten/TutorSeite';
-import { AusbildungSeite, SchwerpunktSeite } from './seiten/AusbildungSeite';
-import { HilfeSeite } from './seiten/HilfeSeite';
-import { VerwechslungenSeite } from './seiten/VerwechslungenSeite';
-import { ErfolgeSeite } from './seiten/ErfolgeSeite';
-import { SimulationSeite } from './seiten/SimulationSeite';
-import { AblaufplanSeite, PraxisSeite } from './seiten/PraxisSeite';
 import { link } from '../router';
 import { UpdateHinweis } from './komponenten/UpdateHinweis';
 import { Rundgang, useRundgangSchritt } from './komponenten/Rundgang';
+
+// Selten genutzte Seiten laden erst bei Bedarf (kleineres Start-Paket, schnellerer Start am iPhone).
+// Offline bleibt alles verfügbar: der Service Worker hält jeden Teil im Precache.
+const EinstellungenSeite = lazy(() => import('./seiten/EinstellungenSeite').then((m) => ({ default: m.EinstellungenSeite })));
+const DokumentSeite = lazy(() => import('./seiten/DokumentSeite').then((m) => ({ default: m.DokumentSeite })));
+const VorschlaegeSeite = lazy(() => import('./seiten/VorschlaegeSeite').then((m) => ({ default: m.VorschlaegeSeite })));
+const BildKarteEditorSeite = lazy(() => import('./seiten/BildKarteEditorSeite').then((m) => ({ default: m.BildKarteEditorSeite })));
+const KarteEditorSeite = lazy(() => import('./seiten/KarteEditorSeite').then((m) => ({ default: m.KarteEditorSeite })));
+const KartenSeite = lazy(() => import('./seiten/KartenSeite').then((m) => ({ default: m.KartenSeite })));
+const PruefungenSeite = lazy(() => import('./seiten/PruefungenSeite').then((m) => ({ default: m.PruefungenSeite })));
+const PruefungFormularSeite = lazy(() => import('./seiten/PruefungenSeite').then((m) => ({ default: m.PruefungFormularSeite })));
+const ProbeklausurSeite = lazy(() => import('./seiten/ProbeklausurSeite').then((m) => ({ default: m.ProbeklausurSeite })));
+const StatistikSeite = lazy(() => import('./seiten/StatistikSeite').then((m) => ({ default: m.StatistikSeite })));
+const SucheSeite = lazy(() => import('./seiten/SucheSeite').then((m) => ({ default: m.SucheSeite })));
+const GlossarSeite = lazy(() => import('./seiten/GlossarSeite').then((m) => ({ default: m.GlossarSeite })));
+const TutorSeite = lazy(() => import('./seiten/TutorSeite').then((m) => ({ default: m.TutorSeite })));
+const AusbildungSeite = lazy(() => import('./seiten/AusbildungSeite').then((m) => ({ default: m.AusbildungSeite })));
+const SchwerpunktSeite = lazy(() => import('./seiten/AusbildungSeite').then((m) => ({ default: m.SchwerpunktSeite })));
+const HilfeSeite = lazy(() => import('./seiten/HilfeSeite').then((m) => ({ default: m.HilfeSeite })));
+const VerwechslungenSeite = lazy(() => import('./seiten/VerwechslungenSeite').then((m) => ({ default: m.VerwechslungenSeite })));
+const ErfolgeSeite = lazy(() => import('./seiten/ErfolgeSeite').then((m) => ({ default: m.ErfolgeSeite })));
+const SimulationSeite = lazy(() => import('./seiten/SimulationSeite').then((m) => ({ default: m.SimulationSeite })));
+const AblaufplanSeite = lazy(() => import('./seiten/PraxisSeite').then((m) => ({ default: m.AblaufplanSeite })));
+const PraxisSeite = lazy(() => import('./seiten/PraxisSeite').then((m) => ({ default: m.PraxisSeite })));
 
 export function App() {
   const route = useRoute();
@@ -81,7 +87,7 @@ export function App() {
         )}
       </header>
       <UpdateHinweis />
-      <main className="haupt" id="haupt">{inhalt}</main>
+      <main className="haupt" id="haupt"><Suspense fallback={<p className="leise" role="status">Wird geladen …</p>}>{inhalt}</Suspense></main>
       <Rundgang />
       <Navigation aktiv={seite ?? 'heute'} />
     </div>

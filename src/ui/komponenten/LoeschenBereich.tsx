@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { db } from '../../db/db';
 import { allesLoeschen } from '../../domain/lernstand';
-import { vergissPdf } from '../../pdf/pdf';
 import { link, navigiere } from '../../router';
 
 export const BESTAETIGUNG = 'LÖSCHEN';
@@ -18,7 +17,7 @@ export function LoeschenBereich() {
         <input type="text" value={text} autoComplete="off" autoCapitalize="characters" onChange={(e) => setText(e.target.value)} />
       </label>
       <button className="knopf gefahr" disabled={!bereit}
-              onClick={async () => { vergissPdf(); await allesLoeschen(db); setText(''); navigiere(link('heute')); }}>
+              onClick={async () => { (await import('../../pdf/pdf')).vergissPdf(); await allesLoeschen(db); setText(''); navigiere(link('heute')); }}>
         Alles löschen
       </button>
     </div>
