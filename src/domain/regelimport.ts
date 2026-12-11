@@ -17,13 +17,15 @@ export interface SeitenInhalt {
   bild?: number;
 }
 
-export type RegelName = 'pfeil' | 'klammer' | 'steckbrief' | 'aufzaehlung' | 'reihenfolge' | 'frage';
+export type RegelName = 'pfeil' | 'klammer' | 'steckbrief' | 'aufzaehlung' | 'unterpunkte' | 'definition' | 'reihenfolge' | 'frage';
 
 export const REGEL_TITEL: Record<RegelName, string> = {
   pfeil: 'Begriffspaare „A → B“',
   klammer: 'Begriff (Fachbegriff)',
   steckbrief: 'Steckbrief „Feld: Wert“',
   aufzaehlung: 'Überschrift mit Aufzählung',
+  unterpunkte: 'Punkt mit Unterpunkten',
+  definition: 'Erklärung „A: B“ / „A = B“',
   reihenfolge: 'Reihenfolgen',
   frage: 'Wiederholungsfragen',
 };
@@ -127,7 +129,10 @@ export function containment(a: Set<string>, b: Set<string>): number {
   return schnitt / klein.size;
 }
 
-const LISTEN_MARKER = /^\s*(?:[•\-–▪◦○●*·►✓➢→]|\d{1,2}[.)])\s+/;
+const LISTEN_MARKER = /^\s*(?:⤷+|[•\-–▪◦○●*·►✓➢→]|\d{1,2}[.)])\s+/;
+/** Unterpunkt (eingerückt unter einem Punkt), intern als „⤷ “ (Tiefe = Anzahl ⤷) markiert – siehe fuegeFolgezeilenZusammen. */
+const UNTER = '⤷';
+export const unterTiefe = (z: string) => /^\s*(⤷+)/.exec(z)?.[1]!.length ?? 0;
 const NUMMER_MARKER = /^\s*\d{1,2}[.)]\s+/;
 
 export const istListenpunkt = (z: string) => LISTEN_MARKER.test(z);
@@ -229,20 +234,54 @@ export function bereinigeSeiten(seiten: SeitenInhalt[], fuss = findeFusszeilen(s
 // ---------- Folgezeilen (B8) ----------
 
 const ENDET_OFFEN = /(?:,|\bund|\boder|&|-|\bdie|\bder|\bdas|\bin|\bmit|\bzur?|\bvon)$/i;
+/** Ab so viel mehr Einzug (pt) ist eine Zeile ohne Aufzählungszeichen ein Unterpunkt, darunter ein Zeilenumbruch. */
+export const UNTERPUNKT_EINZUG = 25;
 
 /**
  * B8: Umbrochene Folgezeilen gehören zum vorigen Aufzählungspunkt bzw. Feld-Wert: Zeilen ohne
  * Aufzählungszeichen, die eingerückt sind (x größer als beim Punkt) oder klein beginnen,
  * oder deren Vorgänger offen endet (Komma, „und“ …).
+ *
+ * Unterpunkte (2026-12-11, Kilian: „Karten aus PDFs sehr schlecht“): Lernzettel (iOS-Notizen) setzen den
+ * Umbruch knapp hinter das Aufzählungszeichen (+17 pt), Unterpunkte deutlich tiefer (+34 pt) – oft ohne eigenes
+ * Zeichen. Sie wurden bisher an den Punkt geklebt („● Hält feucht mithilfe von: A B C“). Jetzt: Zeile ≥ 25 pt tiefer
+ * als ihr Elternpunkt (oder unter einem Punkt, der auf „:“ endet) → eigene Zeile „⤷ …“ (Tiefe je Ebene).
  */
 export function fuegeFolgezeilenZusammen(s: SeitenInhalt): SeitenInhalt {
   const zeilen: string[] = [];
   const layout: (ZeilenLayout | null)[] = [];
   let vorigerPunkt = -1; // Index in `zeilen` des letzten Punkts/Felds, an den angehängt werden darf
+  // offene Eltern für Unterpunkte (äußerster zuerst)
+  let stapel: { x: number; tiefe: number; doppelpunkt: boolean }[] = [];
+  const anhaengen = (z: string) => { zeilen[zeilen.length - 1] = `${zeilen[zeilen.length - 1]} ${z}`; };
+  const neu = (z: string, l: ZeilenLayout | null) => { zeilen.push(z); layout.push(l); };
   s.zeilen.forEach((z, i) => {
     const l = s.layout?.[i] ?? null;
     const punkt = istListenpunkt(z);
     const feld = !punkt && FELD.test(z);
+    const kopf = !punkt && /:\s*$/.test(z) && wortZahl(z) <= 6;
+    if (l && stapel.length) {
+      // tiefster Elternpunkt links von dieser Zeile
+      let k = stapel.length - 1;
+      while (k >= 0 && l.x <= stapel[k]!.x + 2) k--;
+      const eltern = k >= 0 ? stapel[k]! : null;
+      const geschwister = stapel[k + 1];
+      if (eltern) {
+        const letzte = zeilen[zeilen.length - 1]!;
+        const letzteTiefe = unterTiefe(letzte);
+        // Umbruch eines Unterpunkts: gleicher Einzug wie der letzte Unterpunkt, klein beginnend oder Vorgänger offen
+        if (!punkt && geschwister && Math.abs(l.x - geschwister.x) <= 2 && letzteTiefe === geschwister.tiefe
+          && (/^[\p{Ll}(]/u.test(z) || ENDET_OFFEN.test(letzte))) { anhaengen(z); return; }
+        const dx = l.x - eltern.x;
+        if (dx >= UNTERPUNKT_EINZUG || (eltern.doppelpunkt && !punkt)) {
+          const tiefe = eltern.tiefe + 1;
+          stapel = [...stapel.slice(0, k + 1), { x: l.x, tiefe, doppelpunkt: /:\s*$/.test(z) }];
+          neu(`${UNTER.repeat(tiefe)} ${ohneMarker(z)}`, l);
+          return;
+        }
+        if (!punkt) { anhaengen(z); return; } // Umbruch knapp hinter dem Aufzählungszeichen
+      }
+    }
     if (!punkt && !feld && vorigerPunkt >= 0 && vorigerPunkt === zeilen.length - 1 && !PFEIL.test(z)) {
       const vorher = zeilen[vorigerPunkt]!;
       const lv = layout[vorigerPunkt];
@@ -253,9 +292,9 @@ export function fuegeFolgezeilenZusammen(s: SeitenInhalt): SeitenInhalt {
         return;
       }
     }
-    zeilen.push(z);
-    layout.push(l);
+    neu(z, l);
     vorigerPunkt = punkt || feld ? zeilen.length - 1 : -1;
+    stapel = l && (punkt || feld || kopf) ? [{ x: l.x, tiefe: 0, doppelpunkt: /:\s*$/.test(z) }] : [];
   });
   return s.layout ? { seite: s.seite, zeilen, layout } : { seite: s.seite, zeilen };
 }
@@ -530,7 +569,7 @@ export function regelPfeil(zeilen: string[], umgekehrt = true, glossar?: Glossar
   return k;
 }
 
-const SATZ_WORT = /(?:^|\s)(?:ist|sind|liegt|liegen|wird|werden|hat|haben|im|am|zum|zur|vom|von|mit|bei|aus|auf|für|durch|nach|über|unter)(?=\s|$)/i;
+const SATZ_WORT = /(?:^|\s)(?:ist|sind|liegt|liegen|wird|werden|hat|haben|im|am|zum|zur|vom|von|mit|bei|aus|auf|für|durch|nach|über|unter|enthält|enthalten|besteht|bestehen|bildet|bilden|dient|dienen|bestimmt|regelt|reguliert|regulieren|verbindet|verbinden|sorgt|sorgen|führt|führen|kann|können)(?=\s|$)/i;
 const KLAMMER = /^([\p{L}][\p{L}\-\s.]{0,40}?)\s*\(([\p{L}][\p{L}\-\s.]{0,40})\)$/u;
 
 /**
@@ -722,9 +761,20 @@ export const legtReihenfolgeNahe = (text: string) => REIHENFOLGE_WORT.test(text)
 
 const KEINE_LISTENKARTEN = /^(?:agenda|inhalt|inhaltsverzeichnis|gliederung|lernziele|ziele|überblick|übersicht|themen|heute)\b/i;
 
+/** Ein Aufzählungspunkt mit seinen Unterpunkten */
+export interface Eintrag {
+  text: string;
+  zeile: string;
+  kinder: Eintrag[];
+}
+
 interface ListenBlock {
   ueberschrift: string;
+  /** Originalzeile der Überschrift (für den Kontext der Unterpunkte) */
+  kopf?: string;
+  /** Punkte der obersten Ebene (Text ohne Zeichen) */
   punkte: string[];
+  eintraege: Eintrag[];
   nummeriert: boolean;
   /** Signalwort für eine Reihenfolge in Überschrift, Block oder Seite */
   reihenfolge: boolean;
@@ -758,9 +808,24 @@ function mitKontext(ueberschrift: string, zeilen: string[], kopfIndex: number): 
   return ueberschrift;
 }
 
+/** Zeilen eines Laufs (Punkte und Unterpunkte) → Baum; `basis` = Tiefe der obersten Ebene. */
+function baum(zeilen: string[], basis: number): Eintrag[] {
+  const wurzel: Eintrag[] = [];
+  const pfad: { tiefe: number; e: Eintrag }[] = [];
+  for (const z of zeilen) {
+    const tiefe = Math.max(basis, unterTiefe(z));
+    const e: Eintrag = { text: ohneMarker(z), zeile: z, kinder: [] };
+    while (pfad.length && pfad[pfad.length - 1]!.tiefe >= tiefe) pfad.pop();
+    (pfad.length ? pfad[pfad.length - 1]!.e.kinder : wurzel).push(e);
+    pfad.push({ tiefe, e });
+  }
+  return wurzel;
+}
+
 /**
- * Blöcke aus 2 bis 8 Listenpunkten. Überschrift = Zeile direkt davor, sonst die erste Zeile der Seite (B9).
- * Keine Blöcke auf Agenda-, Inhalts-, Lernziel- und Überblicksfolien.
+ * Blöcke aus Listenpunkten (mit ihren Unterpunkten). Überschrift = Zeile direkt davor, sonst die erste Zeile der
+ * Seite (B9). Keine Blöcke auf Agenda-, Inhalts-, Lernziel- und Überblicksfolien. Unterpunkte direkt unter einer
+ * Überschrift-Zeile („Endometrium:“ ⤷ …) bilden ebenfalls einen Block.
  */
 export function findeListenBloecke(zeilen: string[]): ListenBlock[] {
   if (zeilen[0] && KEINE_LISTENKARTEN.test(zeilen[0].trim())) return [];
@@ -770,17 +835,23 @@ export function findeListenBloecke(zeilen: string[]): ListenBlock[] {
     if (!istListenpunkt(zeilen[i]!)) continue;
     let j = i;
     while (j < zeilen.length && istListenpunkt(zeilen[j]!)) j++;
-    // Lernzettel: ein Punkt, der nur eine Zwischenüberschrift ist („● Bestandteile:“), ist kein Aufzählungspunkt.
-    const punkte = zeilen.slice(i, j).filter((p) => !/:\s*$/.test(p) || wortZahl(ohneMarker(p)) > 4);
-    if (punkte.length >= 2 && punkte.length <= 8) {
-      const kopf = taugtAlsUeberschrift(zeilen[i - 1]) ? zeilen[i - 1]! : taugtAlsUeberschrift(zeilen[0]) && i > 0 ? zeilen[0]! : null;
-      if (kopf && !KEINE_LISTENKARTEN.test(kopf.trim())) {
-        const ueberschrift = mitKontext(kopf.replace(/[:]$/, '').trim(), zeilen, i - 1);
-        const nummeriert = punkte.every((p) => NUMMER_MARKER.test(p));
-        const reihenfolge = nummeriert || legtReihenfolgeNahe(ueberschrift) || seitenSignal
-          || punkte.some((p) => /\bvon\b.*\bnach\b/i.test(p) && REIHENFOLGE_WORT.test(p));
-        bloecke.push({ ueberschrift, punkte: punkte.map(ohneMarker), nummeriert, reihenfolge, quellzeilen: [kopf, ...zeilen.slice(i, j)] });
-      }
+    const lauf = zeilen.slice(i, j);
+    const basis = unterTiefe(lauf[0]!);
+    const eintraege = baum(lauf, basis)
+      // Lernzettel: ein Punkt, der nur eine Zwischenüberschrift ist („● Bestandteile:“) ohne Unterpunkte, ist kein Punkt.
+      .filter((e) => e.kinder.length > 0 || !/:\s*$/.test(e.text) || wortZahl(e.text) > 4);
+    const kopfIndex = taugtAlsUeberschrift(zeilen[i - 1]) ? i - 1 : taugtAlsUeberschrift(zeilen[0]) && i > 0 ? 0 : -1;
+    const kopf = kopfIndex >= 0 ? zeilen[kopfIndex]! : null;
+    if (eintraege.length >= 1 && kopf && !KEINE_LISTENKARTEN.test(kopf.trim())) {
+      const ueberschrift = mitKontext(kopf.replace(/[:]$/, '').trim(), zeilen, kopfIndex);
+      const punkte = eintraege.map((e) => e.text);
+      const oben = lauf.filter((z) => unterTiefe(z) === basis);
+      const nummeriert = oben.length > 0 && oben.every((p) => NUMMER_MARKER.test(p));
+      // „A = B“-/„A: B“-Listen sind Zuordnungen, keine Reihenfolge (Augenmuskeln „1. M. rectus superior = nach oben innen“)
+      const paarListe = punkte.filter((p) => gleichPaare(p).length || BLOCK_FELD.test(p)).length * 2 >= punkte.length;
+      const reihenfolge = !paarListe && (nummeriert || legtReihenfolgeNahe(ueberschrift) || seitenSignal
+        || punkte.some((p) => /\bvon\b.*\bnach\b/i.test(p) && REIHENFOLGE_WORT.test(p)));
+      bloecke.push({ ueberschrift, kopf, punkte, eintraege, nummeriert, reihenfolge, quellzeilen: [kopf, ...lauf] });
     }
     i = j - 1;
   }
@@ -799,27 +870,149 @@ export function findeNummerierteZeilen(zeilen: string[]): ListenBlock[] {
     for (let next = nr(zeilen[j]); next && next.n === teile.length + 1; next = nr(zeilen[++j])) teile.push(next);
     if (teile.length >= 3) {
       const kopf = taugtAlsUeberschrift(zeilen[i - 1]) ? zeilen[i - 1]! : zeilen[0] ?? '';
-      bloecke.push({ ueberschrift: kopf.replace(/:$/, '').trim(), punkte: teile.map((t) => t.text), nummeriert: true, reihenfolge: true, quellzeilen: [kopf, ...zeilen.slice(i, j)] });
+      bloecke.push({ ueberschrift: kopf.replace(/:$/, '').trim(), punkte: teile.map((t) => t.text), eintraege: [], nummeriert: true, reihenfolge: true, quellzeilen: [kopf, ...zeilen.slice(i, j)] });
     }
     i = j - 1;
   }
   return bloecke;
 }
 
-const LANGER_PUNKT = 25;
 /** Überschrift mit mehr Wörtern ist ein Satz („Das übernimmt vor allem …:“) – dann ohne „Nenne:“ davor. */
 const SATZ_UEBERSCHRIFT = 8;
+/** Längster Punkt, der noch in eine „Nenne“-Karte passt (Wörter ohne Klammerinhalt). Längere Punkte sind Sätze. */
+export const NENNE_MAX_WOERTER = 16;
 
-/** Regel 4: Überschrift + 2 bis 8 Punkte → „Nenne: …“. Reihenfolgen und Begriffslisten übernehmen andere Regeln. */
+/** „A = B“ (auch mehrere, durch Komma getrennt): kurze linke Seite, keine offene Klammer */
+const GLEICH_TEIL = /^\s*([^=()]{1,50}?)\s+=\s+([^=]{1,80}?)\s*$/;
+/** „Feld: Wert“ in einem Aufzählungspunkt – freier als FELD (Klammern im Feld erlaubt: „Lederhaut (Sklera): weiß“) */
+const BLOCK_FELD = /^([^:]{2,60}?)\s*:\s+(\S.{0,200})$/;
+const woerterOhneKlammer = (t: string) => wortZahl(t.replace(/\([^)]*\)/g, ''));
+
+/** „A = B, C = D“ → Paare (nur wenn jedes Komma-Stück ein Paar ist) */
+export function gleichPaare(text: string): { a: string; b: string }[] {
+  if (!/\s=\s/.test(text)) return [];
+  const teile = text.split(/,\s+(?=[^,=]+\s=\s)/);
+  const paare = teile.map((t) => GLEICH_TEIL.exec(t)).filter((m): m is RegExpExecArray => !!m).map((m) => ({ a: m[1]!.trim(), b: m[2]!.trim().replace(/[.;]$/, '') }));
+  return paare.length === teile.length && paare.every((p) => wortZahl(p.a) <= 6 && wortZahl(p.b) <= 10) ? paare : [];
+}
+
+function blockFeld(text: string): { feld: string; wert: string } | null {
+  if (gleichPaare(text).length) return null;
+  const m = BLOCK_FELD.exec(text);
+  const ausgeglichen = (t: string) => (t.match(/\(/g) ?? []).length === (t.match(/\)/g) ?? []).length;
+  if (!m || !ausgeglichen(m[1]!) || !ausgeglichen(m[2]!) || /^\d/.test(m[1]!) || wortZahl(m[1]!) > 6 || /[.!?]$/.test(m[1]!) || AUSGENOMMENE_FELDER.test(m[1]!.trim()) || SATZ_FELD.test(m[1]!.trim())) return null;
+  return { feld: FRAGEWORT_FELD[m[1]!.trim().toLowerCase()] ?? m[1]!.trim(), wert: m[2]!.trim().replace(/[.;]$/, '') };
+}
+
+/**
+ * Regel 4: Überschrift + 2 bis 8 kurze Punkte → „Nenne: …“. Punkte „A: B“ zählen mit ihrem Feld („Lederhaut“), Punkte
+ * „A = B“ gar nicht (eigene Karten, Regel „definition“). Seit 2026-12-11 keine Karte mehr, wenn ein Punkt ein ganzer Satz
+ * ist (> 16 Wörter) oder die Hälfte der Punkte Felder sind (dann ist es ein Steckbrief, „Nenne: Wann, Warum, Was“ wäre Unsinn).
+ */
 export function regelAufzaehlung(zeilen: string[]): Roh[] {
-  return findeListenBloecke(zeilen)
-    .filter((b) => !b.reihenfolge)
-    .filter((b) => !b.punkte.every((p) => KLAMMER.test(p) || PFEIL.test(p)))
-    .map((b) => ({
-      regel: 'aufzaehlung' as const, typ: 'basic' as const, vorne: wortZahl(b.ueberschrift.replace(/\([^)]*\)/g, '')) > SATZ_UEBERSCHRIFT ? `${b.ueberschrift}:` : `Nenne: ${b.ueberschrift}`, hinten: b.punkte.join('\n'),
-      quellzeilen: b.quellzeilen, muster: normalisiere(b.ueberschrift),
-      ...(b.punkte.some((p) => wortZahl(p) > LANGER_PUNKT) ? { kennzeichen: 'Langer Punkt – besser als Lückentext' } : {}),
-    }));
+  const karten: Roh[] = [];
+  for (const b of findeListenBloecke(zeilen)) {
+    if (b.reihenfolge || b.punkte.every((p) => KLAMMER.test(p) || PFEIL.test(p))) continue;
+    // Punkte mit Unterpunkten, die nur ein Satzanfang sind („verfügt über“, „Besteht aus:“), gehören nicht in die Liste.
+    const ohneGleich = b.eintraege.filter((e) => !(e.kinder.length && istOffen(e.text))).map((e) => e.text).filter((p) => !gleichPaare(p).length);
+    const felder = ohneGleich.map(blockFeld);
+    if (ohneGleich.length < 2 || ohneGleich.length > 8 || felder.filter(Boolean).length * 2 >= ohneGleich.length) continue;
+    const antworten = ohneGleich.map((p, i) => (felder[i] ? felder[i]!.feld : p.replace(/:\s*$/, '')));
+    if (antworten.some((a) => woerterOhneKlammer(a) > NENNE_MAX_WOERTER)) continue;
+    karten.push({
+      regel: 'aufzaehlung', typ: 'basic',
+      vorne: wortZahl(b.ueberschrift.replace(/\([^)]*\)/g, '')) > SATZ_UEBERSCHRIFT ? `${b.ueberschrift}:` : `Nenne: ${b.ueberschrift}`,
+      hinten: antworten.join('\n'), quellzeilen: b.quellzeilen, muster: normalisiere(b.ueberschrift),
+    });
+  }
+  return karten;
+}
+
+const istOffen = (t: string) => /:\s*$/.test(t) || ENDET_OFFEN.test(t) || /^\p{Ll}/u.test(t)
+  || /(?:^|\s)(?:über|aus|durch|von|mit|mithilfe von|wie|z\.\s?b\.)$/i.test(t);
+
+/** Kontext vor einer Frage: „Augenlid (Palpebra) – …“; ein Punkt-Kontext bekommt die Überschrift nur, wenn er kurz ist. */
+function kontextVon(ueberschrift: string, eltern?: Eintrag): string {
+  if (!eltern) return ueberschrift;
+  const e = eltern.text.replace(/:\s*$/, '').trim();
+  // ein langer Elternpunkt („teilt sich in 2 Gewölbe“) ist kein guter Kontext – dann gilt die Überschrift
+  if (woerterOhneKlammer(e) > 4 || normalisiere(e) === normalisiere(ueberschrift)) return ueberschrift;
+  return `${ueberschrift} – ${e}`;
+}
+
+/**
+ * Regeln „unterpunkte“ und „definition“ (2026-12-11): Aus dem Baum einer Aufzählung
+ * - Punkt mit Unterpunkten → „Konjunktiva – Hält die Kornea feucht mithilfe von …“ ⇒ Unterpunkte (je Zeile),
+ *   bei nur einem Unterpunkt (Erklärung) „Feinbau – Blinderfleck (Papilla nervi optici)?“ ⇒ Erklärung;
+ * - „A = B“ → Lückentext „Regenbogenhaut (Iris): Verengung = {{c1::Miosis}}“ (je Paar);
+ * - „A: B“, sofern der Steckbrief die Zeile nicht schon nimmt → Lückentext „Lederhaut (Sklera) (Äußere Augenhaut): {{c1::weiß}}“.
+ * `verbraucht`: Zeilen, aus denen schon eine Steckbrief-Karte entstand.
+ */
+export function regelUnterpunkte(zeilen: string[], verbraucht: Set<string> = new Set()): Roh[] {
+  const karten: Roh[] = [];
+  const muster = (t: string) => normalisiere(t.replace(/\d+/g, ''));
+  const gleich = (e: Eintrag, kontext: string, quell: string[]) => {
+    for (const p of gleichPaare(e.text)) {
+      karten.push({ regel: 'definition', typ: 'cloze', vorne: `${kontext}: ${p.a} = {{c1::${p.b}}}`, quellzeilen: [...quell, e.zeile], muster: muster(kontext) });
+    }
+  };
+  const besuche = (e: Eintrag, ueberschrift: string, eltern: Eintrag | undefined, quell: string[]) => {
+    const kontext = kontextVon(ueberschrift, eltern);
+    const zeilenDazu = [...quell, ...(eltern ? [eltern.zeile] : [])];
+    const schlicht = (k: Eintrag) => !k.kinder.length && !gleichPaare(k.text).length && !blockFeld(k.text);
+    if (gleichPaare(e.text).length) gleich(e, kontext, zeilenDazu);
+    else {
+      const f = blockFeld(e.text);
+      // „Lobus frontalis (Grün):“ ⤷ „Motorik, Sprachzentrum“ (genau eine Erklärung) → Lückentext
+      if (!f && /:\s*$/.test(e.text) && e.kinder.length === 1 && schlicht(e.kinder[0]!) && woerterOhneKlammer(e.text) <= 6) {
+        karten.push({ regel: 'definition', typ: 'cloze', vorne: `${e.text.replace(/:\s*$/, '').trim()} (${kontext}): {{c1::${e.kinder[0]!.text}}}`,
+          quellzeilen: [...zeilenDazu, e.zeile, e.kinder[0]!.zeile], muster: muster(kontext) });
+        return;
+      }
+      // „Hornhaut (Kornea): vor Pupille und Linse“ ⤷ „Schutz und Lichtbrechung“ → ein Lückentext mit beiden Angaben
+      if (f && !verbraucht.has(e.zeile) && e.kinder.every(schlicht)) {
+        const wert = [f.wert, ...e.kinder.map((k) => k.text)].join(', ');
+        karten.push({ regel: 'definition', typ: 'cloze', vorne: `${f.feld} (${kontext}): {{c1::${wert}}}`, quellzeilen: [...zeilenDazu, e.zeile, ...e.kinder.map((k) => k.zeile)], muster: muster(kontext) });
+        return;
+      }
+    }
+    if (e.kinder.length) {
+      // endet die Zeile mitten im Satz („mithilfe von:“, „verfügt über“), folgt die Antwort mit „…“ statt Fragezeichen
+      const offen = /(?::|,|(?:^|\s)(?:und|oder|über|aus|durch|von|mit|wie|in|zu|zur|zum|die|der|das))\s*$/i.test(e.text);
+      const nurGleich = e.kinder.every((k) => gleichPaare(k.text).length);
+      const kinderFelder = e.kinder.map((k) => blockFeld(k.text));
+      const frage = `${kontext} – ${e.text.replace(/:\s*$/, '').trim()}`;
+      if (!nurGleich && (e.kinder.length >= 2 || offen)) {
+        // Sind alle Unterpunkte Felder, reicht deren Name in der Liste – die Werte fragen eigene Karten ab.
+        const antwort = kinderFelder.every(Boolean) && e.kinder.length >= 2 ? kinderFelder.map((f) => f!.feld) : e.kinder.map((k) => k.text.replace(/:\s*$/, ''));
+        karten.push({ regel: 'unterpunkte', typ: 'basic', vorne: offen ? `${frage} …` : `${frage}?`, hinten: antwort.join('\n'),
+          quellzeilen: [...zeilenDazu, e.zeile, ...e.kinder.map((k) => k.zeile)], muster: muster(e.text) });
+      } else if (!nurGleich && e.kinder.length === 1 && !kinderFelder[0] && !e.kinder[0]!.kinder.length) {
+        karten.push({ regel: 'unterpunkte', typ: 'basic', vorne: `${frage}?`, hinten: e.kinder[0]!.text,
+          quellzeilen: [...zeilenDazu, e.zeile, e.kinder[0]!.zeile], muster: muster(e.text) });
+      }
+      for (const k of e.kinder) besuche(k, kontext, e, zeilenDazu);
+    }
+  };
+  for (const b of findeListenBloecke(zeilen)) {
+    if (b.reihenfolge) continue;
+    // Unterpunkte direkt unter einer Überschrift-Zeile („Endometrium:“): die Überschrift ist der Elternpunkt.
+    const unterKopf = b.kopf && unterTiefe(b.quellzeilen[1] ?? '') > 0 && !istListenpunkt(b.kopf);
+    if (unterKopf) {
+      const titel = zeilen[0] && zeilen[0] !== b.kopf ? zeilen[0].replace(/:\s*$/, '').trim() : b.ueberschrift;
+      besuche({ text: b.kopf!, zeile: b.kopf!, kinder: b.eintraege }, titel, undefined, []);
+    } else {
+      for (const e of b.eintraege) besuche(e, b.ueberschrift, undefined, b.kopf ? [b.kopf] : []);
+    }
+  }
+  // „A = B“ in Zeilen außerhalb von Aufzählungen (Kontext: Folientitel)
+  zeilen.forEach((z, i) => {
+    if (i === 0 || istListenpunkt(z)) return;
+    gleich({ text: z.trim(), zeile: z, kinder: [] }, (zeilen[0] ?? '').replace(/:\s*$/, '').trim(), [zeilen[0]!]);
+  });
+  // gleiche Karte aus mehreren Wegen nur einmal
+  const gesehen = new Set<string>();
+  return karten.filter((k) => { const key = `${k.vorne}|${k.hinten ?? ''}`; if (gesehen.has(key)) return false; gesehen.add(key); return true; });
 }
 
 /** Regel 5 (B11): Reihenfolge bei Signalwort in Überschrift, Block oder Seite, nummerierten Punkten oder Tabellenzeilen. */
@@ -905,11 +1098,13 @@ export interface RegelErgebnis {
 
 export function regelnFuerSeite(zeilen: string[], umgekehrt: boolean, glossar?: GlossarWissen): Roh[] {
   const titelMuster = normalisiere((zeilen[0] ?? '').replace(/\d+/g, ''));
+  const steckbrief = regelSteckbrief(zeilen);
   return [
     ...regelPfeil(zeilen, umgekehrt, glossar),
     ...regelKlammer(zeilen, umgekehrt, glossar),
-    ...regelSteckbrief(zeilen),
+    ...steckbrief,
     ...regelAufzaehlung(zeilen),
+    ...regelUnterpunkte(zeilen, new Set(steckbrief.map((k) => k.quellzeilen[k.quellzeilen.length - 1]!))),
     ...regelReihenfolge(zeilen),
     ...regelFragen(zeilen),
   ].map((r) => ({ ...r, muster: r.muster ?? titelMuster }));

@@ -1,7 +1,7 @@
 import {
   abschnitteAus, bereinigeSeiten, erkenneAbschnitte, erkenneAbschnittStarts, findeDubletten, findeFusszeilen, fuegeFolgezeilenZusammen,
   genitivArtikel, istFachbegriff, istSeitenzahl, jaccard, organAusTitel, regelAufzaehlung, regelFragen, regelKlammer, regelPfeil,
-  regelReihenfolge, regelSteckbrief, schlageKartenVor, stationsTitel, titelfolienTitel, woerter, zeilenKern,
+  regelReihenfolge, regelSteckbrief, regelUnterpunkte, schlageKartenVor, stationsTitel, titelfolienTitel, woerter, zeilenKern,
 } from './regelimport';
 import { stueckeZuZeilen } from './textzeilen';
 import { strukturFolien, testFolien } from '../test/hilfen';
@@ -292,8 +292,8 @@ describe('Regel-Import 2.0 am Struktur-Testdokument', () => {
   it('B9: Überschrift ist kein umbrochener Satzrest; keine Karten aus Agenda, Überblick, Lernzielen', () => {
     expect(vorne('aufzaehlung')).toContain('Nenne: Aufbau der Mundhöhle');
     expect(vorne('aufzaehlung').some((v) => /Buccae|Agenda|Überblick|Lernziele/.test(v))).toBe(false);
-    const lang = regel('aufzaehlung').find((v) => v.vorne === 'Nenne: Magensaft')!;
-    expect(lang.kennzeichen).toMatch(/Lückentext/);
+    // Ein Punkt, der ein ganzer Satz ist (> 16 Wörter), macht keine „Nenne“-Karte mehr (2026-12-11).
+    expect(vorne('aufzaehlung')).not.toContain('Nenne: Magensaft');
   });
 
   it('B10: zweispaltige Folien werden Spalte für Spalte gelesen', async () => {
@@ -451,5 +451,61 @@ describe('Aufzählung mit Kontext', () => {
   it('„X sind: …“ ist kein Steckbrief-Feld', () => {
     const k = regelSteckbrief(['Testorgan', '• Länge: 10 cm', '• Wichtige Teile sind: A, B und C', '• Gewicht: 30 g']);
     expect(k.map((x) => x.steckbrief?.feld)).toEqual(['Länge', 'Gewicht']);
+  });
+});
+
+// 2026-12-11 (Kilian: „Karten aus PDFs sehr schlecht“): Unterpunkte aus dem Einzug (Lernzettel aus iOS-Notizen:
+// Punkt bei x 24, Umbruch bei x 41, Unterpunkt bei x 58 ohne eigenes Zeichen). Erfundene Inhalte.
+describe('Unterpunkte und Erklärungen', () => {
+  const seite = (zeilen: [number, string][]) => fuegeFolgezeilenZusammen({ seite: 1, zeilen: zeilen.map((z) => z[1]), layout: zeilen.map((z) => ({ x: z[0], h: 12 })) });
+  const lz = seite([
+    [24, 'Testdrüse (Glandula testis)'],
+    [24, '● Schützt das Testorgan vor Kälte und'],
+    [41, 'Trockenheit'],
+    [24, '● Bildet mithilfe von:'],
+    [58, 'Alphazellen (zähes Sekret)'],
+    [58, 'Betazellen'],
+    [24, '● Kapsel (Capsula): fest, weiß'],
+    [58, 'Schutz vor Druck'],
+    [24, '● Engstelle = Isthmus, Weitung = Ampulle'],
+    [24, '● Feinbau'],
+    [58, 'nur unter dem Mikroskop sichtbar'],
+  ]);
+
+  it('trennt Unterpunkte vom Umbruch', () => {
+    expect(lz.zeilen).toEqual(['Testdrüse (Glandula testis)', '● Schützt das Testorgan vor Kälte und Trockenheit', '● Bildet mithilfe von:',
+      '⤷ Alphazellen (zähes Sekret)', '⤷ Betazellen', '● Kapsel (Capsula): fest, weiß', '⤷ Schutz vor Druck',
+      '● Engstelle = Isthmus, Weitung = Ampulle', '● Feinbau', '⤷ nur unter dem Mikroskop sichtbar']);
+  });
+
+  it('macht aus Unterpunkten, „A: B“ und „A = B“ eigene kleine Karten', () => {
+    const k = regelUnterpunkte(lz.zeilen);
+    const text = k.map((x) => `${x.regel}|${x.vorne}|${x.hinten ?? ''}`);
+    expect(text).toContain('unterpunkte|Testdrüse (Glandula testis) – Bildet mithilfe von …|Alphazellen (zähes Sekret)\nBetazellen');
+    expect(text).toContain('definition|Kapsel (Capsula) (Testdrüse (Glandula testis)): {{c1::fest, weiß, Schutz vor Druck}}|');
+    expect(text).toContain('definition|Testdrüse (Glandula testis): Engstelle = {{c1::Isthmus}}|');
+    expect(text).toContain('definition|Testdrüse (Glandula testis): Weitung = {{c1::Ampulle}}|');
+    expect(text).toContain('unterpunkte|Testdrüse (Glandula testis) – Feinbau?|nur unter dem Mikroskop sichtbar');
+  });
+
+  it('„Nenne“ nur mit vollständigen kurzen Punkten', () => {
+    const k = regelAufzaehlung(lz.zeilen);
+    expect(k).toHaveLength(1);
+    // „Bildet mithilfe von:“ ist nur ein Satzanfang, „A = B“ hat eigene Karten, das Feld zählt mit seinem Namen
+    expect(k[0]!.hinten).toBe('Schützt das Testorgan vor Kälte und Trockenheit\nKapsel (Capsula)\nFeinbau');
+    // ein ganzer Satz als Punkt → keine „Nenne“-Karte
+    expect(regelAufzaehlung(['Thema', '• kurz', `• ${'Wort '.repeat(20)}`])).toHaveLength(0);
+  });
+
+  it('nummerierte „A = B“-Liste ist keine Reihenfolge, sondern einzelne Lückentexte', () => {
+    const z = ['Testmuskeln', '1. M. alpha = nach oben', '2. M. beta = nach unten', '3. M. gamma = nach außen'];
+    expect(regelReihenfolge(z)).toHaveLength(0);
+    expect(regelUnterpunkte(z).map((x) => x.vorne)).toEqual(['Testmuskeln: M. alpha = {{c1::nach oben}}', 'Testmuskeln: M. beta = {{c1::nach unten}}', 'Testmuskeln: M. gamma = {{c1::nach außen}}']);
+  });
+
+  it('Unterpunkte unter einer Überschrift-Zeile sind keine Reihenfolge', () => {
+    const s = seite([[24, 'Testschichten'], [24, 'Innenschicht:'], [58, 'Tunica testis'], [58, 'Glatte Testzellen']]);
+    expect(regelReihenfolge(s.zeilen)).toHaveLength(0);
+    expect(regelUnterpunkte(s.zeilen).map((x) => x.vorne)).toEqual(['Testschichten – Innenschicht …']);
   });
 });

@@ -2,10 +2,12 @@
   "hinweis": "Neueste Version zuerst. Ein Eintrag mit \"datum\": null sammelt Änderungen, die noch nicht veröffentlicht sind. Beim Veröffentlichen: Datum eintragen, GitHub-Release v<version> anlegen (siehe docs/VEROEFFENTLICHEN.md).",
   "versionen": [
     {
-      "version": "1.2.1",
+      "version": "1.3.0",
       "datum": null,
       "punkte": [
-        "Module umbenennen: Neben jedem Modulnamen auf „Lernpfad“ steht jetzt „Umbenennen“."
+        "Module umbenennen: Neben jedem Modulnamen auf „Lernpfad“ steht jetzt „Umbenennen“.",
+        "Bessere Karten aus PDFs: Unterpunkte werden erkannt und nicht mehr an den Punkt darüber geklebt. Statt einer riesigen „Nenne“-Karte entstehen mehrere kleine Karten, z. B. „Konjunktiva – Hält die Kornea feucht mithilfe von …“ oder Lückentexte aus „A: B“ und „A = B“.",
+        "„Nenne“-Karten gibt es nur noch für kurze, vollständige Punkte; nummerierte Listen mit „A = B“ werden einzelne Lückentexte statt einer Reihenfolge."
       ]
     },
     {

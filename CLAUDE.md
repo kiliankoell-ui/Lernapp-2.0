@@ -592,6 +592,17 @@ e2e/           Playwright-Tests
   `#/lernen?modus=thema&thema=<id>`, gleiche Liste wie „Station lernen“), Thema-Seite `#/thema?id=` (Stationen, PDFs, „Thema bearbeiten“),
   Module unten anlegen/bearbeiten. Bibliothek: nach PDF-Import „Wohin gehört …?“ (Modul/Thema, neu anlegbar, SP optional), „Zuordnen“ je PDF.
   Prüfungs-Editor: Modul (ganzes Modul) → Themen, einzelne Stationen aufklappbar; SP nur noch Zusatzauswahl.
+- **Karten aus PDFs, Unterpunkte** (2026-12-11, Kilian: „funktioniert noch sehr schlecht“; gemessen an den 15 PDFs in `lokal/pdf/`):
+  Lernzettel (iOS-Notizen) setzen den Zeilenumbruch knapp hinter das Aufzählungszeichen (+17 pt), Unterpunkte tiefer (+34 pt), oft
+  ohne eigenes Zeichen – bisher klebten Unterpunkte am Punkt („mithilfe von: A B C“). `fuegeFolgezeilenZusammen`: Zeile ≥ 25 pt
+  (`UNTERPUNKT_EINZUG`) tiefer als ihr Elternpunkt oder unter einem Punkt/einer Überschrift auf „:“ → eigene Zeile „⤷ …“ (eine ⤷ je
+  Ebene, gilt als Listenpunkt); Umbruch eines Unterpunkts = gleicher Einzug + klein/„(“ beginnend oder Vorgänger offen. Neue Regeln
+  `unterpunkte` (Punkt mit ≥ 2 Unterpunkten oder offenem Ende → „Kontext – Punkt …“ ⇒ Unterpunkte; ein Unterpunkt → „Kontext – Punkt?“
+  ⇒ Erklärung) und `definition` (Lückentext aus „A = B“ je Paar, „A: B“ in Aufzählungen, sofern der Steckbrief die Zeile nicht nimmt,
+  „Feld:“ ⤷ eine Erklärung). Kontext = Blocküberschrift, bei kurzem Elternpunkt „Überschrift – Punkt“. „Nenne“ nur noch ohne
+  Satzanfänge mit Unterpunkten, ohne „A = B“, Felder mit ihrem Namen, kein Punkt > 16 Wörter (ersetzt „Langer Punkt“-Kennzeichen),
+  nicht wenn ≥ die Hälfte Felder sind. Nummerierte/„A = B“-Listen (≥ Hälfte Paare) sind keine Reihenfolge. Ergebnis 15 PDFs:
+  417 → 656 Karten, Antworten > 200 Zeichen 80 → 38, mittlere Antwortlänge 98 → 57 Zeichen. Tests mit erfundenen Zeilen.
 - **Vorlesen am iPad** (2026-12-11, Befund): Stimmen werden einige Sekunden nachgefragt (iOS meldet sie verzögert, oft ohne
   `voiceschanged`); kein `cancel()` direkt vor `speak()` (iOS-Safari verschluckt das Vorlesen sonst), Äußerung bleibt referenziert.
 
