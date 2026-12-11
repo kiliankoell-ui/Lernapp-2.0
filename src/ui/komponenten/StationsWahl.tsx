@@ -18,7 +18,7 @@ export const stationsTeile = trenne;
 
 // Auswahl aller Stationen, gruppiert nach Lernpfad; neue Station anlegbar.
 export function StationsWahl({ wert, onWert, label = 'Station' }: Props) {
-  const lernpfade = useLiveQuery(() => db.lernpfade.toArray(), [], []);
+  const lernpfade = useLiveQuery(() => db.lernpfade.filter((lp) => !lp.zusammengelegtIn).toArray(), [], []);
   const [neu, setNeu] = useState(false);
   const [titel, setTitel] = useState('');
   const liste = lernpfade.some((l) => l.id === EIGENE_LERNPFAD.id) ? lernpfade : [...lernpfade, EIGENE_LERNPFAD];

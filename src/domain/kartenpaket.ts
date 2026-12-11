@@ -250,13 +250,19 @@ export async function uebernehmeKartenpaket(p: Kartenpaket, d: LernDb, jetzt: Da
   await d.transaction('rw', [d.karten, d.lernpfade, d.konflikte, d.pakete, d.bilder], async () => {
     // Re-Import: Hat das Paket keine SP-Angaben, bleiben die in der App zugeordneten erhalten (Phase 3, M18)
     const alt = await d.lernpfade.get(p.lernpfad.id);
+    const paketStationen = [...p.lernpfad.stationen].sort((a, b) => a.reihenfolge - b.reihenfolge).map((st) => {
+      const sp = st.schwerpunkte ?? alt?.stationen.find((x) => x.id === st.id)?.schwerpunkte;
+      return sp ? { ...st, schwerpunkte: sp } : { id: st.id, titel: st.titel, reihenfolge: st.reihenfolge };
+    });
+    // Module und Themen: Modul, eigener Titel und in der App hinzugekommene Stationen (z. B. zusammengelegt) bleiben
+    const letzte = Math.max(0, ...paketStationen.map((st) => st.reihenfolge));
+    const dazu = (alt?.stationen ?? []).filter((st) => !paketStationen.some((x) => x.id === st.id))
+      .map((st, i) => ({ ...st, reihenfolge: letzte + i + 1 }));
     const lernpfad: Lernpfad = {
-      id: p.lernpfad.id, titel: p.lernpfad.titel,
+      ...(alt ?? {}),
+      id: p.lernpfad.id, titel: alt?.eigenerTitel ? alt.titel : p.lernpfad.titel,
       schwerpunkte: p.lernpfad.schwerpunkte.length ? p.lernpfad.schwerpunkte : alt?.schwerpunkte ?? [],
-      stationen: [...p.lernpfad.stationen].sort((a, b) => a.reihenfolge - b.reihenfolge).map((st) => {
-        const sp = st.schwerpunkte ?? alt?.stationen.find((x) => x.id === st.id)?.schwerpunkte;
-        return sp ? { ...st, schwerpunkte: sp } : { id: st.id, titel: st.titel, reihenfolge: st.reihenfolge };
-      }),
+      stationen: [...paketStationen, ...dazu],
       geaendertAm: zeit,
     };
     await d.lernpfade.put(lernpfad);
@@ -293,6 +299,11 @@ export async function uebernehmeKartenpaket(p: Kartenpaket, d: LernDb, jetzt: Da
         await d.karten.put({ ...inhalt, herkunft: alt.herkunft, status: 'vorgeschlagen', geaendertAm: zeit });
         bericht.aktualisiert++;
       }
+    }
+    // Paket-Thema war in ein anderes Thema zusammengelegt: neue/geänderte Karten liegen wieder hier → wieder zeigen
+    if (lernpfad.zusammengelegtIn && bericht.neu + bericht.aktualisiert > 0) {
+      const { zusammengelegtIn: _z, ...sichtbar } = lernpfad;
+      await d.lernpfade.put(sichtbar);
     }
   });
   return bericht;

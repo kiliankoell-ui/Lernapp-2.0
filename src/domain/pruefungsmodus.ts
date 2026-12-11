@@ -67,11 +67,13 @@ export const STATION_SITZUNG = { max: 30, neu: 10 } as const;
  * Lerntag, früheste zuerst), dann bis zu 10 neue in Kartenreihenfolge, dann die übrigen gelernten, heute noch nicht bewerteten
  * – unsicherste zuerst. Höchstens 30. Neue Karten zählen normal (auch zum Tageskontingent „neue heute“).
  */
-export function stationsSitzung(karten: Karte[], zustaende: Map<string, Card>, station: string, jetzt: Date): Abfrage[] {
+export function stationsSitzung(karten: Karte[], zustaende: Map<string, Card>, station: string | ((k: Karte) => boolean), jetzt: Date): Abfrage[] {
   const heute = lerntagBeginn(jetzt).getTime();
   const morgen = heute + 24 * 3600_000;
+  // Station `lp/st` oder (Module und Themen) beliebige Auswahl, z. B. alle Stationen eines Themas
+  const passt = typeof station === 'string' ? (k: Karte) => stoffSchluessel(k) === station : station;
   const abfragen = karten
-    .filter((k) => k.status === 'geprueft' && stoffSchluessel(k) === station)
+    .filter((k) => k.status === 'geprueft' && passt(k))
     .flatMap((k) => abfragenFuerKarte(k));
   const faellig: { a: Abfrage; due: number }[] = [];
   const neu: Abfrage[] = [];

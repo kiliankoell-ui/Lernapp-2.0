@@ -39,13 +39,13 @@ interface Aktuell {
   durchgang: number;
 }
 
-export function LernenSeite({ modus, station }: { modus: string | null; station?: string | null }) {
+export function LernenSeite({ modus, station, thema }: { modus: string | null; station?: string | null; thema?: string | null }) {
   const fuenfMinuten = modus === '5min';
   const schwaechen = modus === 'schwaechen';
   /** Prüfungsmodus: „Prüfungsstoff wiederholen“ – feste Liste, jede Abfrage einmal, unsicherste zuerst */
   const stoffModus = modus === 'pruefung';
   /** Station gezielt lernen: ebenfalls eine feste Liste (fällige, neue, unsicherste der Station) */
-  const stationModus = modus === 'station' && !!station;
+  const stationModus = (modus === 'station' && !!station) || (modus === 'thema' && !!thema);
   const listenModus = stoffModus || stationModus;
   const [stationTitel, setStationTitel] = useState('');
   const stoffListe = useRef<{ liste: Abfrage[]; i: number } | null>(null);
@@ -97,9 +97,17 @@ export function LernenSeite({ modus, station }: { modus: string | null; station?
         const [karten, lernpfade, pruefungen, fsrs] = await Promise.all([db.karten.where('status').equals('geprueft').toArray(), db.lernpfade.toArray(), db.pruefungen.toArray(), db.fsrs.toArray()]);
         const zustaende = new Map(fsrs.map((z) => [z.abfrageId, normalisiereCard(z.card)]));
         if (stationModus) {
-          const [lpId, stId] = station!.split('/');
-          setStationTitel(lernpfade.find((l) => l.id === lpId)?.stationen.find((s) => s.id === stId)?.titel ?? 'Station');
-          stoffListe.current = { liste: stationsSitzung(karten, zustaende, station!, new Date()), i: 0 };
+          if (modus === 'thema') {
+            // Module und Themen: ein ganzes Thema gezielt lernen (alle Stationen)
+            setStationTitel(lernpfade.find((l) => l.id === thema)?.titel ?? 'Thema');
+            stoffListe.current = { liste: stationsSitzung(karten, zustaende, (k) => k.lernpfadId === thema, new Date()), i: 0 };
+          } else {
+            // Lernpfad-IDs können „/“ enthalten (regel/<dok>, thema/<id>) → am letzten „/“ trennen
+            const i = station!.lastIndexOf('/');
+            const lpId = station!.slice(0, i), stId = station!.slice(i + 1);
+            setStationTitel(lernpfade.find((l) => l.id === lpId)?.stationen.find((s) => s.id === stId)?.titel ?? 'Station');
+            stoffListe.current = { liste: stationsSitzung(karten, zustaende, station!, new Date()), i: 0 };
+          }
         } else {
           const p = naechstePruefung(pruefungen, new Date());
           const stoff = new Set(p ? mitSpStoff(p, lernpfade).stationIds : []);
@@ -122,7 +130,7 @@ export function LernenSeite({ modus, station }: { modus: string | null; station?
     const w = baueWarteschlange(eingabe);
     setRest(w.faellig.length + w.neu.length + w.baldFaellig.length);
     await zeige(naechsteAbfrage(eingabe));
-  }, [zeige, schwaechen, stoffModus, listenModus, stationModus, station]);
+  }, [zeige, schwaechen, stoffModus, listenModus, stationModus, station, thema, modus]);
 
   useEffect(() => { void ladeNaechste(); }, [ladeNaechste]);
 
@@ -233,7 +241,7 @@ export function LernenSeite({ modus, station }: { modus: string | null; station?
         <div className="flaeche stapel mitte sitzung-ende" data-testid="sitzung-ende">
           {anzahl > 0 && <Konfetti />}
           <p className="zahl">{beendet ? 'Zeit um!' : anzahl > 0 ? 'Geschafft!' : 'Gerade nichts zu lernen.'}</p>
-          <p>{anzahl > 0 ? `${anzahl} Karten bewertet.` : stoffModus ? 'Nichts zum Wiederholen: Der Prüfungsstoff ist heute schon wiederholt oder noch nicht gelernt.' : stationModus ? 'In dieser Station ist heute nichts mehr offen – alle angenommenen Karten sind wiederholt.' : 'Keine fälligen oder neuen Karten. Neue Karten erscheinen erst nach dem Annehmen in „Prüfen“.'}</p>
+          <p>{anzahl > 0 ? `${anzahl} Karten bewertet.` : stoffModus ? 'Nichts zum Wiederholen: Der Prüfungsstoff ist heute schon wiederholt oder noch nicht gelernt.' : stationModus ? `In ${modus === 'thema' ? 'diesem Thema' : 'dieser Station'} ist heute nichts mehr offen – alle angenommenen Karten sind wiederholt.` : 'Keine fälligen oder neuen Karten. Neue Karten erscheinen erst nach dem Annehmen in „Prüfen“.'}</p>
           {anzahl > 0 && (() => {
             const z = sitzungsZusammenfassung(bewertungen.current);
             return (

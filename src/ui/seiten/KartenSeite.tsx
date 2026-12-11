@@ -16,7 +16,7 @@ const HERKUNFT_NAME: Record<Herkunft, string> = { kartenpaket: 'Kartenpaket', re
 
 export function KartenSeite() {
   const karten = useLiveQuery(() => db.karten.toArray(), []);
-  const lernpfade = useLiveQuery(() => db.lernpfade.toArray(), [], []);
+  const lernpfade = useLiveQuery(() => db.lernpfade.filter((lp) => !lp.zusammengelegtIn).toArray(), [], []);
   const [filter, setFilter] = useState<KartenFilter>({});
   const [suche, setSuche] = useState('');
   const verzoegert = useDeferredValue(suche);

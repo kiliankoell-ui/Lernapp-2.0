@@ -102,9 +102,12 @@ export function effektiveNeueProTag(e: Pick<Einstellungen, 'neueProTag' | 'neueP
  * Stoff einer Prüfung mit Kompetenzschwerpunkten (Phase 3, M18): gewählte Stationen plus alle Stationen der SP –
  * auch solche, die erst nach dem Anlegen des Termins dazukommen. Ohne SP unverändert.
  */
-export function mitSpStoff<P extends Pick<Pruefung, 'stationIds' | 'schwerpunkte'>>(p: P, lernpfade: Lernpfad[]): P {
-  if (!p.schwerpunkte?.length) return p;
-  return { ...p, stationIds: [...new Set([...p.stationIds, ...stationenDerSchwerpunkte(lernpfade, p.schwerpunkte)])].sort() };
+export function mitSpStoff<P extends Pick<Pruefung, 'stationIds' | 'schwerpunkte' | 'themen'>>(p: P, lernpfade: Lernpfad[]): P {
+  if (!p.schwerpunkte?.length && !p.themen?.length) return p;
+  // Module und Themen: ein gewähltes Thema bringt alle seine Stationen mit (auch nach einem weiteren PDF neu hinzugekommene)
+  const themen = new Set(p.themen ?? []);
+  const ausThemen = lernpfade.filter((lp) => themen.has(lp.id)).flatMap(alleStationen);
+  return { ...p, stationIds: [...new Set([...p.stationIds, ...ausThemen, ...stationenDerSchwerpunkte(lernpfade, p.schwerpunkte ?? [])])].sort() };
 }
 
 /** Stationen, deren neue Karten bevorzugt eingeführt werden (Stoff der nächsten Prüfung). */
@@ -212,6 +215,7 @@ export async function speicherePruefung(d: LernDb, p: PruefungsEntwurf, jetzt: D
     id: p.id ?? crypto.randomUUID(), titel: p.titel.trim(), art: p.art, datum: p.datum, uhrzeit: leer(p.uhrzeit), ort: leer(p.ort),
     notiz: leer(p.notiz), ergebnis: leer(p.ergebnis), stationIds: [...new Set(p.stationIds)].sort(), geaendertAm: jetzt.toISOString(),
     schwerpunkte: p.schwerpunkte?.length ? [...new Set(p.schwerpunkte)].sort((a, b) => a - b) : undefined,
+    themen: p.themen?.length ? [...new Set(p.themen)].sort() : undefined,
     klausur: p.art === 'staatlich_schriftlich' ? p.klausur : undefined,
   };
   for (const k of Object.keys(pruefung) as (keyof Pruefung)[]) if (pruefung[k] === undefined) delete pruefung[k];

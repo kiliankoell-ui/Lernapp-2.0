@@ -6,6 +6,8 @@ test('Beispielpaket importieren, Stationen sehen, Folie 18 öffnen', async ({ pa
   await expect(page.getByText('12 neu · 0 aktualisiert · 0 übersprungen')).toBeVisible();
 
   await page.getByRole('link', { name: 'Lernpfad', exact: true }).click();
+  await expect(page.getByTestId('thema')).toContainText('0 von 12 Karten sicher');
+  await page.getByRole('link', { name: 'Stationen: Verdauungstrakt – Beispiel' }).click();
   const stationen = page.getByTestId('station');
   await expect(stationen).toHaveCount(3);
   await expect(stationen.nth(0)).toContainText('1. Mundhöhle und Speiseröhre');
@@ -51,7 +53,7 @@ test('Kaputte Datei wird verständlich abgewiesen', async ({ page }) => {
   });
   await expect(page.getByRole('alert').first()).toContainText('keine gültige JSON-Datei');
   await page.getByRole('link', { name: 'Lernpfad', exact: true }).click();
-  await expect(page.getByText('Noch kein Lernpfad.')).toBeVisible();
+  await expect(page.getByText('Noch kein Thema.')).toBeVisible();
 });
 
 test('Fehlendes PDF: Hinweis und nachträglich zuordnen', async ({ page }) => {

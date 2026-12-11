@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { db } from '../../db/db';
 import type { Pruefung, PruefungsArt } from '../../db/typen';
 import {
-  aktive, alleStationen, effektiveNeueProTag, erzeugeIcs, icsDateiname, lernplan, loeschePruefung, mitSpStoff, naechstePruefung, PRUEFUNGS_ARTEN,
+  aktive, effektiveNeueProTag, erzeugeIcs, icsDateiname, lernplan, loeschePruefung, mitSpStoff, naechstePruefung, PRUEFUNGS_ARTEN,
   speicherePruefung, stoffBereit, tageBis, uebernehmePlan, type PruefungsEntwurf,
 } from '../../domain/pruefungen';
 import { link, navigiere } from '../../router';
@@ -12,6 +12,7 @@ import { herunterladen } from '../dienste/herunterladen';
 import { useEinstellungen } from '../hooks';
 import { vorgeschlageneSchwerpunkte } from '../../domain/schwerpunkte';
 import { SpWahl, spText } from '../komponenten/SpWahl';
+import { gruppiereNachModul } from '../../domain/module';
 
 export function countdownText(tage: number): string {
   if (tage === 0) return 'heute';
@@ -130,6 +131,7 @@ export function PruefungFormularSeite({ id }: { id: string }) {
   const neu = id === 'neu';
   const vorhanden = useLiveQuery(async () => (neu ? null : (await db.pruefungen.get(id)) ?? null), [id]);
   const lernpfade = useLiveQuery(() => db.lernpfade.toArray(), [], []);
+  const module = useLiveQuery(() => db.module.toArray(), [], []);
   const [f, setF] = useState<PruefungsEntwurf | null>(null);
   const [fehler, setFehler] = useState<string[]>([]);
   /** Neue schriftliche staatliche Prüfung: Termine der übrigen Klausuren (Phase 3, M18) */
@@ -153,6 +155,15 @@ export function PruefungFormularSeite({ id }: { id: string }) {
   const andereKlausuren = ([1, 2, 3] as const).filter((k) => k !== (f.klausur ?? 1));
   const gewaehlt = new Set(f.stationIds);
   const schalte = (ids: string[], an: boolean) => setze({ stationIds: an ? [...new Set([...f.stationIds, ...ids])] : f.stationIds.filter((s) => !ids.includes(s)) });
+  // Module und Themen: ganze Themen wählen (auch später hinzukommende Stationen); einzelne Stationen bleiben möglich
+  const themenGewaehlt = new Set(f.themen ?? []);
+  const schalteThemen = (ids: string[], an: boolean) => {
+    const themen = an ? [...new Set([...(f.themen ?? []), ...ids])] : (f.themen ?? []).filter((t) => !ids.includes(t));
+    // ein gewähltes Thema ersetzt die Einzelwahl seiner Stationen
+    const stationIds = an ? f.stationIds.filter((s) => !ids.some((t) => s.startsWith(t + '/'))) : f.stationIds;
+    setze({ themen, stationIds });
+  };
+  const gruppen = gruppiereNachModul(lernpfade, module, (a, b) => a.titel.localeCompare(b.titel, 'de', { numeric: true }));
   const zurueck = () => (history.length > 1 ? history.back() : navigiere(link('pruefungen')));
 
   async function speichern() {
@@ -216,22 +227,38 @@ export function PruefungFormularSeite({ id }: { id: string }) {
         <textarea value={f.notiz ?? ''} onChange={(e) => setze({ notiz: e.target.value })} />
       </label>
       <SpWahl wert={f.schwerpunkte ?? []} onAendern={(sp) => setze({ schwerpunkte: sp })}
-              legende="Stoff nach Kompetenzschwerpunkten (alle Stationen dieser SP, auch später hinzukommende)" testid="pruefung-sp" />
+              legende="Zusätzlich nach Kompetenzschwerpunkten (optional, alle Themen dieser SP)" testid="pruefung-sp" />
       <fieldset className="feld" data-testid="stoff">
-        <legend>Zusätzlicher Stoff (Lernpfade oder einzelne Stationen)</legend>
-        {lernpfade.length === 0 && <p className="leise">Noch keine Lernpfade vorhanden.</p>}
-        {lernpfade.map((lp) => {
-          const alle = alleStationen(lp);
-          const alleAn = alle.length > 0 && alle.every((s) => gewaehlt.has(s));
+        <legend>Stoff: Themen (oder einzelne Stationen)</legend>
+        {gruppen.length === 0 && <p className="leise">Noch keine Themen vorhanden.</p>}
+        {gruppen.map((g) => {
+          const ids = g.themen.map((t) => t.id);
+          const modulAn = ids.length > 0 && ids.every((t) => themenGewaehlt.has(t));
           return (
-            <div key={lp.id} className="stapel" style={{ gap: '0.25rem', marginBottom: '0.5rem' }}>
-              <label className="schalter"><input type="checkbox" checked={alleAn} onChange={(e) => schalte(alle, e.target.checked)} /><strong>{lp.titel}</strong> (ganzer Lernpfad)</label>
-              {lp.stationen.map((s) => {
-                const k = `${lp.id}/${s.id}`;
+            <div key={g.modul?.id ?? 'ohne'} className="stapel" style={{ gap: '0.25rem', marginBottom: '0.75rem' }} data-testid="stoff-modul">
+              {g.modul
+                ? <label className="schalter"><input type="checkbox" checked={modulAn} onChange={(e) => schalteThemen(ids, e.target.checked)} /><strong>{g.modul.titel}</strong> (ganzes Modul)</label>
+                : gruppen.length > 1 && <strong>Ohne Modul</strong>}
+              {g.themen.map((lp) => {
+                const themaAn = themenGewaehlt.has(lp.id);
+                const einzelne = lp.stationen.filter((s) => gewaehlt.has(`${lp.id}/${s.id}`)).length;
                 return (
-                  <label key={k} className="schalter" style={{ paddingLeft: '1.5rem' }}>
-                    <input type="checkbox" checked={gewaehlt.has(k)} onChange={(e) => schalte([k], e.target.checked)} />{s.titel}
-                  </label>
+                  <div key={lp.id} className="stapel" style={{ gap: '0.25rem', paddingLeft: g.modul ? '1.5rem' : 0 }}>
+                    <label className="schalter"><input type="checkbox" checked={themaAn} onChange={(e) => schalteThemen([lp.id], e.target.checked)} />{lp.titel}</label>
+                    {lp.stationen.length > 0 && !themaAn && (
+                      <details style={{ paddingLeft: '1.5rem' }} open={einzelne > 0 || undefined}>
+                        <summary className="leise">Einzelne Stationen{einzelne ? ` (${einzelne} gewählt)` : ''}</summary>
+                        {lp.stationen.map((s) => {
+                          const k = `${lp.id}/${s.id}`;
+                          return (
+                            <label key={k} className="schalter">
+                              <input type="checkbox" checked={gewaehlt.has(k)} onChange={(e) => schalte([k], e.target.checked)} />{s.titel}
+                            </label>
+                          );
+                        })}
+                      </details>
+                    )}
+                  </div>
                 );
               })}
             </div>

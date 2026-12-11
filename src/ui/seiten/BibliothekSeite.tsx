@@ -6,8 +6,10 @@ import { importiereKartenpaket, type ImportErgebnis } from '../../domain/kartenp
 import { kartenpaketText } from '../../domain/teilen';
 import { link, useRoute } from '../../router';
 import { schwerpunkt } from '../../domain/schwerpunkte';
-import { setzeDokumentSchwerpunkte } from '../../domain/schwerpunktzuordnung';
-import { SpWahl, spText } from '../komponenten/SpWahl';
+import { spText } from '../komponenten/SpWahl';
+import { ThemaZuordnen } from '../komponenten/ThemaZuordnen';
+import { dokumentThemaId } from '../../domain/module';
+import { themaLink } from './LernpfadSeite';
 import { useBreit } from '../hooks';
 import { PdfZuordnen } from '../komponenten/PdfZuordnen';
 import { BeispielKnopf } from '../komponenten/BeispielKnopf';
@@ -31,6 +33,12 @@ function paketMeldung(r: ImportErgebnis, datei: string): Meldung {
 export function BibliothekSeite() {
   const dokumente = useLiveQuery(() => db.dokumente.orderBy('dateiname').toArray(), [], []);
   const pakete = useLiveQuery(() => db.pakete.toArray(), [], []);
+  // Module und Themen: Thema (und Modul) je PDF für die Dokumentliste
+  const themen = useLiveQuery(async () => {
+    const [lps, mods] = await Promise.all([db.lernpfade.toArray(), db.module.toArray()]);
+    const modName = new Map(mods.filter((m) => !m.geloescht).map((m) => [m.id, m.titel]));
+    return new Map(lps.filter((lp) => !lp.zusammengelegtIn).map((lp) => [lp.id, { id: lp.id, titel: lp.titel, modul: lp.modulId ? modName.get(lp.modulId) : undefined }]));
+  }, [], new Map<string, { id: string; titel: string; modul?: string }>());
   const [meldungen, setMeldungen] = useState<Meldung[]>([]);
   const [ziehen, setZiehen] = useState(false);
   // Fortschritt beim Einlesen (große PDFs brauchen am iPhone einige Sekunden je Datei)
@@ -99,11 +107,6 @@ export function BibliothekSeite() {
     }
   }
 
-  async function spSpeichern() {
-    if (!spOffen) return;
-    for (const id of spOffen.ids) await setzeDokumentSchwerpunkte(db, id, spOffen.sp, new Date());
-    setSpOffen(null);
-  }
 
   function beiDrop(e: DragEvent) {
     e.preventDefault();
@@ -136,16 +139,7 @@ export function BibliothekSeite() {
         <p className="hinweis" data-testid="sp-vorwahl">Importiere ein PDF – es wird {spText(vorwahl)} „{schwerpunkt(vorwahl[0]!)!.kurztitel}“ zugeordnet.</p>
       )}
 
-      {spOffen && (
-        <div className="flaeche stapel" data-testid="sp-zuordnen">
-          <strong>Zu welchem Kompetenzschwerpunkt gehört {spOffen.namen.length === 1 ? `„${spOffen.namen[0]}“` : `diese ${spOffen.namen.length} PDFs`}?</strong>
-          <SpWahl wert={spOffen.sp} onAendern={(sp) => setSpOffen({ ...spOffen, sp })} />
-          <div className="knopf-reihe">
-            <button className="knopf primaer" onClick={() => void spSpeichern()}>Zuordnung speichern</button>
-            <button className="knopf" onClick={() => setSpOffen(null)}>Überspringen</button>
-          </div>
-        </div>
-      )}
+      {spOffen && <ThemaZuordnen key={spOffen.ids.join()} auftrag={spOffen} onFertig={() => setSpOffen(null)} />}
 
       {meldungen.map((m, i) => (
         <div key={i} className={m.art === 'fehler' ? 'hinweis' : 'flaeche'} role={m.art === 'fehler' ? 'alert' : 'status'}>
@@ -203,12 +197,22 @@ export function BibliothekSeite() {
       <h2>Dokumente</h2>
       {dokumente.length === 0 ? <p className="leise">Noch kein PDF importiert.</p> : (
         <ul className="liste gruppiert">
-          {dokumente.map((d) => (
-            <li key={d.id}>
-              <a href={link('dokument', d.id)}><strong>{d.titel}</strong></a>
-              <span className="leise"> · {d.seiten} Seiten · {d.dateiname}{d.schwerpunkte?.length ? ` · ${spText(d.schwerpunkte)}` : ''}</span>
-            </li>
-          ))}
+          {dokumente.map((d) => {
+            const thema = themen.get(dokumentThemaId(d));
+            return (
+              <li key={d.id} className="stapel" style={{ gap: '0.35rem' }}>
+                <div>
+                  <a href={link('dokument', d.id)}><strong>{d.titel}</strong></a>
+                  <span className="leise"> · {d.seiten} Seiten · {d.dateiname}{d.schwerpunkte?.length ? ` · ${spText(d.schwerpunkte)}` : ''}</span>
+                </div>
+                <div className="knopf-reihe" style={{ alignItems: 'center', justifyContent: 'space-between' }}>
+                  <span className="leise" data-testid="pdf-thema">{thema ? <>Thema: <a href={themaLink(thema.id)}>{thema.titel}</a>{thema.modul ? ` · ${thema.modul}` : ''}</> : 'Noch keinem Thema zugeordnet'}</span>
+                  <button className="knopf" aria-label={`Thema zuordnen: ${d.titel}`}
+                          onClick={() => { setSpOffen({ ids: [d.id], namen: [d.titel], sp: d.schwerpunkte ?? [] }); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>Zuordnen</button>
+                </div>
+              </li>
+            );
+          })}
         </ul>
       )}
     </section>

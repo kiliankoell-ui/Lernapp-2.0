@@ -13,8 +13,15 @@ export function HilfeSeite() {
       <p>Auf <a href={link('heute')}>Heute</a> „Lernen“ tippen. Die App zeigt fällige Wiederholungen und ein paar neue Karten.
         Antwort überlegen, aufdecken, ehrlich bewerten (Nochmal · Schwer · Gut · Leicht). Neue Karten aus Kartenpaketen, Regeln
         oder der KI kommen erst nach deiner Durchsicht in <a href={link('pruefen')}>Prüfen</a> ins Lernen.</p>
-      <p>Vor einer Unterrichtsstunde oder für ein bestimmtes Thema: Auf dem <a href={link('lernpfad')}>Lernpfad</a> bei einer Station
-        „Lernen“ tippen – dann kommen nur deren Karten (fällige, ein paar neue, dann die unsichersten).</p>
+      <p>Vor einer Unterrichtsstunde oder für ein bestimmtes Thema: Auf dem <a href={link('lernpfad')}>Lernpfad</a> bei einem Thema
+        (oder in einem Thema bei einer Station) „Lernen“ tippen – dann kommen nur dessen Karten (fällige, ein paar neue, dann die unsichersten).
+        „Heute“ mischt dagegen alle Themen.</p>
+      <h2 id="module">Module und Themen</h2>
+      <p>Auf dem <a href={link('lernpfad')}>Lernpfad</a> legst du unten Module an (z. B. „Modul 4 – Verdauung“). In einem Modul liegen Themen,
+        zu jedem Thema gehören ein oder mehrere PDFs. Nach dem PDF-Import (oder in der <a href={link('bibliothek')}>Bibliothek</a> mit „Zuordnen“)
+        wählst du Modul und Thema; „Karten vorschlagen“ legt die Karten dann in dieses Thema, die Abschnitte der PDFs werden seine Stationen.
+        Ältere Lernpfade stehen unter „Ohne Modul“: im Thema über „Thema bearbeiten“ einem Modul zuordnen, umbenennen oder mit einem anderen
+        Thema zusammenlegen – dein Lernstand bleibt dabei erhalten. Für eine Prüfung wählst du ganze Themen oder ein ganzes Modul als Stoff.</p>
       <p>Mit „Antwort tippen“ schreibst du deine Antwort erst auf; nach dem Aufdecken vergleicht die App sie mit der richtigen Antwort und schlägt bei Übereinstimmung „Gut“ vor.</p>
       <p>„Vorlesen“ beim Lernen liest die Karte mit der Stimme deines Geräts vor (nach dem Aufdecken mit Antwort) – gut für unterwegs.
         Der Knopf erscheint nur, wenn das Gerät eine deutsche Stimme mitbringt; der Text verlässt das Gerät nicht.

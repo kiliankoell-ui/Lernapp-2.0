@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { dokumentThemaId } from './module';
 import type { LernDb } from '../db/db';
 import type { Dokument, Karte, Lernpfad } from '../db/typen';
 import { jsonAus, rufeKi, type FetchFn } from './ki';
@@ -110,7 +111,7 @@ export async function kiFaelleVorschlagen(
   if (!erg.ok) return { ...bericht, fehler: erg.meldung };
   const { faelle, verworfen, punkteVerworfen } = pruefeKiFaelle(jsonAus(erg.text), quelltext, seiten.map((s) => s.seite));
   bericht.verworfen = verworfen; bericht.punkteVerworfen = punkteVerworfen;
-  const lernpfadId = `regel/${dokument.id}`;
+  const lernpfadId = dokumentThemaId(dokument);
   const zeit = jetzt.toISOString();
   await d.transaction('rw', d.karten, d.lernpfade, async () => {
     const lernpfad: Lernpfad = (await d.lernpfade.get(lernpfadId)) ?? { id: lernpfadId, titel: dokument.titel, schwerpunkte: [...(dokument.schwerpunkte ?? [])], stationen: [] };

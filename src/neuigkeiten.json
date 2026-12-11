@@ -2,6 +2,17 @@
   "hinweis": "Neueste Version zuerst. Ein Eintrag mit \"datum\": null sammelt Änderungen, die noch nicht veröffentlicht sind. Beim Veröffentlichen: Datum eintragen, GitHub-Release v<version> anlegen (siehe docs/VEROEFFENTLICHEN.md).",
   "versionen": [
     {
+      "version": "1.2.0",
+      "datum": null,
+      "punkte": [
+        "Module und Themen: Auf „Lernpfad“ ordnest du deine Themen nach Modulen. Zu jedem Thema gehören ein oder mehrere PDFs, ihre Abschnitte werden die Stationen.",
+        "Nach dem PDF-Import (oder in der Bibliothek mit „Zuordnen“) wählst du Modul und Thema; „Karten vorschlagen“ legt die Karten dann in dieses Thema.",
+        "Ein Thema gezielt lernen: „Lernen“ beim Thema auf „Lernpfad“. „Heute“ mischt weiter alle Themen.",
+        "Prüfungen: Als Stoff wählst du ganze Themen oder ein ganzes Modul (auch später hinzukommende PDFs zählen mit). Kompetenzschwerpunkte sind nur noch eine Zusatzauswahl.",
+        "Bisherige Lernpfade stehen unter „Ohne Modul“. Im Thema unter „Thema bearbeiten“ kannst du sie einem Modul zuordnen, umbenennen oder mit einem anderen Thema zusammenlegen – dein Lernstand bleibt erhalten."
+      ]
+    },
+    {
       "version": "1.1.0",
       "datum": "2026-12-11",
       "punkte": [

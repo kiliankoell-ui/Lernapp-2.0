@@ -9,7 +9,7 @@ const prozent = (a: number | null) => (a === null ? '–' : `${Math.round(a * 10
 
 /** „Ausbildung“ (Phase 3, M18): 8 Kompetenzschwerpunkte als Gerüst, gruppiert nach Prüfungsteil. */
 export function AusbildungSeite() {
-  const lernpfade = useLiveQuery(() => db.lernpfade.toArray(), []);
+  const lernpfade = useLiveQuery(() => db.lernpfade.filter((lp) => !lp.zusammengelegtIn).toArray(), []);
   const karten = useLiveQuery(() => db.karten.toArray(), []);
   const zustaende = useFsrsZustaende();
   if (!lernpfade || !karten || !zustaende) return <section><h1>Ausbildung</h1></section>;
@@ -52,7 +52,7 @@ export function AusbildungSeite() {
 /** Detail eines SP: Langtitel, Lernpfade/Stationen zuordnen. */
 export function SchwerpunktSeite({ nr }: { nr: number }) {
   const sp = schwerpunkt(nr);
-  const lernpfade = useLiveQuery(() => db.lernpfade.toArray(), []);
+  const lernpfade = useLiveQuery(() => db.lernpfade.filter((lp) => !lp.zusammengelegtIn).toArray(), []);
   if (!sp) return <section><h1>Unbekannter Kompetenzschwerpunkt</h1><a href={link('ausbildung')}>Zur Ausbildung</a></section>;
   const jetzt = () => new Date();
 

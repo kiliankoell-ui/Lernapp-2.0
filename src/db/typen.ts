@@ -19,6 +19,20 @@ export interface Dokument {
   herkunft: 'schule' | 'haus' | 'eigen';
   /** Phase 3: Kompetenzschwerpunkte (1–8), beim PDF-Import gewählt; der Lernpfad des Dokuments übernimmt sie */
   schwerpunkte?: number[];
+  /** Module und Themen (2026-12-11): Thema (= Lernpfad), in das Regel- und KI-Vorschläge dieses PDFs kommen.
+   *  Ohne Angabe wie bisher `regel/<id>`. */
+  lernpfadId?: string;
+}
+
+/** Module und Themen (2026-12-11, Kilian): ein Modul fasst Themen (= Lernpfade) zusammen, z. B. „Modul 4 – Verdauung“. */
+export interface Modul {
+  id: string;
+  titel: string;
+  /** Kompetenzschwerpunkte; beim Ändern auf die Themen des Moduls übertragen */
+  schwerpunkte?: number[];
+  geaendertAm: string;
+  /** Gelöscht-Markierung, damit das Löschen den Abgleich übersteht */
+  geloescht?: boolean;
 }
 
 export interface Station {
@@ -37,6 +51,12 @@ export interface Lernpfad {
   stationen: Station[];
   /** Phase 3: letzte Änderung (SP-Zuordnung), damit beim Abgleich die jüngere gewinnt */
   geaendertAm?: string;
+  /** Module und Themen: Modul, zu dem dieses Thema gehört (ohne = „Ohne Modul“) */
+  modulId?: string;
+  /** Von Hand umbenannt – ein erneuter Paket-Import überschreibt den Titel nicht */
+  eigenerTitel?: boolean;
+  /** In ein anderes Thema verschoben (zusammengelegt); bleibt nur für den Abgleich stehen und wird ausgeblendet */
+  zusammengelegtIn?: string;
 }
 
 export interface Karte {
@@ -200,6 +220,8 @@ export interface Pruefung {
   stationIds: string[];
   /** Phase 3: Stoff zusätzlich alle Stationen dieser Kompetenzschwerpunkte (auch später hinzukommende) */
   schwerpunkte?: number[];
+  /** Module und Themen: ganze Themen (Lernpfad-IDs) als Stoff, auch später hinzukommende Stationen */
+  themen?: string[];
   /** Phase 3: Klausur 1–3 der schriftlichen staatlichen Prüfung */
   klausur?: 1 | 2 | 3;
   ergebnis?: string;

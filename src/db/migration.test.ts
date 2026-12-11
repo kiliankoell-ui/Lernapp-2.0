@@ -20,7 +20,8 @@ describe('Migration Phase 1 → Phase 2', () => {
 
     const neu = new LernDb(name);
     await neu.open();
-    expect(neu.verno).toBe(3);
+    expect(neu.verno).toBe(4);
+    expect(await neu.module.count()).toBe(0);
     expect(await neu.karten.get('p/k1')).toMatchObject({ vorne: 'v', status: 'geprueft' });
     expect(await neu.lernereignisse.count()).toBe(1);
     expect(await neu.karten.where({ lernpfadId: 'lp', stationId: 's' }).count()).toBe(1);
@@ -60,7 +61,8 @@ describe('Migration Phase 2 → Phase 3', () => {
 
     const neu = new LernDb(name);
     await neu.open();
-    expect(neu.verno).toBe(3);
+    expect(neu.verno).toBe(4);
+    expect(await neu.module.count()).toBe(0);
     expect(await neu.lernpfade.get('lp')).toMatchObject({ schwerpunkte: ['Verdauung'] });
     expect(await neu.karten.get('k1')).toMatchObject({ typ: 'bildverdecken', schwaeche: true });
     expect(await neu.seitentexte.get('d#1')).toMatchObject({ kiAusgewertet: true });

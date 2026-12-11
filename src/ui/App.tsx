@@ -7,7 +7,7 @@ import { Navigation } from './Navigation';
 import { HeuteSeite } from './seiten/HeuteSeite';
 import { LernenSeite } from './seiten/LernenSeite';
 import { PruefenSeite } from './seiten/PruefenSeite';
-import { LernpfadSeite } from './seiten/LernpfadSeite';
+import { LernpfadSeite, ThemaSeite } from './seiten/LernpfadSeite';
 import { BibliothekSeite } from './seiten/BibliothekSeite';
 import { MehrSeite } from './seiten/MehrSeite';
 import { link } from '../router';
@@ -49,9 +49,10 @@ export function App() {
   const [seite, param] = route.pfad;
   let inhalt;
   switch (seite) {
-    case 'lernen': inhalt = <LernenSeite key={(route.query.get('modus') ?? '') + (route.query.get('station') ?? '')} modus={route.query.get('modus')} station={route.query.get('station')} />; break;
+    case 'lernen': inhalt = <LernenSeite key={(route.query.get('modus') ?? '') + (route.query.get('station') ?? '') + (route.query.get('thema') ?? '')} modus={route.query.get('modus')} station={route.query.get('station')} thema={route.query.get('thema')} />; break;
     case 'pruefen': inhalt = <PruefenSeite />; break;
     case 'lernpfad': inhalt = <LernpfadSeite />; break;
+    case 'thema': inhalt = <ThemaSeite key={route.query.get('id') ?? ''} id={route.query.get('id') ?? ''} />; break;
     case 'bibliothek': inhalt = <BibliothekSeite />; break;
     case 'einstellungen': inhalt = <EinstellungenSeite />; break;
     case 'dokument': inhalt = <DokumentSeite id={param ?? ''} seite={Number(route.query.get('seite') ?? 1)} suche={route.query.get('suche')} />; break;
