@@ -13,15 +13,14 @@ Unveröffentlichte Punkte zeigt die App nicht.
 
 1. In `src/neuigkeiten.json` beim obersten Eintrag das Datum setzen (`"datum": "JJJJ-MM-TT"`), Punkte noch einmal lesen.
    Commit + Merge nach `main` (veröffentlicht noch nichts).
-2. GitHub-Release anlegen: Tag `v<version>` auf dem Merge-Commit, Titel „Version <version>“, Text =
-   `node scripts/release.mjs notiz v<version>` (dieselben Punkte wie in der App).
-3. Veröffentlichen: GitHub › Actions › **Deploy (GitHub Pages)** › **Run workflow** › Tag eintragen (z. B. `v1.1.0`).
-   Der Lauf prüft zuerst, dass die Version oben in `src/neuigkeiten.json` steht und ein Datum hat, dann Tests und Build.
-4. Nach ~5 Minuten zeigen die Geräte „Neue Version verfügbar · Neu laden“ (oder Einstellungen › Gerät › „Nach Updates suchen“).
+2. Veröffentlichen: GitHub › Actions › **Deploy (GitHub Pages)** › **Run workflow** › Version eintragen (z. B. `1.1.0`).
+   Der Lauf prüft, dass die Version oben in `src/neuigkeiten.json` steht und ein Datum hat, baut und testet `main`,
+   veröffentlicht und legt danach selbst Tag `v1.1.0` und den GitHub-Release mit denselben Punkten an.
+3. Nach ~5 Minuten zeigen die Geräte „Neue Version verfügbar · Neu laden“ (oder Einstellungen › Gerät › „Nach Updates suchen“).
    Nach dem Neuladen steht auf „Heute“ einmal **„Neu in Version …“** mit den Punkten; alle Versionen unter
    Einstellungen › Gerät › „Was ist neu“.
 
-Zurück auf eine ältere Version: Schritt 3 mit dem älteren Tag (die Neuigkeiten-Karte erscheint dann nicht).
+Zurück auf eine ältere Version: Schritt 2 mit der älteren Version (der Lauf baut dann genau deren Tag; die Neuigkeiten-Karte erscheint dann nicht).
 
 ## Versionsnummern
 

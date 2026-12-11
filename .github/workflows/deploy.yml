@@ -1,14 +1,15 @@
 name: Deploy (GitHub Pages)
 
 # Veröffentlicht nur den Programmcode (dist/). Lerninhalte liegen nie im Repository.
-# Nur auf ausdrückliche Freigabe (Kilian, 2026-12-11): Start von Hand (Actions › Deploy › Run workflow) mit dem Tag
-# eines GitHub-Release, z. B. v1.1.0. Ein Merge nach main veröffentlicht NICHTS. Ablauf: docs/VEROEFFENTLICHEN.md
-# (Kein Auslöser „release“: der Lauf hinge dann am Tag, und die Pages-Umgebung erlaubt oft nur main.)
+# Nur auf ausdrückliche Freigabe (Kilian, 2026-12-11): Start von Hand (Actions › Deploy › Run workflow) mit der Version,
+# z. B. 1.1.0. Ein Merge nach main veröffentlicht NICHTS. Ablauf: docs/VEROEFFENTLICHEN.md
+# - Gibt es den Tag v<version> schon, wird genau dieser Stand gebaut (erneut veröffentlichen / zurück auf eine ältere Version).
+# - Sonst wird main gebaut; danach legt der Lauf Tag und GitHub-Release mit den Punkten aus src/neuigkeiten.json an.
 on:
   workflow_dispatch:
     inputs:
-      tag:
-        description: 'Version, die veröffentlicht werden soll (z. B. v1.1.0)'
+      version:
+        description: 'Version, die veröffentlicht werden soll (z. B. 1.1.0)'
         required: true
 
 permissions:
@@ -18,21 +19,38 @@ permissions:
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+      neu: ${{ steps.tag.outputs.neu }}
+      sha: ${{ steps.tag.outputs.sha }}
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.tag }}
+          fetch-depth: 0
+      - id: tag
+        name: Version und Stand bestimmen
+        env:
+          EINGABE: ${{ inputs.version }}
+        run: |
+          tag="v${EINGABE#v}"
+          if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
+            git checkout -q "$tag"; echo "neu=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "neu=true" >> "$GITHUB_OUTPUT"
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - name: Version passt zu src/neuigkeiten.json
+        run: node scripts/release.mjs pruefen "${{ steps.tag.outputs.tag }}"
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-      - name: Version passt zu src/neuigkeiten.json
-        run: node scripts/release.mjs pruefen "${{ inputs.tag }}"
       - run: npm ci
       - run: npm run lint
       - run: npm test
@@ -50,3 +68,22 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+  release:
+    needs: [build, deploy]
+    if: needs.build.outputs.neu == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.build.outputs.sha }}
+      - name: Tag und GitHub-Release mit den Neuigkeiten anlegen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.build.outputs.tag }}
+          SHA: ${{ needs.build.outputs.sha }}
+        run: |
+          node scripts/release.mjs notiz "$TAG" > notiz.md
+          printf '\n\nAlle Versionen auch in der App: Mehr › Einstellungen › Gerät › „Was ist neu“.\n' >> notiz.md
+          gh release create "$TAG" --target "$SHA" --title "Version ${TAG#v}" --notes-file notiz.md
