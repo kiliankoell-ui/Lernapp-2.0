@@ -570,6 +570,17 @@ e2e/           Playwright-Tests
     Brandschutzordnung, Notfall-Kommunikation; SP 8: Reinigung/Desinfektion/Sterilisation, Asepsis/Antisepsis, chirurgische Händedesinfektion),
     `WISSEN_STAND = '2026-12-11.1'`.
 
+- **Veröffentlichen nur mit Freigabe** (Kilian, 2026-12-11: „Konstantin arbeitet jetzt in der App“): `deploy.yml` läuft nur von
+  Hand (`workflow_dispatch` mit Tag `v<version>`), **nicht** mehr bei Push auf `main`; kein Auslöser `release` (Pages-Umgebung
+  erlaubt evtl. nur `main`). Der Lauf baut den Tag und prüft mit `scripts/release.mjs pruefen`, dass die Version oben in
+  `src/neuigkeiten.json` steht und ein Datum hat. Jede für Nutzer sichtbare Änderung bekommt einen Punkt im obersten Eintrag
+  (`datum: null` = unveröffentlicht, in der App unsichtbar). Die App zeigt nach einem Update einmal „Neu in Version …“ auf „Heute“
+  (`meta.neuigkeitenGesehen`, lokal; erster Start merkt die Version still), alle Versionen unter `#/neuigkeiten`
+  (Einstellungen › Gerät › „Was ist neu“). Version 1.0.0 = Stand 2026-12-11. Ablauf: `docs/VEROEFFENTLICHEN.md`.
+  **Nie ohne Kilians ausdrückliches Wort veröffentlichen.**
+- **Vorlesen am iPad** (2026-12-11, Befund): Stimmen werden einige Sekunden nachgefragt (iOS meldet sie verzögert, oft ohne
+  `voiceschanged`); kein `cancel()` direkt vor `speak()` (iOS-Safari verschluckt das Vorlesen sonst), Äußerung bleibt referenziert.
+
 ## Meilensteine (Bauauftrag §9)
 
 | Nr. | Inhalt | Fertig, wenn | Stand |

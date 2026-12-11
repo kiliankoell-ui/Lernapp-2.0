@@ -109,7 +109,7 @@ function Auswahl({ karte, aufgedeckt, onErgebnis, durchgang }: Props) {
           const klasse = aufgedeckt ? (istRichtig ? ' richtig' : gew ? ' falsch' : '') : gew ? ' gewaehlt' : '';
           return (
             <button key={i} className={'knopf option' + klasse} aria-pressed={gew} onClick={() => tippe(i)} disabled={aufgedeckt && !gew && !istRichtig}>
-              {aufgedeckt ? (istRichtig ? '✓ ' : gew ? '✗ ' : '') : ''}{o}
+              {o}
             </button>
           );
         })}
@@ -139,9 +139,9 @@ function Reihenfolge({ karte, aufgedeckt, onErgebnis, durchgang }: Props) {
           const ok = elemente[pos] === elemente[i];
           return (
             <li key={i}>
-              <button className={'knopf option' + (aufgedeckt ? (ok ? ' richtig' : ' falsch') : ' gewaehlt')}
+              <button className={'knopf option' + (aufgedeckt ? (ok ? ' richtig' : ' falsch') : ' gesetzt')}
                       onClick={() => !aufgedeckt && setAntwort((a) => a.filter((x) => x !== i))} aria-label={`${elemente[i]} entfernen`}>
-                {aufgedeckt ? (ok ? '✓ ' : '✗ ') : ''}{elemente[i]}
+                {elemente[i]}
               </button>
             </li>
           );

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { waehleStimme } from '../../domain/vorlesen';
 
 // Vorlesen (2026-12-11): Sprachausgabe des Browsers, nur mit einer deutschen Stimme, die auf dem Gerät liegt
@@ -17,7 +17,13 @@ export function useStimme(): SpeechSynthesisVoice | null {
     const laden = () => setStimme(waehleStimme(s.getVoices()));
     laden();
     s.addEventListener?.('voiceschanged', laden);
-    return () => s.removeEventListener?.('voiceschanged', laden);
+    // iPadOS/iOS melden die Stimmen oft verzögert und ohne „voiceschanged“ – einige Sekunden nachfragen.
+    let versuche = 0;
+    const takt = setInterval(() => {
+      laden();
+      if (++versuche >= 20 || waehleStimme(s.getVoices())) clearInterval(takt);
+    }, 250);
+    return () => { clearInterval(takt); s.removeEventListener?.('voiceschanged', laden); };
   }, []);
   return stimme;
 }
@@ -26,15 +32,20 @@ export function useStimme(): SpeechSynthesisVoice | null {
 export function VorlesenKnopf({ text }: { text: string }) {
   const stimme = useStimme();
   const [spricht, setSpricht] = useState(false);
-  useEffect(() => () => { synth()?.cancel(); setSpricht(false); }, [text]);
+  // Safari räumt eine Äußerung sonst evtl. vor dem Ende weg (dann kein „onend“ und teils gar kein Ton).
+  const aeusserung = useRef<SpeechSynthesisUtterance | null>(null);
+  useEffect(() => () => { const s = synth(); if (s?.speaking || s?.pending) s.cancel(); setSpricht(false); }, [text]);
   if (!stimme) return null;
 
   function umschalten() {
     const s = synth();
     if (!s || !stimme) return;
     if (spricht) { s.cancel(); setSpricht(false); return; }
-    s.cancel();
+    // Kein cancel() direkt vor speak(): iOS-Safari verschluckt das Vorlesen dann.
+    if (s.speaking || s.pending) s.cancel();
+    if (s.paused) s.resume();
     const u = new SpeechSynthesisUtterance(text);
+    aeusserung.current = u;
     u.voice = stimme;
     u.lang = stimme.lang;
     u.rate = 0.95;

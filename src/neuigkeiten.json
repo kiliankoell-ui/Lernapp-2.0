@@ -1,0 +1,28 @@
+{
+  "hinweis": "Neueste Version zuerst. Ein Eintrag mit \"datum\": null sammelt Änderungen, die noch nicht veröffentlicht sind. Beim Veröffentlichen: Datum eintragen, GitHub-Release v<version> anlegen (siehe docs/VEROEFFENTLICHEN.md).",
+  "versionen": [
+    {
+      "version": "1.1.0",
+      "datum": "2026-12-11",
+      "punkte": [
+        "„Was ist neu“: Nach einem Update zeigt die App auf „Heute“ einmal, was sich geändert hat. Alle Versionen stehen unter Mehr › Einstellungen › Gerät › „Was ist neu“.",
+        "Vorlesen klappt jetzt auch am iPad und iPhone (die Stimme wird zuverlässiger gefunden). Kein Ton? Lautlos-Modus ausschalten.",
+        "Gewählte Antworten sind beim Lernen und in der Probeklausur jetzt deutlich markiert (blau mit Häkchen), auch im Dunkelmodus; nach dem Auflösen grün ✓ bzw. rot ✗."
+      ]
+    },
+    {
+      "version": "1.0.0",
+      "datum": "2026-12-11",
+      "punkte": [
+        "Erste Version für die Lerngruppe.",
+        "Schnellerer Start: selten genutzte Seiten und die PDF-Anzeige laden erst bei Bedarf – offline bleibt alles verfügbar.",
+        "Lernkalender auf „Erfolge“: deine Lerntage der letzten 26 Wochen.",
+        "Vorlesen beim Lernen (nur mit einer deutschen Stimme auf dem Gerät).",
+        "Station gezielt lernen: Knopf „Lernen“ je Station auf dem Lernpfad.",
+        "Tägliche Erinnerung als Termin für deine Kalender-App (Einstellungen › Lernen).",
+        "„Antwort tippen“ auch ohne KI: die App vergleicht deine Antwort mit der richtigen.",
+        "10 neue Wissenskarten zu SP 2, 7 und 8."
+      ]
+    }
+  ]
+}

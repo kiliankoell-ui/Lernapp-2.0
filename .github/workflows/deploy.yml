@@ -1,10 +1,15 @@
 name: Deploy (GitHub Pages)
 
 # Veröffentlicht nur den Programmcode (dist/). Lerninhalte liegen nie im Repository.
+# Nur auf ausdrückliche Freigabe (Kilian, 2026-12-11): Start von Hand (Actions › Deploy › Run workflow) mit dem Tag
+# eines GitHub-Release, z. B. v1.1.0. Ein Merge nach main veröffentlicht NICHTS. Ablauf: docs/VEROEFFENTLICHEN.md
+# (Kein Auslöser „release“: der Lauf hinge dann am Tag, und die Pages-Umgebung erlaubt oft nur main.)
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Version, die veröffentlicht werden soll (z. B. v1.1.0)'
+        required: true
 
 permissions:
   contents: read
@@ -20,10 +25,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
+      - name: Version passt zu src/neuigkeiten.json
+        run: node scripts/release.mjs pruefen "${{ inputs.tag }}"
       - run: npm ci
       - run: npm run lint
       - run: npm test

@@ -22,7 +22,7 @@ describe('LernKarte (Auswahl)', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Eiweiß denaturieren' }));
     rerender(<LernKarte karte={mc} aufgedeckt durchgang={1} onErgebnis={onErgebnis} />);
     expect(onErgebnis).toHaveBeenCalledWith(true);
-    expect(screen.getByRole('button', { name: '✓ Keime abtöten' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Keime abtöten' })).toHaveClass('richtig');
   });
 
   it('meldet falsch bei unvollständiger Auswahl', async () => {
@@ -31,7 +31,7 @@ describe('LernKarte (Auswahl)', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Fett emulgieren' }));
     rerender(<LernKarte karte={mc} aufgedeckt durchgang={1} onErgebnis={onErgebnis} />);
     expect(onErgebnis).toHaveBeenCalledWith(false);
-    expect(screen.getByRole('button', { name: '✗ Fett emulgieren' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Fett emulgieren' })).toHaveClass('falsch');
   });
 });
 

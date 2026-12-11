@@ -1,3 +1,4 @@
+import { NeuigkeitenSeite } from './komponenten/Neuigkeiten';
 import { lazy, Suspense, useEffect } from 'react';
 import { useRoute } from '../router';
 import { useEinstellungen } from './hooks';
@@ -70,6 +71,7 @@ export function App() {
     case 'praxis': inhalt = <PraxisSeite key={route.query.toString()} pruefungId={route.query.get('pruefung')} teil={route.query.get('teil')} />; break;
     case 'ablaufplan': inhalt = <AblaufplanSeite key={route.pfad.join('/') + route.query.toString()} id={param ?? 'neu'} art={route.query.get('art')} unter={route.pfad[2]} pruefungId={route.query.get('pruefung')} gespeichert={route.query.has('gespeichert')} />; break;
     case 'hilfe': inhalt = <HilfeSeite />; break;
+    case 'neuigkeiten': inhalt = <NeuigkeitenSeite />; break;
     case 'erfolge': inhalt = <ErfolgeSeite />; break;
     case 'verwechslungen': inhalt = <VerwechslungenSeite />; break;
     case 'ausbildung': inhalt = param ? <SchwerpunktSeite nr={Number(param)} /> : <AusbildungSeite />; break;
