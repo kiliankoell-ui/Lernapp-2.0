@@ -15,9 +15,18 @@ test('Modul anlegen, Thema zuordnen, gezielt lernen und als Prüfungsstoff wähl
   await nimmAlleAn(page);
 
   await page.goto('./#/lernpfad');
-  await page.getByLabel('Neues Modul').fill('Modul 4 – Verdauung');
+  await page.getByLabel('Neues Modul').fill('Modul 4');
   await page.getByRole('button', { name: 'Modul anlegen' }).click();
+  await expect(page.getByRole('heading', { name: 'Modul 4' })).toBeVisible();
+  // Umbenennen direkt am Namen (Befund Kilian 2026-12-11)
+  await page.getByRole('button', { name: 'Modul umbenennen: Modul 4' }).click();
+  await expect(page.getByTestId('modul-umbenennen').getByLabel('Name des Moduls')).toHaveValue('Modul 4');
+  await page.getByTestId('modul-umbenennen').getByLabel('Name des Moduls').fill('Modul 4 – Verdauung');
+  await page.getByRole('button', { name: 'Namen speichern' }).click();
   await expect(page.getByRole('heading', { name: 'Modul 4 – Verdauung' })).toBeVisible();
+  await page.getByRole('button', { name: 'Modul umbenennen: Modul 4 – Verdauung' }).click();
+  await expect(page.getByTestId('modul-umbenennen').getByLabel('Name des Moduls')).toHaveValue('Modul 4 – Verdauung');
+  await page.getByRole('button', { name: 'Abbrechen' }).click();
   await expect(page.getByText('Noch kein Thema in diesem Modul.')).toBeVisible();
 
   // Thema dem Modul zuordnen
@@ -34,7 +43,7 @@ test('Modul anlegen, Thema zuordnen, gezielt lernen und als Prüfungsstoff wähl
   const modul = page.getByTestId('modul').filter({ hasText: 'Modul 4 – Verdauung' });
   await expect(modul.getByTestId('thema')).toContainText('Verdauungstrakt – Beispiel');
   await expect(page.getByRole('heading', { name: 'Ohne Modul' })).toHaveCount(0);
-  await page.getByText('Modul bearbeiten').click();
+  await page.getByText(/^Modul bearbeiten/).click();
   expect(await zuKlein(page)).toEqual([]);
   expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()).violations.map((v) => v.id)).toEqual([]);
 

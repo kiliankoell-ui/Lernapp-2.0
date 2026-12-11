@@ -58,7 +58,7 @@ export function LernpfadSeite() {
       )}
       {gruppen.map((g) => (
         <div key={g.modul?.id ?? 'ohne'} className="stapel" data-testid="modul">
-          {!nurOhneModul && <h2 style={{ marginBottom: 0 }}>{g.modul?.titel ?? 'Ohne Modul'}</h2>}
+          {g.modul ? <ModulKopf modul={g.modul} /> : !nurOhneModul && <h2 style={{ marginBottom: 0 }}>Ohne Modul</h2>}
           {g.modul?.schwerpunkte?.length ? <p className="leise" style={{ margin: 0 }}>{spText(g.modul.schwerpunkte)}</p> : null}
           {g.themen.length === 0 && <p className="leise" style={{ margin: 0 }}>Noch kein Thema in diesem Modul.</p>}
           {g.themen.length > 0 && (
@@ -88,11 +88,43 @@ export function LernpfadSeite() {
               })}
             </ul>
           )}
-          {g.modul && <ModulBearbeiten modul={g.modul} />}
+          {g.modul && <ModulBearbeiten key={g.modul.id + g.modul.geaendertAm} modul={g.modul} />}
         </div>
       ))}
       <ModuleAnlegen />
     </section>
+  );
+}
+
+/** Modulname mit „Umbenennen“ direkt daneben (2026-12-11, Kilian: Name ließ sich nach dem Anlegen nicht finden/ändern) */
+function ModulKopf({ modul }: { modul: Modul }) {
+  const [bearbeiten, setBearbeiten] = useState(false);
+  const [titel, setTitel] = useState(modul.titel);
+  if (!bearbeiten) {
+    return (
+      <div className="knopf-reihe" style={{ alignItems: 'center', justifyContent: 'space-between' }}>
+        <h2 style={{ margin: 0 }}>{modul.titel}</h2>
+        <button className="knopf" type="button" aria-label={`Modul umbenennen: ${modul.titel}`}
+                onClick={() => { setTitel(modul.titel); setBearbeiten(true); }}>Umbenennen</button>
+      </div>
+    );
+  }
+  return (
+    <form className="stapel" data-testid="modul-umbenennen" onSubmit={async (e) => {
+      e.preventDefault();
+      if (!titel.trim()) return;
+      await aendereModul(db, modul.id, { titel }, new Date());
+      setBearbeiten(false);
+    }}>
+      <label className="beschriftung">Name des Moduls
+        <input type="text" value={titel} autoFocus onChange={(e) => setTitel(e.target.value)}
+               onKeyDown={(e) => { if (e.key === 'Escape') setBearbeiten(false); }} />
+      </label>
+      <div className="knopf-reihe">
+        <button className="knopf primaer" type="submit" disabled={!titel.trim()}>Namen speichern</button>
+        <button className="knopf" type="button" onClick={() => setBearbeiten(false)}>Abbrechen</button>
+      </div>
+    </form>
   );
 }
 
@@ -102,7 +134,7 @@ function ModulBearbeiten({ modul }: { modul: Modul }) {
   const [thema, setThema] = useState('');
   return (
     <details className="flaeche" data-testid="modul-bearbeiten">
-      <summary>Modul bearbeiten</summary>
+      <summary>Modul bearbeiten (Name, Schwerpunkte, neues Thema)</summary>
       <form className="stapel" onSubmit={(e) => { e.preventDefault(); void aendereModul(db, modul.id, { titel, schwerpunkte: sp }, new Date()); }}>
         <label className="beschriftung">Name des Moduls
           <input type="text" value={titel} onChange={(e) => setTitel(e.target.value)} />
@@ -115,14 +147,14 @@ function ModulBearbeiten({ modul }: { modul: Modul }) {
           }}>Modul löschen</button>
         </div>
       </form>
-      <form className="knopf-reihe" style={{ alignItems: 'end', marginTop: '0.75rem' }} onSubmit={async (e) => {
+      <form className="stapel" style={{ marginTop: '0.75rem' }} onSubmit={async (e) => {
         e.preventDefault();
         if (!thema.trim()) return;
         const lp = await legeThemaAn(db, thema, modul.id, new Date());
         setThema('');
         navigiere(themaLink(lp.id));
       }}>
-        <label className="beschriftung" style={{ flex: 1 }}>Neues Thema in diesem Modul
+        <label className="beschriftung">Neues Thema in diesem Modul
           <input type="text" value={thema} onChange={(e) => setThema(e.target.value)} placeholder="z. B. Magen" />
         </label>
         <button className="knopf" type="submit">Thema anlegen</button>
@@ -141,12 +173,10 @@ function ModuleAnlegen() {
       <strong>Module</strong>
       <p className="leise" style={{ margin: 0 }}>Ordne deine Themen nach Modulen, z. B. „Modul 4 – Verdauung“. In einem Modul liegen mehrere Themen,
         zu jedem Thema gehören ein oder mehrere PDFs. „Heute“ lernt weiter alles gemischt; hier lernst du ein Thema gezielt.</p>
-      <div className="knopf-reihe" style={{ alignItems: 'end' }}>
-        <label className="beschriftung" style={{ flex: 1 }}>Neues Modul
-          <input type="text" value={titel} onChange={(e) => setTitel(e.target.value)} placeholder="z. B. Modul 4 – Verdauung" />
-        </label>
-        <button className="knopf" type="submit">Modul anlegen</button>
-      </div>
+      <label className="beschriftung">Neues Modul
+        <input type="text" value={titel} onChange={(e) => setTitel(e.target.value)} placeholder="z. B. Modul 4 – Verdauung" />
+      </label>
+      <button className="knopf" type="submit">Modul anlegen</button>
     </form>
   );
 }

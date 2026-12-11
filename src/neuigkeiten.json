@@ -2,6 +2,13 @@
   "hinweis": "Neueste Version zuerst. Ein Eintrag mit \"datum\": null sammelt Änderungen, die noch nicht veröffentlicht sind. Beim Veröffentlichen: Datum eintragen, GitHub-Release v<version> anlegen (siehe docs/VEROEFFENTLICHEN.md).",
   "versionen": [
     {
+      "version": "1.2.1",
+      "datum": null,
+      "punkte": [
+        "Module umbenennen: Neben jedem Modulnamen auf „Lernpfad“ steht jetzt „Umbenennen“."
+      ]
+    },
+    {
       "version": "1.2.0",
       "datum": "2026-12-11",
       "punkte": [
