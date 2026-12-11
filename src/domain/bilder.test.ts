@@ -88,5 +88,37 @@ describe('Bild-Verdecken', () => {
       expect((await b.fsrs.get(`${r.karte.id}#o2`))).toBeDefined();
       expect(await importiereLernstand(b, exp.bytes)).toMatchObject({ ok: true, bilderNeu: 0, kartenNeu: 0, ereignisseNeu: 0 });
     });
+
+    it('Bild auf einer normalen Lernkarte: Editor, Kartenpaket, Teilen, Lernstand (2026-12-11)', async () => {
+      const bild = await speichereBild(a, { ...ausDatenUrl(PNG)!, breite: 1, hoehe: 1 }, T, 'bild-k');
+      const basis = { lernpfadId: 'eigene', stationId: 'allgemein', quelle: { dokumentDateiname: '', seiten: [] } };
+      // Bild bleibt bei basic erhalten; Rechtecke/Modus fallen weg; bildHinten nur mit Bild
+      const r = await erstelleKarte(a, { ...basis, typ: 'basic', vorne: 'Was zeigt das Bild?', hinten: 'Eine Testdrüse', bildId: bild.id, bildHinten: true,
+        verdeckungen: DREI, modus: 'alle' }, T);
+      if (!r.ok) throw new Error(r.fehler.join());
+      expect(r.karte).toMatchObject({ bildId: 'bild-k', bildHinten: true });
+      expect(r.karte.verdeckungen).toBeUndefined();
+      expect(r.karte.modus).toBeUndefined();
+      const ohne = await erstelleKarte(a, { ...basis, typ: 'cloze', vorne: 'Die {{c1::Kapsel}}', bildHinten: true }, T);
+      expect(ohne.ok && ohne.karte.bildHinten).toBe(undefined);
+
+      // Kartenpaket: optionales Bild bei jedem Typ
+      const p = beispielPaket();
+      p.karten.push({ id: 'k-bild', station: 'magen', typ: 'basic', vorne: 'Was ist abgebildet?', hinten: 'Testdrüse', bild: PNG, bildHinten: true, quelle: { seiten: [12] } });
+      const imp = await importiereKartenpaket(JSON.stringify(p), b, T);
+      expect(imp).toMatchObject({ ok: true, neu: 13 });
+      expect(await b.karten.get('beispiel-gi/k-bild')).toMatchObject({ bildId: 'beispiel-gi/bild/k-bild', bildHinten: true });
+      expect(await b.bilder.get('beispiel-gi/bild/k-bild')).toBeTruthy();
+      p.karten[12].bild = 'data:text/plain;base64,AAAA';
+      expect(await importiereKartenpaket(JSON.stringify(p), b, T)).toMatchObject({ ok: false });
+
+      // Lernstand trägt bildHinten und das Bild
+      const exp = await exportiereLernstand(a, { mitPdfs: false, jetzt: T });
+      expect(Object.keys(unzipSync(exp.bytes))).toContain('bilder/bild-k.png');
+      const c = await frischeDb();
+      expect(await importiereLernstand(c, exp.bytes)).toMatchObject({ ok: true, bilderNeu: 1 });
+      expect(await c.karten.get(r.karte.id)).toMatchObject({ bildId: 'bild-k', bildHinten: true });
+      await c.delete();
+    });
   });
 });

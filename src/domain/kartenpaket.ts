@@ -30,6 +30,9 @@ const basisKarte = {
   hintergrund: z.string().trim().max(2000).optional(),
   wortherkunft: z.string().trim().max(500).optional(),
   quellen: z.array(z.object({ titel: text, url: z.string().url().startsWith('https://') })).max(10).optional(),
+  // 2026-12-11: Bild bei jedem Kartentyp (data:-URL); `bildHinten` = erst nach dem Aufdecken zeigen
+  bild: z.string().startsWith('data:image/').optional(),
+  bildHinten: z.boolean().optional(),
 };
 
 const anteil = z.number().min(0).max(1);
@@ -106,7 +109,7 @@ export const kartenpaketSchema = z.object({
     if (k.typ === 'mc' && k.richtig.some((r) => r >= k.optionen.length)) {
       ctx.addIssue({ code: 'custom', path: [...pfad, 'richtig'], message: 'Richtige Antwort verweist auf eine Option, die es nicht gibt' });
     }
-    if (k.typ === 'bildverdecken' && !ausDatenUrl(k.bild)) {
+    if (k.bild !== undefined && !ausDatenUrl(k.bild)) {
       ctx.addIssue({ code: 'custom', path: [...pfad, 'bild'], message: 'Bild ist keine gültige data:-URL (WebP, JPEG oder PNG, Base64)' });
     }
     if (k.typ === 'bildverdecken' && new Set(k.verdeckungen.map((v) => v.id)).size !== k.verdeckungen.length) {
@@ -212,7 +215,9 @@ function inhaltAusPaket(p: Kartenpaket, k: Kartenpaket['karten'][number]): Karte
   if (k.typ === 'mc') { basis.optionen = k.optionen; basis.richtig = [...k.richtig].sort((a, b) => a - b); }
   if (k.typ === 'reihenfolge') basis.elemente = k.elemente;
   if (k.typ === 'zuordnung') basis.paare = k.paare;
-  if (k.typ === 'bildverdecken') { basis.bildId = paketBildId(p.paket.id, k.id); basis.verdeckungen = k.verdeckungen; basis.modus = k.modus; }
+  if (k.bild) basis.bildId = paketBildId(p.paket.id, k.id);
+  if (k.bild && k.bildHinten && k.typ !== 'bildverdecken') basis.bildHinten = true;
+  if (k.typ === 'bildverdecken') { basis.verdeckungen = k.verdeckungen; basis.modus = k.modus; }
   if (k.typ === 'fall') {
     basis.leitfragen = k.leitfragen; basis.erwartung = k.erwartung;
     if (k.schwerpunkte?.length) basis.schwerpunkte = k.schwerpunkte;
@@ -224,7 +229,7 @@ function inhaltAusPaket(p: Kartenpaket, k: Kartenpaket['karten'][number]): Karte
 export const paketBildId = (paketId: string, karteId: string) => `${paketId}/bild/${karteId}`;
 
 const INHALTSFELDER = ['lernpfadId', 'stationId', 'typ', 'vorne', 'hinten', 'optionen', 'richtig', 'elemente',
-  'paare', 'quelle', 'hinweis', 'konfliktIds', 'bildId', 'verdeckungen', 'modus', 'leitfragen', 'erwartung', 'schwerpunkte', 'fallArt',
+  'paare', 'quelle', 'hinweis', 'konfliktIds', 'bildId', 'bildHinten', 'verdeckungen', 'modus', 'leitfragen', 'erwartung', 'schwerpunkte', 'fallArt',
   'stufe', 'hintergrund', 'wortherkunft', 'quellen'] as const;
 
 export function gleicherInhalt(a: Partial<Karte>, b: Partial<Karte>): boolean {
@@ -285,7 +290,7 @@ export async function uebernehmeKartenpaket(p: Kartenpaket, d: LernDb, jetzt: Da
 
     for (const k of p.karten) {
       const inhalt = inhaltAusPaket(p, k);
-      if (k.typ === 'bildverdecken') {
+      if (k.bild) {
         const bild = ausDatenUrl(k.bild)!;
         await d.bilder.put({ id: inhalt.bildId!, daten: bild.daten, mime: bild.mime, breite: 0, hoehe: 0, erstelltAm: zeit });
       }

@@ -2,6 +2,7 @@ import { Wissen } from './LernKarte';
 import { Fragment } from 'react';
 import type { Karte, Kartentyp } from '../../db/typen';
 import { BildFlaeche } from './BildFlaeche';
+import { KartenBild } from './KartenBild';
 
 export const TYP_NAME: Record<Kartentyp, string> = {
   basic: 'Frage', cloze: 'Lückentext', mc: 'Auswahl', reihenfolge: 'Reihenfolge', zuordnung: 'Zuordnung',
@@ -22,12 +23,15 @@ function ClozeVorschau({ text }: { text: string }) {
 }
 
 // Vollständige Vorschau einer Karte inkl. Lösung (für Prüfen und Bearbeiten).
-export function KartenVorschau({ karte }: { karte: Karte }) {
+export function KartenVorschau({ karte, bildUrl }: { karte: Karte; /** Editor: noch nicht gespeichertes Bild */ bildUrl?: string }) {
   return (
     <div className="stapel">
       <div className="leise"><span className="marke">{TYP_NAME[karte.typ]}</span> · Folie {karte.quelle.seiten.join(', ')}
         {karte.status === 'gemeldet' && <> · <span className="marke" style={{ color: 'var(--gefahr)' }}>gemeldet</span></>}
         {karte.bearbeitet && <> · <span className="marke">bearbeitet</span></>}</div>
+      {karte.typ !== 'bildverdecken' && (karte.bildId || bildUrl) && (
+        <div>{karte.bildHinten && <div className="leise">Bild erst nach dem Aufdecken:</div>}<KartenBild key={bildUrl ?? karte.bildId} bildId={karte.bildId} url={bildUrl} /></div>
+      )}
       <div className="vorne">{karte.typ === 'cloze' ? <ClozeVorschau text={karte.vorne} /> : karte.vorne}</div>
       {karte.typ === 'mc' && (
         <ul>{karte.optionen?.map((o, i) => (

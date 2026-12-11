@@ -14,6 +14,9 @@ import { ZweiSpalten } from '../ZweiSpalten';
 import { SpWahl } from '../komponenten/SpWahl';
 import { FALL_MAX_LEITFRAGEN } from '../../domain/kartenpaket';
 import { PATIENTENDATEN_HINWEIS } from '../../domain/fall';
+import { speichereBild } from '../../domain/bilder';
+import { AusschnittWahl, dateiZuBild, type NeuesBild } from '../komponenten/BildWahl';
+import { KartenBild } from '../komponenten/KartenBild';
 
 const TYPEN: Kartentyp[] = ['basic', 'cloze', 'mc', 'reihenfolge', 'zuordnung', 'fall'];
 const LEERER_FALL = () => [{ frage: '', erwartung: '' }, { frage: '', erwartung: '' }];
@@ -33,6 +36,8 @@ interface Formular {
   fall: { frage: string; erwartung: string }[];
   sp: number[];
   fallArt: 'muendlich' | 'reflexion';
+  /** Bild erst nach dem Aufdecken zeigen */
+  bildHinten: boolean;
   station: string;
   dateiname: string;
   seiten: string;
@@ -43,12 +48,12 @@ function ausKarte(k: Karte): Formular {
     typ: k.typ, vorne: k.vorne, hinten: k.hinten ?? '', hinweis: k.hinweis ?? '',
     optionen: (k.optionen ?? []).join('\n'), richtig: k.richtig ?? [], elemente: (k.elemente ?? []).join('\n'),
     paare: (k.paare ?? []).map((p) => `${p.element} = ${p.gruppe}`).join('\n'),
-    fall: (k.leitfragen ?? []).map((l, i) => ({ frage: l, erwartung: (k.erwartung?.[i] ?? []).join('\n') })), sp: k.schwerpunkte ?? [], fallArt: k.fallArt ?? 'muendlich',
+    fall: (k.leitfragen ?? []).map((l, i) => ({ frage: l, erwartung: (k.erwartung?.[i] ?? []).join('\n') })), sp: k.schwerpunkte ?? [], fallArt: k.fallArt ?? 'muendlich', bildHinten: !!k.bildHinten,
     station: `${k.lernpfadId}/${k.stationId}`, dateiname: k.quelle.dokumentDateiname, seiten: k.quelle.seiten.join(', '),
   };
 }
 
-function zuEntwurf(f: Formular, alt?: Karte): KartenEntwurf {
+function zuEntwurf(f: Formular, alt?: Karte, bildId?: string): KartenEntwurf {
   const { lernpfadId, stationId } = stationsTeile(f.station);
   const e: KartenEntwurf = {
     typ: f.typ, vorne: f.vorne, hinten: f.hinten, hinweis: f.hinweis, lernpfadId, stationId,
@@ -64,6 +69,7 @@ function zuEntwurf(f: Formular, alt?: Karte): KartenEntwurf {
     if (f.fallArt === 'reflexion') e.fallArt = 'reflexion';
   }
   if (alt?.typ === 'bildverdecken') { e.bildId = alt.bildId; e.verdeckungen = alt.verdeckungen; e.modus = alt.modus; }
+  else if (bildId) { e.bildId = bildId; if (f.bildHinten) e.bildHinten = true; }
   return e;
 }
 
@@ -101,6 +107,10 @@ export function KarteEditorSeite({ id, query }: { id: string; query: URLSearchPa
   const [folieOffen, setFolieOffen] = useState(false);
   const [folie, setFolie] = useState(1);
   const vorneFeld = useRef<HTMLTextAreaElement>(null);
+  // Bild auf der Karte (2026-12-11): neu gewählt (noch nicht gespeichert) bzw. vorhandenes entfernt
+  const [neuesBild, setNeuesBild] = useState<NeuesBild | null>(null);
+  const [bildWeg, setBildWeg] = useState(false);
+  const [ausschnitt, setAusschnitt] = useState(false);
 
   // Formular einmalig füllen (neue Karte aus Query, sonst aus der Karte)
   useEffect(() => {
@@ -116,7 +126,7 @@ export function KarteEditorSeite({ id, query }: { id: string; query: URLSearchPa
     const seite = Number(query.get('seite') ?? '') || undefined;
     setF({
       typ: (query.get('typ') as Kartentyp) || 'basic', vorne: query.get('vorne') ?? '', hinten: query.get('hinten') ?? '', hinweis: '',
-      optionen: '', richtig: [], elemente: '', paare: '', fall: LEERER_FALL(), sp: [], fallArt: query.get('fallArt') === 'reflexion' ? 'reflexion' : 'muendlich',
+      optionen: '', richtig: [], elemente: '', paare: '', fall: LEERER_FALL(), sp: [], fallArt: query.get('fallArt') === 'reflexion' ? 'reflexion' : 'muendlich', bildHinten: false,
       station: query.get('station') ?? `${EIGENE_LERNPFAD.id}/${EIGENE_LERNPFAD.stationen[0]!.id}`,
       dateiname: dok?.dateiname ?? query.get('datei') ?? '', seiten: seite ? String(seite) : (query.get('seiten') ?? ''),
     });
@@ -126,9 +136,10 @@ export function KarteEditorSeite({ id, query }: { id: string; query: URLSearchPa
   const dokument = useMemo(() => dokumente.find((d) => d.dateiname === f?.dateiname), [dokumente, f?.dateiname]);
   const vorschau = useMemo<Karte | null>(() => {
     if (!f) return null;
-    const e = zuEntwurf(f, karte ?? undefined);
+    const e = zuEntwurf(f, karte ?? undefined, neuesBild ? 'neu' : bildWeg ? undefined : karte?.bildId);
+    if (neuesBild) delete e.bildId;
     return { ...e, id: 'vorschau', herkunft: 'hand', status: 'geprueft', geaendertAm: '' };
-  }, [f, karte]);
+  }, [f, karte, neuesBild, bildWeg]);
 
   if (!neu && karte === null) return <section><h1>Karte</h1><p className="leise">Karte nicht gefunden.</p></section>;
   if (!f) return <section><h1>{neu ? 'Neue Karte' : 'Karte bearbeiten'}</h1></section>;
@@ -148,21 +159,46 @@ export function KarteEditorSeite({ id, query }: { id: string; query: URLSearchPa
     if (!f!.seiten.split(/[,\s]+/).includes(String(folie))) setze({ seiten: f!.seiten.trim() ? `${f!.seiten}, ${folie}` : String(folie) });
   }
 
+  function bildWaehlen(b: NeuesBild) {
+    if (neuesBild) URL.revokeObjectURL(neuesBild.url);
+    setNeuesBild(b); setBildWeg(false); setAusschnitt(false);
+  }
+
+  function bildEntfernen() {
+    if (neuesBild) URL.revokeObjectURL(neuesBild.url);
+    setNeuesBild(null); setBildWeg(true); setAusschnitt(false);
+  }
+
   async function speichern() {
-    const e = zuEntwurf(f!, karte ?? undefined);
+    const jetzt = new Date();
+    const altesBild = karte?.typ === 'bildverdecken' ? undefined : karte?.bildId;
+    let bildId = bildWeg ? undefined : altesBild;
+    if (neuesBild && f!.typ !== 'bildverdecken') {
+      bildId = (await speichereBild(db, { daten: neuesBild.daten, mime: neuesBild.mime, breite: neuesBild.breite, hoehe: neuesBild.hoehe }, jetzt)).id;
+    }
+    const neuGespeichert = !!neuesBild && bildId !== altesBild ? bildId : undefined;
+    const e = zuEntwurf(f!, karte ?? undefined, bildId);
     if (neu) {
-      const r = await erstelleKarte(db, e, new Date());
-      if (!r.ok) { setFehler(r.fehler); return; }
+      const r = await erstelleKarte(db, e, jetzt);
+      if (!r.ok) { if (neuGespeichert) await db.bilder.delete(neuGespeichert); setFehler(r.fehler); return; }
       setFehler([]);
       setMeldung('Karte gespeichert. Sie ist sofort lernbar.');
-      setF({ ...f!, vorne: '', hinten: '', hinweis: '', optionen: '', richtig: [], elemente: '', paare: '', fall: LEERER_FALL() });
+      setF({ ...f!, vorne: '', hinten: '', hinweis: '', optionen: '', richtig: [], elemente: '', paare: '', fall: LEERER_FALL(), bildHinten: false });
+      if (neuesBild) URL.revokeObjectURL(neuesBild.url);
+      setNeuesBild(null); setBildWeg(false); setAusschnitt(false);
       vorneFeld.current?.focus();
     } else {
-      const fe = await speichereKarte(db, id, e, new Date());
-      if (fe.length) { setFehler(fe); return; }
+      const fe = await speichereKarte(db, id, e, jetzt);
+      if (fe.length) { if (neuGespeichert) await db.bilder.delete(neuGespeichert); setFehler(fe); return; }
+      // Ersetztes oder entferntes Bild aufräumen, wenn keine andere Karte es nutzt
+      if (altesBild && altesBild !== bildId && (await db.karten.filter((k) => k.bildId === altesBild).count()) === 0) {
+        await db.bilder.delete(altesBild);
+      }
       history.length > 1 ? history.back() : navigiere(link('karten'));
     }
   }
+
+  const hatBild = !!neuesBild || (!bildWeg && !!karte?.bildId && karte.typ !== 'bildverdecken');
 
   const formular = (
     <form className="stapel" onSubmit={(e) => { e.preventDefault(); void speichern(); }} style={{ maxWidth: 760 }}>
@@ -254,6 +290,38 @@ export function KarteEditorSeite({ id, query }: { id: string; query: URLSearchPa
           <textarea value={f.hinten} onChange={(e) => setze({ hinten: e.target.value })} />
         </label>
       )}
+      {f.typ !== 'bildverdecken' && (
+        <fieldset className="feld stapel" data-testid="bild-bereich">
+          <legend>Bild (optional)</legend>
+          <p className="leise" style={{ margin: 0 }}>Zum Beispiel eine Abbildung aus der Unterlage oder ein Foto deiner Skizze. Keine Fotos von Personen oder Patientenunterlagen.</p>
+          {hatBild && <KartenBild key={neuesBild?.url ?? karte?.bildId} bildId={neuesBild ? undefined : karte?.bildId} url={neuesBild?.url} />}
+          <div className="knopf-reihe">
+            <label className="knopf">
+              {hatBild ? 'Anderes Bild wählen' : 'Bild oder Foto wählen'}
+              <input type="file" accept="image/*" data-testid="karten-bild-datei" style={{ position: 'absolute', opacity: 0, width: 1, height: 1 }}
+                     onChange={async (e) => {
+                       const d = e.target.files?.[0]; e.target.value = '';
+                       if (!d) return;
+                       try { bildWaehlen(await dateiZuBild(d)); } catch { setFehler(['Das Bild konnte nicht gelesen werden.']); }
+                     }} />
+            </label>
+            {dokument && !ausschnitt && <button type="button" className="knopf" onClick={() => setAusschnitt(true)}>Ausschnitt aus Folie {folie}</button>}
+            {hatBild && <button type="button" className="knopf" onClick={bildEntfernen}>Bild entfernen</button>}
+          </div>
+          {ausschnitt && dokument && (
+            <>
+              <AusschnittWahl key={`${dokument.id}#${folie}`} dokumentId={dokument.id} seite={folie} onBild={bildWaehlen} />
+              <button type="button" className="knopf" onClick={() => setAusschnitt(false)}>Ausschnitt abbrechen</button>
+            </>
+          )}
+          {hatBild && (
+            <label className="schalter">
+              <input type="checkbox" checked={f.bildHinten} onChange={(e) => setze({ bildHinten: e.target.checked })} />
+              Bild erst nach dem Aufdecken zeigen
+            </label>
+          )}
+        </fieldset>
+      )}
       <label className="beschriftung">Hinweis (optional)
         <input type="text" value={f.hinweis} onChange={(e) => setze({ hinweis: e.target.value })} />
       </label>
@@ -273,7 +341,7 @@ export function KarteEditorSeite({ id, query }: { id: string; query: URLSearchPa
       {dokument && !breit && <button type="button" className="knopf" onClick={() => setFolieOffen(true)}>Folie zeigen und Text übernehmen</button>}
 
       <h2>Vorschau</h2>
-      <div className="flaeche" data-testid="editor-vorschau">{vorschau && <KartenVorschau karte={vorschau} />}</div>
+      <div className="flaeche" data-testid="editor-vorschau">{vorschau && <KartenVorschau karte={vorschau} bildUrl={neuesBild?.url} />}</div>
 
       {fehler.length > 0 && <ul className="fehler" role="alert">{fehler.map((x) => <li key={x}>{x}</li>)}</ul>}
       {meldung && <p className="erfolg" role="status">{meldung}</p>}

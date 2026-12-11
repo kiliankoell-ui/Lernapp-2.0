@@ -112,6 +112,19 @@ describe('Lerngruppe: Karten als Paket teilen (M21)', () => {
     expect(await b.bilder.get(bildKarte.bildId!)).toBeTruthy();
   });
 
+  it('Lernkarte mit Bild wird als ZIP geteilt und kommt mit Bild an (2026-12-11)', async () => {
+    const bild = await speichereBild(a, { ...ausDatenUrl(PNG)!, breite: 1, hoehe: 1 }, T0);
+    const k = await erstelleKarte(a, { typ: 'basic', vorne: 'Was zeigt das Bild?', hinten: 'Testdrüse', bildId: bild.id, lernpfadId: 'eigene', stationId: 'allgemein', quelle: ohneQuelle }, T0);
+    if (!k.ok) throw new Error(k.fehler.join());
+    const r = await teileKarten(a, { karteIds: [k.karte.id], titel: 'Mit Bild', autor: 'Anna', jetzt: T0 });
+    expect(r!.datei.mime).toBe('application/zip');
+    expect(await importiereKartenpaket(await textAus(r!.datei.bytes), b, T0)).toMatchObject({ ok: true, neu: 1 });
+    const an = (await b.karten.toArray())[0]!;
+    expect(an).toMatchObject({ typ: 'basic', bildId: expect.stringContaining('/bild/') });
+    expect(an.bildHinten).toBeUndefined();
+    expect(await b.bilder.get(an.bildId!)).toBeTruthy();
+  });
+
   it('kaputte ZIP / ZIP ohne Paket: verständliche Meldung', () => {
     expect(kartenpaketText(new Uint8Array([0x50, 0x4b, 1, 2]))).toEqual({ ok: false, fehler: 'Die ZIP-Datei ist beschädigt.' });
   });

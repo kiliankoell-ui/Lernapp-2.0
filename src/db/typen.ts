@@ -87,6 +87,8 @@ export interface Karte {
   bildId?: string;
   verdeckungen?: Verdeckung[];
   modus?: 'eins' | 'alle';
+  /** 2026-12-11: Bild bei anderen Kartentypen erst nach dem Aufdecken zeigen (sonst schon auf der Vorderseite). */
+  bildHinten?: boolean;
   /** Phase 3: Herkunft aus dem Regel-Import (Regel und normalisierte Überschrift) für das Regel-Feedback. */
   regel?: { name: string; muster: string };
   /** Phase 3 (M19), Typ `fall`: `vorne` = Situation (fiktiver Fall); je Leitfrage eine Abfrage karteId#f1 … */

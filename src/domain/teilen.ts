@@ -69,6 +69,11 @@ async function paketKarte(d: LernDb, k: Karte, station: string): Promise<Record<
   if (k.hintergrund) basis.hintergrund = k.hintergrund;
   if (k.wortherkunft) basis.wortherkunft = k.wortherkunft;
   if (k.quellen?.length) basis.quellen = k.quellen.filter((q) => q.url.startsWith('https://'));
+  // Bild bei anderen Kartentypen (2026-12-11): fehlt es auf dem Gerät, geht die Karte ohne Bild mit
+  if (k.typ !== 'bildverdecken' && k.bildId) {
+    const bild = await d.bilder.get(k.bildId);
+    if (bild) { basis.bild = zuDatenUrl(bild.mime, bild.daten); if (k.bildHinten) basis.bildHinten = true; }
+  }
   switch (k.typ) {
     case 'mc': return { ...basis, optionen: k.optionen, richtig: k.richtig };
     case 'reihenfolge': return { ...basis, elemente: k.elemente };
@@ -164,7 +169,7 @@ export async function teileKarten(
   if (!r) return null;
   const json = JSON.stringify(r.paket, null, 1);
   const name = `${dateiSlug(r.paket.paket.titel)}.kartenpaket`;
-  const mitBildern = r.paket.karten.some((k: PaketKarte) => k.typ === 'bildverdecken');
+  const mitBildern = r.paket.karten.some((k: PaketKarte) => !!k.bild);
   const datei: TeilDatei = mitBildern
     ? { dateiname: `${name}.zip`, mime: 'application/zip', bytes: zipSync({ [`${name}.json`]: strToU8(json) }) }
     : { dateiname: `${name}.json`, mime: 'application/json', bytes: strToU8(json) };

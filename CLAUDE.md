@@ -603,6 +603,12 @@ e2e/           Playwright-Tests
   Satzanfänge mit Unterpunkten, ohne „A = B“, Felder mit ihrem Namen, kein Punkt > 16 Wörter (ersetzt „Langer Punkt“-Kennzeichen),
   nicht wenn ≥ die Hälfte Felder sind. Nummerierte/„A = B“-Listen (≥ Hälfte Paare) sind keine Reihenfolge. Ergebnis 15 PDFs:
   417 → 656 Karten, Antworten > 200 Zeichen 80 → 38, mittlere Antwortlänge 98 → 57 Zeichen. Tests mit erfundenen Zeilen.
+- **Bilder auf Lernkarten** (2026-12-11, Kilian: „bei Lernkarten Bilder hinzufügen“): `Karte.bildId` gilt jetzt für jeden Kartentyp,
+  neu `bildHinten?: boolean` (erst nach dem Aufdecken zeigen; nur mit Bild, nie bei Bild-Verdecken). Editor „Bild (optional)“: Foto/Bild
+  vom Gerät oder „Ausschnitt aus Folie n“ (gemeinsame Bildwahl `src/ui/komponenten/BildWahl.tsx`, wie Bild-Verdecken: 1600 px, WebP/JPEG),
+  „Bild entfernen“; ersetzte/entfernte Bilder werden gelöscht, wenn keine Karte sie nutzt. Anzeige `KartenBild` (Antippen vergrößert):
+  Lernen, Prüfen/Vorschau, Probeklausur (nur wenn nicht `bildHinten`). Kartenpaket: optionales `bild` (data:-URL) + `bildHinten` bei jedem
+  Typ, gespeichert unter `<paket>/bild/<karte>`; Teilen nimmt das Bild mit (dann ZIP), Lernstand wie bisher (`bilder/`).
 - **Vorlesen am iPad** (2026-12-11, Befund): Stimmen werden einige Sekunden nachgefragt (iOS meldet sie verzögert, oft ohne
   `voiceschanged`); kein `cancel()` direkt vor `speak()` (iOS-Safari verschluckt das Vorlesen sonst), Äußerung bleibt referenziert.
 

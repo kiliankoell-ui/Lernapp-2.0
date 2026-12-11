@@ -1,4 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks';
+import { KartenBild, zeigtBild } from '../komponenten/KartenBild';
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { db, ladeEinstellungen } from '../../db/db';
 import type { Karte, Kartentyp, Lernpfad, Probeklausur } from '../../db/typen';
@@ -197,6 +198,7 @@ function Klausur({ lauf, setLauf, onAbgabe }: { lauf: Lauf; setLauf: (l: Lauf) =
         <>
           <p className="leise" style={{ margin: 0 }} data-testid="frage-nr">Frage {nr + 1} von {n} · {TYP_NAME[karte.typ]}{lauf.markiert[nr] ? ' · ⚑ markiert' : ''}</p>
           <article className="flaeche lernkarte" data-testid="klausur-frage">
+            {zeigtBild(karte, false) && <KartenBild key={`b${nr}`} bildId={karte.bildId} />}
             <KlausurFrage key={nr} karte={karte} antwort={lauf.antworten[nr]} mischung={lauf.mischung[nr]!} onAntwort={setzeAntwort} />
           </article>
         </>

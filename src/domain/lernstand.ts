@@ -56,7 +56,7 @@ const karteSchema = z.object({
   status: z.enum(['vorgeschlagen', 'geprueft', 'verworfen', 'gemeldet']),
   geaendertAm: iso, bearbeitet: z.boolean().optional(),
   schwaeche: z.boolean().optional(), schwaecheSeit: iso.optional(),
-  bildId: z.string().optional(), verdeckungen: z.array(verdeckungSchema).optional(), modus: z.enum(['eins', 'alle']).optional(),
+  bildId: z.string().optional(), verdeckungen: z.array(verdeckungSchema).optional(), modus: z.enum(['eins', 'alle']).optional(), bildHinten: z.boolean().optional(),
   regel: z.object({ name: z.string(), muster: z.string() }).optional(),
   leitfragen: z.array(z.string()).optional(), erwartung: z.array(z.array(z.string())).optional(),
   schwerpunkte: z.array(spNummer).optional(),

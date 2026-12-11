@@ -12,7 +12,7 @@ export const EIGENE_LERNPFAD: Lernpfad = {
 };
 
 export type KartenEntwurf = Pick<Karte, 'typ' | 'vorne' | 'lernpfadId' | 'stationId' | 'quelle'>
-  & Partial<Pick<Karte, 'hinten' | 'optionen' | 'richtig' | 'elemente' | 'paare' | 'hinweis' | 'bildId' | 'verdeckungen' | 'modus' | 'leitfragen' | 'erwartung' | 'schwerpunkte' | 'fallArt'>>;
+  & Partial<Pick<Karte, 'hinten' | 'optionen' | 'richtig' | 'elemente' | 'paare' | 'hinweis' | 'bildId' | 'bildHinten' | 'verdeckungen' | 'modus' | 'leitfragen' | 'erwartung' | 'schwerpunkte' | 'fallArt'>>;
 
 export type ErstellErgebnis = { ok: true; karte: Karte } | { ok: false; fehler: string[] };
 
@@ -26,7 +26,10 @@ export function bereinigeEntwurf(e: KartenEntwurf): KartenEntwurf {
   if (k.typ !== 'mc') { delete k.optionen; delete k.richtig; }
   if (k.typ !== 'reihenfolge') delete k.elemente;
   if (k.typ !== 'zuordnung') delete k.paare;
-  if (k.typ !== 'bildverdecken') { delete k.bildId; delete k.verdeckungen; delete k.modus; }
+  // Bilder gibt es bei jedem Kartentyp (2026-12-11); Rechtecke und Modus nur beim Bild-Verdecken
+  if (k.typ !== 'bildverdecken') { delete k.verdeckungen; delete k.modus; }
+  if (!k.bildId) delete k.bildId;
+  if (k.typ === 'bildverdecken' || !k.bildId || !k.bildHinten) delete k.bildHinten;
   if (k.typ !== 'fall') { delete k.leitfragen; delete k.erwartung; delete k.schwerpunkte; delete k.fallArt; }
   if (k.typ === 'fall') {
     // Leere Leitfragen samt ihren Erwartungen fallen weg; Erwartungspunkte je Zeile

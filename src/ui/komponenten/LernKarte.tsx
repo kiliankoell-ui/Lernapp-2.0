@@ -3,6 +3,7 @@ import type { Karte } from '../../db/typen';
 import { zerlegeCloze } from '../../domain/cloze';
 import { mcRichtig, mische, reihenfolgeRichtig, zuordnungRichtig } from '../../domain/lernen';
 import { BildFlaeche } from './BildFlaeche';
+import { KartenBild, zeigtBild } from './KartenBild';
 import { fallBewertungsVorschlag, PATIENTENDATEN_HINWEIS } from '../../domain/fall';
 
 interface Props {
@@ -27,6 +28,7 @@ export function LernKarte(p: Props) {
   return (
     <article className="flaeche lernkarte" data-testid="lernkarte" data-typ={p.karte.typ} aria-live="polite">
       {p.karte.stufe === 'vertiefung' && <span className="marke vertiefung" data-testid="marke-vertiefung">Vertiefung · Medizinstudium</span>}
+      {zeigtBild(p.karte, false) && <KartenBild key={p.karte.bildId} bildId={p.karte.bildId} />}
       {p.karte.typ === 'basic' && <Basic {...p} />}
       {p.karte.typ === 'cloze' && <Cloze {...p} />}
       {p.karte.typ === 'mc' && <Auswahl {...p} />}
@@ -34,6 +36,7 @@ export function LernKarte(p: Props) {
       {p.karte.typ === 'zuordnung' && <Zuordnung {...p} />}
       {p.karte.typ === 'bildverdecken' && <BildVerdecken {...p} />}
       {p.karte.typ === 'fall' && <Fall {...p} />}
+      {!zeigtBild(p.karte, false) && zeigtBild(p.karte, p.aufgedeckt) && <><hr className="trenner" /><KartenBild key={p.karte.bildId} bildId={p.karte.bildId} /></>}
       {p.aufgedeckt && p.karte.hinweis && <p className="leise">Hinweis: {p.karte.hinweis}</p>}
       {p.aufgedeckt && <Wissen karte={p.karte} />}
     </article>
