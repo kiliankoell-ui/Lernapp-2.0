@@ -78,3 +78,17 @@ test('Vergangene Prüfung ohne Ergebnis wird auf Heute angemahnt', async ({ page
   await page.goto('./#/heute');
   await expect(page.getByTestId('hinweis-ergebnis')).toHaveCount(0);
 });
+
+test('Tägliche Erinnerung als Kalendertermin', async ({ page }) => {
+  await page.goto('./#/einstellungen');
+  const b = page.getByTestId('erinnerung');
+  await b.getByLabel('Uhrzeit').fill('07:30');
+  await b.getByLabel('Nur Montag bis Freitag').check();
+  const [download] = await Promise.all([page.waitForEvent('download'), b.getByRole('button', { name: 'Erinnerung in den Kalender' }).click()]);
+  expect(download.suggestedFilename()).toBe('lern-erinnerung.ics');
+  const text = Buffer.concat(await (await download.createReadStream()).toArray()).toString('utf8');
+  expect(text).toMatch(/DTSTART:\d{8}T073000/);
+  expect(text).toContain('RRULE:FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR');
+  expect(text).toContain('DURATION:PT10M');
+  await expect(page.getByTestId('erinnerung-fertig')).toBeVisible();
+});

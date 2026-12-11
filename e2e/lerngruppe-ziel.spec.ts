@@ -44,6 +44,6 @@ test('Einladung öffnen tritt der Gruppe bei', async ({ page }) => {
   const einladung = { format: 'ota-lernapp-lerngruppe', version: 1, gruppe: { id: 'g-1', name: 'Kurs Süd', ziel: 300 },
     beitrag: { name: 'Max', woche: '2026-12-07', bewertungen: 12, minuten: 9, stand: '2026-12-09T08:00:00.000Z' } };
   await page.getByTestId('lerngruppe-datei').setInputFiles({ name: 'e.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(einladung)) });
-  await expect(page.getByTestId('lerngruppe-meldung')).toContainText('Du bist der Gruppe „Kurs Süd“ beigetreten');
+  await expect(page.getByTestId('lerngruppe-meldung')).toContainText('Du bist der Gruppe „Kurs Süd“ als „Ich“ beigetreten');
   await expect(page.getByTestId('lerngruppe-summe')).toHaveText('12 / 300 Karten');
 });

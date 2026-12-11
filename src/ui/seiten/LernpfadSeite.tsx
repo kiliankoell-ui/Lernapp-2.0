@@ -66,7 +66,13 @@ export function LernpfadSeite() {
                            aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(s.anteil * 100)}>
                         <span style={{ width: `${Math.round(s.anteil * 100)}%` }} />
                       </div>
-                      <span className="leise">{s.sicher} von {s.karten} Karten sicher</span>
+                      <div className="station-fuss">
+                        <span className="leise">{s.sicher} von {s.karten} Karten sicher</span>
+                        {s.karten > 0 && (
+                          <a className="knopf" data-testid="station-lernen" aria-label={`Lernen: ${s.titel}`}
+                             href={link('lernen') + '?modus=station&station=' + encodeURIComponent(`${lp.id}/${s.stationId}`)}>Lernen</a>
+                        )}
+                      </div>
                     </div>
                   </li>
                 ))}

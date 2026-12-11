@@ -1,3 +1,5 @@
+import { VorlesenKnopf } from '../komponenten/Vorlesen';
+import { vorleseText } from '../../domain/vorlesen';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Card } from 'ts-fsrs';
 import { db, ladeEinstellungen } from '../../db/db';
@@ -16,10 +18,11 @@ import { istInteraktiv, LernKarte } from '../komponenten/LernKarte';
 import { QuellAnsicht } from '../komponenten/QuellAnsicht';
 import { ZweiSpalten } from '../ZweiSpalten';
 import { effektiveNeueProTag, mitSpStoff, naechstePruefung } from '../../domain/pruefungen';
-import { stoffWiederholung } from '../../domain/pruefungsmodus';
+import { stationsSitzung, stoffWiederholung } from '../../domain/pruefungsmodus';
 import { naechsteSchwaeche } from '../../domain/probeklausur';
 import { bewertungAusErgebnis } from '../../domain/kifunktionen';
 import { kiBereit } from '../../domain/ki';
+import { vergleicheAntwort } from '../../domain/text';
 import { AntwortBewerten, ErklaerKnopf, useKi } from '../komponenten/Ki';
 import { useJetzt } from '../zeit';
 
@@ -36,11 +39,15 @@ interface Aktuell {
   durchgang: number;
 }
 
-export function LernenSeite({ modus }: { modus: string | null }) {
+export function LernenSeite({ modus, station }: { modus: string | null; station?: string | null }) {
   const fuenfMinuten = modus === '5min';
   const schwaechen = modus === 'schwaechen';
   /** Prüfungsmodus: „Prüfungsstoff wiederholen“ – feste Liste, jede Abfrage einmal, unsicherste zuerst */
   const stoffModus = modus === 'pruefung';
+  /** Station gezielt lernen: ebenfalls eine feste Liste (fällige, neue, unsicherste der Station) */
+  const stationModus = modus === 'station' && !!station;
+  const listenModus = stoffModus || stationModus;
+  const [stationTitel, setStationTitel] = useState('');
   const stoffListe = useRef<{ liste: Abfrage[]; i: number } | null>(null);
   const [aktuell, setAktuell] = useState<Aktuell | null>(null);
   const [geladen, setGeladen] = useState(false);
@@ -50,6 +57,8 @@ export function LernenSeite({ modus }: { modus: string | null }) {
   /** Eigene Antwort (basic, optional) für „Antwort bewerten (KI)“ */
   const [eigeneAntwort, setEigeneAntwort] = useState('');
   const ki = useKi();
+  /** Ohne KI: Antwortfeld zum Selbstvergleich, bleibt in der Sitzung offen, wenn einmal eingeschaltet. */
+  const [tippen, setTippen] = useState(false);
   const [beendet, setBeendet] = useState(false);
   const [anzahl, setAnzahl] = useState(0);
   /** Noch offene Abfragen der Sitzung (einschließlich der gezeigten) für den Fortschrittsbalken. */
@@ -83,12 +92,19 @@ export function LernenSeite({ modus }: { modus: string | null }) {
   }, []);
 
   const ladeNaechste = useCallback(async (zuletzt?: string) => {
-    if (stoffModus) {
+    if (listenModus) {
       if (!stoffListe.current) {
         const [karten, lernpfade, pruefungen, fsrs] = await Promise.all([db.karten.where('status').equals('geprueft').toArray(), db.lernpfade.toArray(), db.pruefungen.toArray(), db.fsrs.toArray()]);
-        const p = naechstePruefung(pruefungen, new Date());
-        const stoff = new Set(p ? mitSpStoff(p, lernpfade).stationIds : []);
-        stoffListe.current = { liste: stoffWiederholung(karten, new Map(fsrs.map((z) => [z.abfrageId, normalisiereCard(z.card)])), stoff, new Date()), i: 0 };
+        const zustaende = new Map(fsrs.map((z) => [z.abfrageId, normalisiereCard(z.card)]));
+        if (stationModus) {
+          const [lpId, stId] = station!.split('/');
+          setStationTitel(lernpfade.find((l) => l.id === lpId)?.stationen.find((s) => s.id === stId)?.titel ?? 'Station');
+          stoffListe.current = { liste: stationsSitzung(karten, zustaende, station!, new Date()), i: 0 };
+        } else {
+          const p = naechstePruefung(pruefungen, new Date());
+          const stoff = new Set(p ? mitSpStoff(p, lernpfade).stationIds : []);
+          stoffListe.current = { liste: stoffWiederholung(karten, zustaende, stoff, new Date()), i: 0 };
+        }
       }
       const l = stoffListe.current;
       setRest(l.liste.length - l.i);
@@ -106,11 +122,16 @@ export function LernenSeite({ modus }: { modus: string | null }) {
     const w = baueWarteschlange(eingabe);
     setRest(w.faellig.length + w.neu.length + w.baldFaellig.length);
     await zeige(naechsteAbfrage(eingabe));
-  }, [zeige, schwaechen, stoffModus]);
+  }, [zeige, schwaechen, stoffModus, listenModus, stationModus, station]);
 
   useEffect(() => { void ladeNaechste(); }, [ladeNaechste]);
 
-  const aufdecken = useCallback(() => { if (aktuell) setAufgedeckt(true); }, [aktuell]);
+  const aufdecken = useCallback(() => {
+    if (!aktuell) return;
+    setAufgedeckt(true);
+    // Ohne KI: stimmt die getippte Antwort, ist „Gut“ der Vorschlag (immer änderbar)
+    if (!kiBereit(ki) && aktuell.karte.typ === 'basic' && eigeneAntwort.trim() && vergleicheAntwort(eigeneAntwort, aktuell.karte.hinten ?? '').art === 'gleich') setVorgeschlagen(3);
+  }, [aktuell, ki, eigeneAntwort]);
 
   const bewerte = useCallback(async (b: Bewertung) => {
     if (!aktuell || !aufgedeckt || beschaeftigt.current) return;
@@ -181,7 +202,7 @@ export function LernenSeite({ modus }: { modus: string | null }) {
   const kopf = (
     <div className="stapel lern-kopf" style={{ gap: '0.35rem' }}>
       <div className="pdf-leiste" style={{ justifyContent: 'space-between' }}>
-        <h1 style={{ margin: 0 }}>{schwaechen ? 'Meine Schwächen' : stoffModus ? 'Prüfungsstoff' : 'Lernen'}</h1>
+        <h1 style={{ margin: 0 }}>{schwaechen ? 'Meine Schwächen' : stoffModus ? 'Prüfungsstoff' : stationModus ? (stationTitel || 'Station') : 'Lernen'}</h1>
         <span className="lern-zaehler">
           {xpPlus && !beendet && aktuell && (
             <span key={xpPlus.nr} className="xp-plus" aria-hidden="true" data-testid="xp-plus">+{xpPlus.wert} XP</span>
@@ -212,7 +233,7 @@ export function LernenSeite({ modus }: { modus: string | null }) {
         <div className="flaeche stapel mitte sitzung-ende" data-testid="sitzung-ende">
           {anzahl > 0 && <Konfetti />}
           <p className="zahl">{beendet ? 'Zeit um!' : anzahl > 0 ? 'Geschafft!' : 'Gerade nichts zu lernen.'}</p>
-          <p>{anzahl > 0 ? `${anzahl} Karten bewertet.` : stoffModus ? 'Nichts zum Wiederholen: Der Prüfungsstoff ist heute schon wiederholt oder noch nicht gelernt.' : 'Keine fälligen oder neuen Karten. Neue Karten erscheinen erst nach dem Annehmen in „Prüfen“.'}</p>
+          <p>{anzahl > 0 ? `${anzahl} Karten bewertet.` : stoffModus ? 'Nichts zum Wiederholen: Der Prüfungsstoff ist heute schon wiederholt oder noch nicht gelernt.' : stationModus ? 'In dieser Station ist heute nichts mehr offen – alle angenommenen Karten sind wiederholt.' : 'Keine fälligen oder neuen Karten. Neue Karten erscheinen erst nach dem Annehmen in „Prüfen“.'}</p>
           {anzahl > 0 && (() => {
             const z = sitzungsZusammenfassung(bewertungen.current);
             return (
@@ -250,15 +271,24 @@ export function LernenSeite({ modus }: { modus: string | null }) {
           <textarea rows={2} value={eigeneAntwort} onChange={(ev) => setEigeneAntwort(ev.target.value)} />
         </label>
       )}
+      {!kiBereit(ki) && aktuell.karte.typ === 'basic' && !aufgedeckt && (tippen ? (
+        <label className="beschriftung">Deine Antwort (tippen oder diktieren)
+          <textarea rows={2} value={eigeneAntwort} onChange={(ev) => setEigeneAntwort(ev.target.value)} data-testid="antwort-tippen-feld" />
+        </label>
+      ) : (
+        <button className="knopf" onClick={() => setTippen(true)} data-testid="antwort-tippen">Antwort tippen</button>
+      ))}
       {aufgedeckt && (
         <>
           {eigeneAntwort.trim() && <p><span className="leise">Deine Antwort: </span>{eigeneAntwort}</p>}
+          {!kiBereit(ki) && aktuell.karte.typ === 'basic' && eigeneAntwort.trim() && <AntwortVergleichZeile eigene={eigeneAntwort} muster={aktuell.karte.hinten ?? ''} />}
           <AntwortBewerten karte={aktuell.karte} antwort={eigeneAntwort} onErgebnis={(b) => setVorgeschlagen(bewertungAusErgebnis(b.ergebnis))} />
           <ErklaerKnopf karte={aktuell.karte} />
         </>
       )}
       <div className="knopf-reihe">
         <button className="knopf" onClick={() => setQuelleOffen((q) => !q)} aria-pressed={quelleOffen}>Quelle</button>
+        <VorlesenKnopf text={vorleseText(aktuell.karte, aktuell.abfrage, aufgedeckt)} />
         <button className="knopf gefahr" onClick={() => void stimmtNicht()}>Stimmt nicht</button>
         {rueckgaengigKnopf}
       </div>
@@ -288,4 +318,12 @@ export function LernenSeite({ modus }: { modus: string | null }) {
                  platzhalter={aktuell.karte.quelle.dokumentDateiname ? 'Die Quellfolie erscheint nach dem Aufdecken.' : 'Diese Karte hat keine Quellfolie.'}
                  onSchliessen={() => setQuelleOffen(false)} />
   );
+}
+
+function AntwortVergleichZeile({ eigene, muster }: { eigene: string; muster: string }) {
+  const v = vergleicheAntwort(eigene, muster);
+  const text = v.art === 'gleich' ? '✓ Stimmt mit der Antwort überein.'
+    : v.art === 'teilweise' ? `Teilweise: ${v.treffer} von ${v.von} Kernbegriffen gefunden – vergleiche selbst.`
+    : v.von > 0 ? `Kaum Übereinstimmung (${v.treffer} von ${v.von} Kernbegriffen) – vergleiche selbst.` : 'Weicht ab – vergleiche selbst.';
+  return <p className="leise" data-testid="antwort-vergleich" role="status">{text}</p>;
 }

@@ -34,6 +34,14 @@ describe('Lerngruppe', () => {
     expect(uebernimm(neuer.gruppe, gruppenDatei(neueGruppe('Andere', 100, 'X', 'g2'), beitrag('Max', 5)), 'Lena').art).toBe('andere-gruppe');
   });
 
+  it('Beitritt ohne oder mit gleichem Namen wählt einen eigenen', () => {
+    const d = gruppenDatei(neueGruppe('Kurs', 100, 'iPhone', 'g1'), beitrag('iPhone', 7));
+    expect(uebernimm(null, d, '')).toMatchObject({ art: 'beigetreten', gruppe: { ich: 'Ich' } });
+    const gleich = uebernimm(null, d, 'iphone');
+    expect(gleich).toMatchObject({ art: 'beigetreten', gruppe: { ich: 'iphone 2' } });
+    expect(gleich.gruppe!.beitraege).toHaveLength(1);
+  });
+
   it('Wochenstand: Summe zum Ziel, nur laufende Woche, alphabetisch ohne Zahlen', () => {
     const g = { ...neueGruppe('Kurs', 100, 'Lena', 'g1'), beitraege: [beitrag('Max', 30), beitrag('Anna', 50), beitrag('Tom', 99, '2026-11-30')] };
     const s = wochenStand(g, beitrag('Lena', 40), jetzt);

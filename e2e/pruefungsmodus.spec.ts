@@ -61,3 +61,25 @@ test('Prüfungsmodus: Stoff zuerst, Wiederholen, Mini-Probeklausur, ausschalten'
   await page.getByRole('button', { name: 'Prüfungsmodus für diesen Termin ausschalten' }).click();
   await expect(page.getByTestId('pruefungsmodus')).toHaveCount(0);
 });
+
+test('Station gezielt lernen vom Lernpfad aus', async ({ page }) => {
+  await importiereBeispiel(page, { pdf: false });
+  await nimmAlleAn(page);
+  await page.goto('./#/lernpfad');
+  const station = page.getByTestId('station').first();
+  const titel = (await station.locator('strong').first().innerText()).replace(/^\d+\.\s*/, '');
+  await station.getByTestId('station-lernen').click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(titel);
+  await expect(page.getByText(/0 bewertet von \d+/)).toBeVisible();
+  // Nur Karten dieser Station: durchlernen bis zum Ende
+  for (let i = 0; i < 40; i++) {
+    if (await page.getByTestId('sitzung-ende').isVisible()) break;
+    await page.getByRole('button', { name: /^(Aufdecken|Auflösen)$/ }).click();
+    await page.getByRole('button', { name: /^Leicht/ }).click();
+    await expect(page.getByRole('group', { name: 'Bewertung' })).toHaveCount(0);
+  }
+  await expect(page.getByTestId('sitzung-ende')).toContainText('Karten bewertet');
+  // Gleich nochmal: mit „Leicht“ gibt es keine Lernschritte – heute ist nichts mehr offen
+  await page.reload();
+  await expect(page.getByTestId('sitzung-ende')).toContainText('In dieser Station ist heute nichts mehr offen');
+});

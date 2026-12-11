@@ -240,7 +240,7 @@ e2e/           Playwright-Tests
   „Heute“ – erscheint beim ersten Start, solange keine Karten da sind, bis „Los geht’s“/„Überspringen“ (`meta.ersteSchritte =
   'erledigt'`); „Erste Schritte erneut zeigen“ in den Einstellungen setzt `'zeigen'` (dann auch mit Karten sichtbar).
   **Ersetzt (2026-12-10, Kilian): Rundgang** (`src/ui/komponenten/Rundgang.tsx`). Die Karte auf „Heute“ begrüßt nur noch und bietet
-  „Rundgang starten“/„Überspringen“. Der Rundgang (18 Schritte) ist ein nicht blockierendes Feld unten über der Navigation; „Weiter“/
+  „Rundgang starten“/„Überspringen“. Der Rundgang (19 Schritte, seit 2026-12-11 mit „Erfolge und Lerngruppe“) ist ein nicht blockierendes Feld unten über der Navigation; „Weiter“/
   „Zurück“ wechseln selbst die Seite (Bibliothek, Prüfen, Heute, Lernpfad, Suche, Mehr, Karten, Glossar, Prüfungen, Probeklausur,
   Ausbildung, Mündliche/Praktische Prüfung, Statistik, Einstellungen, Hilfe) und heben den wichtigen Knopf hervor (Selektor oder
   `text:<Beschriftung>`, kurz nachgesucht, weil Seiten asynchron laden). Die Lernsitzung selbst wird nicht geöffnet (würde Karten
@@ -542,6 +542,33 @@ e2e/           Playwright-Tests
   laden/entfernen (keine eigene Einstellung). Wikipedia-Quellen als Such-Link (`Spezial:Suche?go=Artikel`), weil Artikelnamen
   aus der Cloud nicht prüfbar waren. E2E: Fixture `mitWissen` (Standard aus; sonst setzt ein Init-Skript `ota-ohne-wissen`).
   Inhalte ändern → Quelle prüfen, `WISSEN_STAND` erhöhen, `src/domain/wissen.test.ts` muss grün bleiben.
+
+- **Nachtschicht 2026-12-11** (Kilian: „Entwickel weiter bis morgen früh“; ohne Rückfrage entschieden, nicht gemergt):
+  - **Ladezeit:** pdf.js (`PdfSeite` → lazy `PdfSeiteInhalt`, `pdfImport`/`LoeschenBereich` per `import()`) und alle selten genutzten
+    Seiten (`React.lazy` in `App.tsx`) laden bei Bedarf. Eager bleiben Heute, Lernen, Prüfen, Lernpfad, Bibliothek, Mehr. Start-Paket
+    1.313 → 705 kB (gzip 403 → 226 kB). Alle Teile stehen im Workbox-Precache (offline weiter vollständig; `offline.spec.ts` öffnet
+    nachgeladene Seiten offline). Fehlt ein Teil: `vite:preloadError` lädt höchstens einmal je Minute neu, sonst zeigt die
+    `Fehlergrenze` „Seite konnte nicht geladen werden“ – Navigation bleibt bedienbar.
+  - **Lernkalender** (`src/domain/lernkalender.ts`, Karte auf „Erfolge“): letzte 26 Wochen Mo–So, Stufe nach Lernzeit relativ zum
+    Tagesziel (1 < ½ Ziel, 2 < Ziel, 3 ≥ Ziel, 4 ≥ 2 × Ziel), Farben = Blau-Rampe der Statistik, Antippen zeigt den Tag, „Als Tabelle“
+    je Woche. Lernzeit inkl. zurückgenommener Bewertungen (wie „Heute“).
+  - **Vorlesen** (`src/domain/vorlesen.ts`, Knopf neben „Quelle“): `speechSynthesis` nur mit deutscher Stimme `localService` – sonst
+    kein Knopf (Netzstimmen würden Kartentext an Server schicken). Vor dem Aufdecken nur die Frage (Lücke = „Lücke“), danach mit Antwort;
+    Kartenwechsel/Aufdecken beendet das Vorlesen.
+  - **Station gezielt lernen:** Knopf „Lernen“ je Station auf dem Lernpfad → `#/lernen?modus=station&station=<lp>/<st>`. Feste Liste
+    (`stationsSitzung`): fällige bis zum nächsten Lerntag (früheste zuerst), bis zu 10 neue (zählen normal zu „neue heute“), dann die
+    übrigen heute noch nicht bewerteten, unsicherste zuerst; höchstens 30. Lernschritte („Nochmal“/„Gut“ bei neuen) erscheinen beim nächsten Öffnen.
+  - **Tägliche Erinnerung per Kalender** (Einstellungen › Lernen): `erinnerungsIcs()` erzeugt einen wiederkehrenden Termin
+    (täglich oder Mo–Fr, schwebende Ortszeit ab heute, Dauer = Tagesziel, Alarm zum Beginn, feste UID, URL der App). Ersetzt die
+    fehlenden Benachrichtigungen ohne Server; die Kalender-App erinnert offline.
+  - **Lerngruppe:** Beitritt ohne Gerätenamen → „Ich“, mit dem Namen der einladenden Person → „<Name> 2“ (sonst galt deren Stand als eigener).
+  - **Antwort tippen ohne KI** (`vergleicheAntwort` in `src/domain/text.ts`): bei basic-Karten Knopf „Antwort tippen“ (bleibt in der
+    Sitzung offen). Nach dem Aufdecken: „gleich“ (gefaltet gleich oder kurze Musterantwort ≤ 5 Wörter enthalten) → Vorschlag Gut;
+    sonst Anteil der Kernbegriffe (≥ 4 Buchstaben, ohne Füllwörter, Präfix-Treffer) „teilweise“ ab ½ – nur Hinweis, kein Vorschlag.
+    Mit KI bleibt „Antwort bewerten (KI)“.
+  - **Wissenspaket Grundlagen** +10 Karten (SP 2: Blutleere/-sperre, Probenversand, Pneumoperitoneum; SP 7: 4 H und HITS, Defibrillation,
+    Brandschutzordnung, Notfall-Kommunikation; SP 8: Reinigung/Desinfektion/Sterilisation, Asepsis/Antisepsis, chirurgische Händedesinfektion),
+    `WISSEN_STAND = '2026-12-11.1'`.
 
 ## Meilensteine (Bauauftrag §9)
 

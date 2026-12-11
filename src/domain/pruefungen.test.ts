@@ -9,7 +9,7 @@ import { baueWarteschlange, bewerteAbfrage, ladeWarteschlangenEingabe } from './
 import { exportiereLernstand, importiereLernstand } from './lernstand';
 import { annehmen } from './pruefen';
 import {
-  effektiveNeueProTag, erzeugeIcs, kommende, lernplan, loeschePruefung, naechstePruefung, ohneErgebnis, plusTage, speicherePruefung,
+  effektiveNeueProTag, erinnerungsIcs, erzeugeIcs, kommende, lernplan, loeschePruefung, naechstePruefung, ohneErgebnis, plusTage, speicherePruefung,
   stoffBereit, tageBis, uebernehmePlan,
 } from './pruefungen';
 
@@ -162,5 +162,23 @@ describe('Prüfungskalender (M11)', () => {
     expect((await a.pruefungen.get(r.pruefung.id))?.geloescht).toBe(true); // Löschen war jünger
     await importiereLernstand(b, (await exportiereLernstand(a, { mitPdfs: false })).bytes);
     expect((await b.pruefungen.get(r.pruefung.id))?.geloescht).toBe(true);
+  });
+});
+
+describe('Lern-Erinnerung (.ics)', () => {
+  it('wiederkehrender Termin ab heute mit Alarm zum Beginn', () => {
+    const ics = erinnerungsIcs({ uhrzeit: '18:30', werktags: false, minuten: 10, appUrl: 'https://example.org/app/' }, new Date(2026, 11, 11, 2));
+    const z = ics.split('\r\n');
+    expect(z).toContain('DTSTART:20261211T183000');
+    expect(z).toContain('DURATION:PT10M');
+    expect(z).toContain('RRULE:FREQ=DAILY');
+    expect(z).toContain('TRIGGER:PT0M');
+    expect(z).toContain('UID:lernerinnerung@ota-lernapp');
+    expect(z).toContain('URL:https://example.org/app/');
+    expect(ics.endsWith('END:VCALENDAR\r\n')).toBe(true);
+    const w = erinnerungsIcs({ uhrzeit: '07:05', werktags: true, minuten: 15 }, new Date(2026, 11, 11, 12));
+    expect(w).toContain('RRULE:FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR');
+    expect(w).not.toContain('URL:');
+    expect(() => erinnerungsIcs({ uhrzeit: '25:00', werktags: false, minuten: 10 }, new Date())).toThrow();
   });
 });

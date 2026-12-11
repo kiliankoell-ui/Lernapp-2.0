@@ -9,6 +9,16 @@ import { ladeWissenAutomatisch } from './ui/dienste/wissen';
 import { neueVersionBereit, setzeUpdatePruefer } from './ui/update';
 import './ui/stil.css';
 
+// Fehlt ein nachgeladener Teil (z. B. nach einem Update aus einer älteren Sitzung), einmal neu laden statt leerer Seite.
+// Höchstens einmal je Minute, damit es offline ohne passenden Teil keine Neulade-Schleife gibt.
+window.addEventListener('vite:preloadError', (e) => {
+  const zuletzt = Number(sessionStorage.getItem('ota-nachladen') ?? 0);
+  if (Date.now() - zuletzt < 60_000) return;
+  sessionStorage.setItem('ota-nachladen', String(Date.now()));
+  e.preventDefault();
+  location.reload();
+});
+
 const aktualisiereSW = registerSW({
   immediate: true,
   // Neue Version wartet; der Nutzer entscheidet über den Hinweis, wann neu geladen wird.

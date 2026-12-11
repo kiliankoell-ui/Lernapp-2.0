@@ -1494,6 +1494,255 @@
      "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Delir"
     }
    ]
+  },
+  {
+   "id": "sp2-09",
+   "station": "sp2",
+   "typ": "basic",
+   "vorne": "Blutleere oder Blutsperre – was ist der Unterschied?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Blutleere: Die Extremität wird vor dem Aufpumpen der Manschette ausgewickelt (Esmarch-Binde), das OP-Gebiet ist fast blutfrei. Blutsperre: nur Hochlagern und Manschette, ohne Auswickeln – z. B. bei Infektion oder Tumor, damit nichts verschleppt wird.",
+   "hintergrund": "In beiden Fällen werden Anlage- und Öffnungszeit sowie der Druck dokumentiert; die Dauer ist begrenzt (Richtwert etwa zwei Stunden), sonst drohen Nerven- und Muskelschäden. Polsterung unter der Manschette und keine Desinfektionslösung darunter laufen lassen.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Blutleere",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Blutleere"
+    }
+   ]
+  },
+  {
+   "id": "sp2-10",
+   "station": "sp2",
+   "typ": "zuordnung",
+   "vorne": "Wie wird welche Probe aus dem OP verschickt?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "paare": [
+    {
+     "element": "Gewebe für die Histologie",
+     "gruppe": "in Formalin"
+    },
+    {
+     "element": "Gewebe für den Schnellschnitt",
+     "gruppe": "nativ, sofort"
+    },
+    {
+     "element": "Abstrich für die Mikrobiologie",
+     "gruppe": "Röhrchen mit Transportmedium"
+    }
+   ],
+   "hintergrund": "Formalin fixiert das Gewebe und hält die Struktur für die feingewebliche Untersuchung. Für den Schnellschnitt wird das Gewebe dagegen ungefixiert eingefroren und geschnitten – Formalin würde das verhindern. Ein Transportmedium hält Erreger bis zur Untersuchung am Leben.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Schnellschnitt",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Schnellschnitt"
+    },
+    {
+     "titel": "Wikipedia: Formaldehyd",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Formaldehyd"
+    }
+   ]
+  },
+  {
+   "id": "sp2-11",
+   "station": "sp2",
+   "typ": "basic",
+   "vorne": "Womit wird bei der Laparoskopie das Pneumoperitoneum angelegt – und warum damit?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Mit CO₂ (Kohlendioxid), meist mit einem Druck um 12–15 mmHg beim Erwachsenen. CO₂ brennt nicht (HF-Chirurgie!) und wird vom Körper schnell aufgenommen und abgeatmet – eine Gasembolie ist weniger gefährlich als mit Luft.",
+   "hintergrund": "Pneumoperitoneum: griech. pneuma = Luft, Hauch; Peritoneum = Bauchfell. Der Druck im Bauch belastet Kreislauf und Atmung; deshalb so niedrig wie möglich, und die Anästhesie wird über Druckänderungen informiert.",
+   "wortherkunft": "Laparoskopie: griech. lapara = Weichen, Bauch, und skopein = betrachten.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Laparoskopie",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Laparoskopie"
+    },
+    {
+     "titel": "Wikipedia: Pneumoperitoneum",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Pneumoperitoneum"
+    }
+   ]
+  },
+  {
+   "id": "sp7-07",
+   "station": "sp7",
+   "typ": "basic",
+   "vorne": "Welche reversiblen Ursachen eines Kreislaufstillstands fasst man als „4 H und HITS“ zusammen?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "4 H: Hypoxie, Hypovolämie, Hypo-/Hyperkaliämie und andere Stoffwechselstörungen, Hypothermie. HITS: Herzbeuteltamponade, Intoxikation, Thrombose (Lungenembolie oder Koronarthrombose), Spannungspneumothorax.",
+   "hintergrund": "Während der Reanimation wird gezielt nach diesen Ursachen gesucht, weil sie sich behandeln lassen – oft ist das die einzige Chance auf Erfolg.",
+   "quellen": [
+    {
+     "titel": "GRC: Reanimationsleitlinien 2025 kompakt",
+     "url": "https://www.grc-org.de/files/Contentpages/document/LeitlinienKompakt2025_22.10.2025.pdf"
+    }
+   ]
+  },
+  {
+   "id": "sp7-08",
+   "station": "sp7",
+   "typ": "zuordnung",
+   "vorne": "Defibrillieren oder nicht?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "paare": [
+    {
+     "element": "Kammerflimmern",
+     "gruppe": "defibrillierbar"
+    },
+    {
+     "element": "Pulslose ventrikuläre Tachykardie",
+     "gruppe": "defibrillierbar"
+    },
+    {
+     "element": "Asystolie",
+     "gruppe": "nicht defibrillierbar"
+    },
+    {
+     "element": "Pulslose elektrische Aktivität (PEA)",
+     "gruppe": "nicht defibrillierbar"
+    }
+   ],
+   "hintergrund": "Nach jedem Schock geht die Herzdruckmassage sofort für zwei Minuten weiter – ohne Pulskontrolle dazwischen. Bei nicht defibrillierbaren Rhythmen sind gute Thoraxkompressionen, früh Adrenalin und die Suche nach reversiblen Ursachen entscheidend.",
+   "quellen": [
+    {
+     "titel": "GRC: Reanimationsleitlinien 2025 kompakt",
+     "url": "https://www.grc-org.de/files/Contentpages/document/LeitlinienKompakt2025_22.10.2025.pdf"
+    }
+   ]
+  },
+  {
+   "id": "sp7-09",
+   "station": "sp7",
+   "typ": "reihenfolge",
+   "vorne": "Brandschutzordnung: Was tust du bei einem Brand – in welcher Reihenfolge?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "elemente": [
+    "Ruhe bewahren und Brand melden",
+    "Menschen in Sicherheit bringen",
+    "Löschversuch unternehmen"
+   ],
+   "hintergrund": "So steht es auf den Aushängen nach DIN 14096 (Brandschutzordnung Teil A). Im OP gilt zusätzlich: Gaszufuhr (Sauerstoff) stoppen, brennende Tücher vom Patienten entfernen und mit Kochsalzlösung oder Wasser löschen – die Klinik regelt die Einzelheiten.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Brandschutzordnung",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Brandschutzordnung"
+    }
+   ]
+  },
+  {
+   "id": "sp7-10",
+   "station": "sp7",
+   "typ": "basic",
+   "vorne": "Was gehört zu einer guten Notfall-Kommunikation im Team?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Klare Rollen (wer leitet?), Aufgaben an eine benannte Person geben, Closed-Loop (Auftrag wiederholen, Erledigung melden), laut und kurz sprechen, regelmäßig zusammenfassen.",
+   "hintergrund": "Viele Notfälle scheitern nicht am Wissen, sondern an Kommunikation. Das Crew Resource Management (CRM) stammt aus der Luftfahrt und wird in Simulationstrainings geübt.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Crew Resource Management",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Crew%20Resource%20Management"
+    }
+   ]
+  },
+  {
+   "id": "sp8-11",
+   "station": "sp8",
+   "typ": "zuordnung",
+   "vorne": "Reinigung, Desinfektion oder Sterilisation?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "paare": [
+    {
+     "element": "Sichtbare Verschmutzung und Rückstände entfernen",
+     "gruppe": "Reinigung"
+    },
+    {
+     "element": "Keime so weit reduzieren, dass sie nicht mehr infizieren können",
+     "gruppe": "Desinfektion"
+    },
+    {
+     "element": "Alle vermehrungsfähigen Mikroorganismen einschließlich Sporen abtöten",
+     "gruppe": "Sterilisation"
+    }
+   ],
+   "hintergrund": "Ohne gründliche Reinigung wirken Desinfektion und Sterilisation nicht sicher: Eiweiß- und Blutreste schützen Keime. Deshalb steht die Reinigung im Aufbereitungskreislauf immer vor der Desinfektion.",
+   "quellen": [
+    {
+     "titel": "MPBetreibV § 8 Aufbereitung",
+     "url": "https://www.gesetze-im-internet.de/mpbetreibv/__8.html"
+    },
+    {
+     "titel": "Wikipedia: Sterilisation",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Sterilisation"
+    }
+   ]
+  },
+  {
+   "id": "sp8-12",
+   "station": "sp8",
+   "typ": "basic",
+   "vorne": "Asepsis und Antisepsis – was ist der Unterschied?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Asepsis: alle Maßnahmen, die Keime vom OP-Gebiet fernhalten (sterile Instrumente, Abdeckung, Kleidung, Arbeitsweise). Antisepsis: Keime an Haut, Schleimhaut oder Wunde gezielt reduzieren (z. B. Hautdesinfektion).",
+   "hintergrund": "Ignaz Semmelweis führte 1847 die Händedesinfektion mit Chlorkalk ein, Joseph Lister ab 1867 die Antisepsis mit Karbolsäure. Die Asepsis setzte sich danach durch – Keime gar nicht erst an die Wunde lassen.",
+   "wortherkunft": "griech. a- = nicht, anti = gegen, sēpsis = Fäulnis.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Asepsis",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Asepsis"
+    },
+    {
+     "titel": "Wikipedia: Antiseptik",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Antiseptik"
+    }
+   ]
+  },
+  {
+   "id": "sp8-13",
+   "station": "sp8",
+   "typ": "basic",
+   "vorne": "Wie läuft die chirurgische Händedesinfektion ab?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Hände und Unterarme bis zum Ellenbogen mit alkoholischem Präparat einreiben und während der gesamten vom Hersteller angegebenen Zeit feucht halten (bei vielen Präparaten 1,5 Minuten). Waschen nur bei sichtbarer Verschmutzung und dann mit Abstand zur Desinfektion.",
+   "hintergrund": "Häufiges Waschen schadet der Haut und verdünnt das Präparat, wenn die Hände noch feucht sind. Nägel kurz, kein Schmuck, keine künstlichen Nägel – darunter halten sich Keime.",
+   "quellen": [
+    {
+     "titel": "KRINKO: Händehygiene in Einrichtungen des Gesundheitswesens (2016)",
+     "url": "https://rki.de/DE/Themen/Infektionskrankheiten/Krankenhaushygiene/KRINKO/Empfehlungen-der-KRINKO/Basishygiene/Tabelle_Haendehyg_Rili.html"
+    },
+    {
+     "titel": "Aktion Saubere Hände",
+     "url": "https://www.aktion-sauberehaende.de/"
+    }
+   ]
   }
  ]
 }

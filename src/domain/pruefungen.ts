@@ -165,6 +165,27 @@ export function erzeugeIcs(pruefungen: Pruefung[], jetzt: Date): string {
   return z.map(falteZeile).join('\r\n') + '\r\n';
 }
 
+/**
+ * Tägliche Lern-Erinnerung als wiederkehrender Kalendertermin (2026-12-11, nachts): Die App hat keine Benachrichtigungen
+ * (ohne Server feuern sie nur bei geöffneter App). Die Kalender-App des Geräts erinnert dagegen zuverlässig – offline.
+ * Schwebende Ortszeit ab dem heutigen Datum, Dauer = Tagesziel, Alarm zum Beginn; feste UID, damit ein erneuter Import
+ * in vielen Kalendern den alten Termin ersetzt.
+ */
+export function erinnerungsIcs(o: { uhrzeit: string; werktags: boolean; minuten: number; appUrl?: string }, jetzt: Date): string {
+  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(o.uhrzeit)) throw new Error('Uhrzeit muss HH:MM sein');
+  const heute = `${jetzt.getFullYear()}${String(jetzt.getMonth() + 1).padStart(2, '0')}${String(jetzt.getDate()).padStart(2, '0')}`;
+  const titel = 'Lernen mit der OTA-Lern-App';
+  const z = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//OTA-Lernapp//Lernerinnerung//DE', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+    'BEGIN:VEVENT', 'UID:lernerinnerung@ota-lernapp', `DTSTAMP:${kompakt(jetzt.toISOString())}`,
+    `DTSTART:${heute}T${o.uhrzeit.replace(':', '')}00`, `DURATION:PT${Math.max(1, Math.round(o.minuten))}M`,
+    o.werktags ? 'RRULE:FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR' : 'RRULE:FREQ=DAILY',
+    `SUMMARY:${icsText(titel)}`,
+    `DESCRIPTION:${icsText(`Tagesziel: ${Math.round(o.minuten)} Minuten. Fällige Karten wiederholen, ein paar neue lernen.${o.appUrl ? `\n${o.appUrl}` : ''}`)}`,
+    ...(o.appUrl ? [`URL:${o.appUrl}`] : []),
+    'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${icsText(titel)}`, 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'];
+  return z.map(falteZeile).join('\r\n') + '\r\n';
+}
+
 /** Dateiname für den Export, z. B. „pruefung-2027-01-15.ics“. */
 export function icsDateiname(p?: Pruefung): string {
   return p ? `pruefung-${p.datum}.ics` : 'pruefungen.ics';

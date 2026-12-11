@@ -9,6 +9,7 @@ import { LoeschenBereich } from '../komponenten/LoeschenBereich';
 import { SpeicherBereich } from '../komponenten/SpeicherBereich';
 import { KiBereich } from '../komponenten/Ki';
 import { VersionBereich } from '../komponenten/VersionBereich';
+import { ErinnerungBereich } from '../komponenten/ErinnerungBereich';
 import { effektiveNeueProTag } from '../../domain/pruefungen';
 import { lerntagSchluessel } from '../../domain/zeit';
 
@@ -47,6 +48,8 @@ export function EinstellungenSeite() {
           <button type="button" className="knopf" onClick={() => speichereEinstellungen({ neuePlan: undefined })}>Aufheben</button>
         </p>
       )}
+
+      <ErinnerungBereich tageszielMin={e.tageszielMin} />
 
       <h2>Probeklausur</h2>
       <fieldset className="feld" data-testid="notenschluessel">

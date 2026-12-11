@@ -156,3 +156,20 @@ test('Meilenstein am Sitzungsende mit Rückblick', async ({ page }) => {
   await expect(page.getByTestId('meilenstein-rueckblick')).toContainText('Dabei seit dem 20. November 2026');
   await expect(page.getByTestId('meilenstein-rueckblick')).toContainText('2 Lerntage');
 });
+
+test('Lernkalender zeigt Lerntage und Details beim Antippen', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-12-10T09:00:00Z') });
+  await importiereBeispiel(page, { pdf: false });
+  await nimmAlleAn(page);
+  await page.goto('./#/lernen');
+  await page.getByRole('button', { name: /^(Aufdecken|Auflösen)$/ }).click();
+  await page.getByRole('button', { name: /^Gut/ }).click();
+  await page.goto('./#/erfolge');
+  const k = page.getByTestId('lernkalender');
+  await expect(page.getByTestId('lernkalender-summe')).toContainText('1 Lerntage');
+  await expect(k.locator('rect.kal-stufe-1')).toHaveCount(1);
+  await k.locator('rect.kal-stufe-1').click();
+  await expect(page.getByTestId('lernkalender-tag')).toContainText('10. Dezember: 0 Min., 1 Karte');
+  await k.getByText('Als Tabelle').click();
+  await expect(k.locator('tbody tr').first()).toContainText('7.12.');
+});
