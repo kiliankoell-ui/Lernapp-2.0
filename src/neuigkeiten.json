@@ -6,7 +6,7 @@
       "datum": null,
       "punkte": [
         "Module umbenennen: Neben jedem Modulnamen auf „Lernpfad“ steht jetzt „Umbenennen“.",
-        "Bessere Karten aus PDFs: Unterpunkte werden erkannt und nicht mehr an den Punkt darüber geklebt. Statt einer riesigen „Nenne“-Karte entstehen mehrere kleine Karten, z. B. „Konjunktiva – Hält die Kornea feucht mithilfe von …“ oder Lückentexte aus „A: B“ und „A = B“.",
+        "Bessere Karten aus PDFs: Unterpunkte werden erkannt und nicht mehr an den Punkt darüber geklebt. Statt einer riesigen „Nenne“-Karte entstehen mehrere kleine Karten, z. B. eine Karte je Punkt mit seinen Unterpunkten oder Lückentexte aus „A: B“ und „A = B“.",
         "„Nenne“-Karten gibt es nur noch für kurze, vollständige Punkte; nummerierte Listen mit „A = B“ werden einzelne Lückentexte statt einer Reihenfolge."
       ]
     },

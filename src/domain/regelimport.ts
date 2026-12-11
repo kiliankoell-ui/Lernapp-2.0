@@ -244,7 +244,7 @@ export const UNTERPUNKT_EINZUG = 25;
  *
  * Unterpunkte (2026-12-11, Kilian: „Karten aus PDFs sehr schlecht“): Lernzettel (iOS-Notizen) setzen den
  * Umbruch knapp hinter das Aufzählungszeichen (+17 pt), Unterpunkte deutlich tiefer (+34 pt) – oft ohne eigenes
- * Zeichen. Sie wurden bisher an den Punkt geklebt („● Hält feucht mithilfe von: A B C“). Jetzt: Zeile ≥ 25 pt tiefer
+ * Zeichen. Sie wurden bisher an den Punkt geklebt („● Bildet mithilfe von: A B C“). Jetzt: Zeile ≥ 25 pt tiefer
  * als ihr Elternpunkt (oder unter einem Punkt, der auf „:“ endet) → eigene Zeile „⤷ …“ (Tiefe je Ebene).
  */
 export function fuegeFolgezeilenZusammen(s: SeitenInhalt): SeitenInhalt {
@@ -825,7 +825,7 @@ function baum(zeilen: string[], basis: number): Eintrag[] {
 /**
  * Blöcke aus Listenpunkten (mit ihren Unterpunkten). Überschrift = Zeile direkt davor, sonst die erste Zeile der
  * Seite (B9). Keine Blöcke auf Agenda-, Inhalts-, Lernziel- und Überblicksfolien. Unterpunkte direkt unter einer
- * Überschrift-Zeile („Endometrium:“ ⤷ …) bilden ebenfalls einen Block.
+ * Überschrift-Zeile („Innenschicht:“ ⤷ …) bilden ebenfalls einen Block.
  */
 export function findeListenBloecke(zeilen: string[]): ListenBlock[] {
   if (zeilen[0] && KEINE_LISTENKARTEN.test(zeilen[0].trim())) return [];
@@ -847,7 +847,7 @@ export function findeListenBloecke(zeilen: string[]): ListenBlock[] {
       const punkte = eintraege.map((e) => e.text);
       const oben = lauf.filter((z) => unterTiefe(z) === basis);
       const nummeriert = oben.length > 0 && oben.every((p) => NUMMER_MARKER.test(p));
-      // „A = B“-/„A: B“-Listen sind Zuordnungen, keine Reihenfolge (Augenmuskeln „1. M. rectus superior = nach oben innen“)
+      // „A = B“-/„A: B“-Listen sind Zuordnungen, keine Reihenfolge („1. M. alpha = nach oben“)
       const paarListe = punkte.filter((p) => gleichPaare(p).length || BLOCK_FELD.test(p)).length * 2 >= punkte.length;
       const reihenfolge = !paarListe && (nummeriert || legtReihenfolgeNahe(ueberschrift) || seitenSignal
         || punkte.some((p) => /\bvon\b.*\bnach\b/i.test(p) && REIHENFOLGE_WORT.test(p)));
@@ -884,7 +884,7 @@ export const NENNE_MAX_WOERTER = 16;
 
 /** „A = B“ (auch mehrere, durch Komma getrennt): kurze linke Seite, keine offene Klammer */
 const GLEICH_TEIL = /^\s*([^=()]{1,50}?)\s+=\s+([^=]{1,80}?)\s*$/;
-/** „Feld: Wert“ in einem Aufzählungspunkt – freier als FELD (Klammern im Feld erlaubt: „Lederhaut (Sklera): weiß“) */
+/** „Feld: Wert“ in einem Aufzählungspunkt – freier als FELD (Klammern im Feld erlaubt: „Kapsel (Capsula): fest“) */
 const BLOCK_FELD = /^([^:]{2,60}?)\s*:\s+(\S.{0,200})$/;
 const woerterOhneKlammer = (t: string) => wortZahl(t.replace(/\([^)]*\)/g, ''));
 
@@ -905,7 +905,7 @@ function blockFeld(text: string): { feld: string; wert: string } | null {
 }
 
 /**
- * Regel 4: Überschrift + 2 bis 8 kurze Punkte → „Nenne: …“. Punkte „A: B“ zählen mit ihrem Feld („Lederhaut“), Punkte
+ * Regel 4: Überschrift + 2 bis 8 kurze Punkte → „Nenne: …“. Punkte „A: B“ zählen mit ihrem Feld („Kapsel“), Punkte
  * „A = B“ gar nicht (eigene Karten, Regel „definition“). Seit 2026-12-11 keine Karte mehr, wenn ein Punkt ein ganzer Satz
  * ist (> 16 Wörter) oder die Hälfte der Punkte Felder sind (dann ist es ein Steckbrief, „Nenne: Wann, Warum, Was“ wäre Unsinn).
  */
@@ -913,7 +913,7 @@ export function regelAufzaehlung(zeilen: string[]): Roh[] {
   const karten: Roh[] = [];
   for (const b of findeListenBloecke(zeilen)) {
     if (b.reihenfolge || b.punkte.every((p) => KLAMMER.test(p) || PFEIL.test(p))) continue;
-    // Punkte mit Unterpunkten, die nur ein Satzanfang sind („verfügt über“, „Besteht aus:“), gehören nicht in die Liste.
+    // Punkte mit Unterpunkten, die nur ein Satzanfang sind („bildet mithilfe von“, „Besteht aus:“), gehören nicht in die Liste.
     const ohneGleich = b.eintraege.filter((e) => !(e.kinder.length && istOffen(e.text))).map((e) => e.text).filter((p) => !gleichPaare(p).length);
     const felder = ohneGleich.map(blockFeld);
     if (ohneGleich.length < 2 || ohneGleich.length > 8 || felder.filter(Boolean).length * 2 >= ohneGleich.length) continue;
@@ -931,21 +931,21 @@ export function regelAufzaehlung(zeilen: string[]): Roh[] {
 const istOffen = (t: string) => /:\s*$/.test(t) || ENDET_OFFEN.test(t) || /^\p{Ll}/u.test(t)
   || /(?:^|\s)(?:über|aus|durch|von|mit|mithilfe von|wie|z\.\s?b\.)$/i.test(t);
 
-/** Kontext vor einer Frage: „Augenlid (Palpebra) – …“; ein Punkt-Kontext bekommt die Überschrift nur, wenn er kurz ist. */
+/** Kontext vor einer Frage: „Testdrüse – …“; ein Punkt-Kontext bekommt die Überschrift nur, wenn er kurz ist. */
 function kontextVon(ueberschrift: string, eltern?: Eintrag): string {
   if (!eltern) return ueberschrift;
   const e = eltern.text.replace(/:\s*$/, '').trim();
-  // ein langer Elternpunkt („teilt sich in 2 Gewölbe“) ist kein guter Kontext – dann gilt die Überschrift
+  // ein langer Elternpunkt („gliedert sich in zwei Teile“) ist kein guter Kontext – dann gilt die Überschrift
   if (woerterOhneKlammer(e) > 4 || normalisiere(e) === normalisiere(ueberschrift)) return ueberschrift;
   return `${ueberschrift} – ${e}`;
 }
 
 /**
  * Regeln „unterpunkte“ und „definition“ (2026-12-11): Aus dem Baum einer Aufzählung
- * - Punkt mit Unterpunkten → „Konjunktiva – Hält die Kornea feucht mithilfe von …“ ⇒ Unterpunkte (je Zeile),
- *   bei nur einem Unterpunkt (Erklärung) „Feinbau – Blinderfleck (Papilla nervi optici)?“ ⇒ Erklärung;
- * - „A = B“ → Lückentext „Regenbogenhaut (Iris): Verengung = {{c1::Miosis}}“ (je Paar);
- * - „A: B“, sofern der Steckbrief die Zeile nicht schon nimmt → Lückentext „Lederhaut (Sklera) (Äußere Augenhaut): {{c1::weiß}}“.
+ * - Punkt mit Unterpunkten → „Testdrüse – Bildet mithilfe von …“ ⇒ Unterpunkte (je Zeile),
+ *   bei nur einem Unterpunkt (Erklärung) „Testdrüse – Feinbau?“ ⇒ Erklärung;
+ * - „A = B“ → Lückentext „Testdrüse: Engstelle = {{c1::Isthmus}}“ (je Paar);
+ * - „A: B“, sofern der Steckbrief die Zeile nicht schon nimmt → Lückentext „Kapsel (Capsula) (Testdrüse): {{c1::fest}}“.
  * `verbraucht`: Zeilen, aus denen schon eine Steckbrief-Karte entstand.
  */
 export function regelUnterpunkte(zeilen: string[], verbraucht: Set<string> = new Set()): Roh[] {
@@ -963,13 +963,13 @@ export function regelUnterpunkte(zeilen: string[], verbraucht: Set<string> = new
     if (gleichPaare(e.text).length) gleich(e, kontext, zeilenDazu);
     else {
       const f = blockFeld(e.text);
-      // „Lobus frontalis (Grün):“ ⤷ „Motorik, Sprachzentrum“ (genau eine Erklärung) → Lückentext
+      // „Vorderteil:“ ⤷ „Bildung von Sekret“ (genau eine Erklärung) → Lückentext
       if (!f && /:\s*$/.test(e.text) && e.kinder.length === 1 && schlicht(e.kinder[0]!) && woerterOhneKlammer(e.text) <= 6) {
         karten.push({ regel: 'definition', typ: 'cloze', vorne: `${e.text.replace(/:\s*$/, '').trim()} (${kontext}): {{c1::${e.kinder[0]!.text}}}`,
           quellzeilen: [...zeilenDazu, e.zeile, e.kinder[0]!.zeile], muster: muster(kontext) });
         return;
       }
-      // „Hornhaut (Kornea): vor Pupille und Linse“ ⤷ „Schutz und Lichtbrechung“ → ein Lückentext mit beiden Angaben
+      // „Kapsel (Capsula): fest, weiß“ ⤷ „Schutz vor Druck“ → ein Lückentext mit beiden Angaben
       if (f && !verbraucht.has(e.zeile) && e.kinder.every(schlicht)) {
         const wert = [f.wert, ...e.kinder.map((k) => k.text)].join(', ');
         karten.push({ regel: 'definition', typ: 'cloze', vorne: `${f.feld} (${kontext}): {{c1::${wert}}}`, quellzeilen: [...zeilenDazu, e.zeile, ...e.kinder.map((k) => k.zeile)], muster: muster(kontext) });
@@ -977,7 +977,7 @@ export function regelUnterpunkte(zeilen: string[], verbraucht: Set<string> = new
       }
     }
     if (e.kinder.length) {
-      // endet die Zeile mitten im Satz („mithilfe von:“, „verfügt über“), folgt die Antwort mit „…“ statt Fragezeichen
+      // endet die Zeile mitten im Satz („mithilfe von:“, „besteht aus“), folgt die Antwort mit „…“ statt Fragezeichen
       const offen = /(?::|,|(?:^|\s)(?:und|oder|über|aus|durch|von|mit|wie|in|zu|zur|zum|die|der|das))\s*$/i.test(e.text);
       const nurGleich = e.kinder.every((k) => gleichPaare(k.text).length);
       const kinderFelder = e.kinder.map((k) => blockFeld(k.text));
@@ -996,7 +996,7 @@ export function regelUnterpunkte(zeilen: string[], verbraucht: Set<string> = new
   };
   for (const b of findeListenBloecke(zeilen)) {
     if (b.reihenfolge) continue;
-    // Unterpunkte direkt unter einer Überschrift-Zeile („Endometrium:“): die Überschrift ist der Elternpunkt.
+    // Unterpunkte direkt unter einer Überschrift-Zeile („Innenschicht:“): die Überschrift ist der Elternpunkt.
     const unterKopf = b.kopf && unterTiefe(b.quellzeilen[1] ?? '') > 0 && !istListenpunkt(b.kopf);
     if (unterKopf) {
       const titel = zeilen[0] && zeilen[0] !== b.kopf ? zeilen[0].replace(/:\s*$/, '').trim() : b.ueberschrift;
