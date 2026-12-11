@@ -1,4 +1,4 @@
-# Testliste: Was du ausprobieren sollst (ca. 40 Minuten)
+# Testliste: Was du ausprobieren sollst (ca. 45 Minuten)
 
 Danke fürs Testen! Du kannst nichts kaputt machen. Arbeite die Tests einfach **der Reihe nach** ab.
 
@@ -23,7 +23,7 @@ Gerade solche Stellen sind das wertvollste Feedback.
 1. Öffne die App wie immer (Symbol auf dem Home-Bildschirm).
 2. Steht unten „Neue Version verfügbar“? → auf **„Neu laden“** tippen.
 3. Unten auf **Mehr** tippen → **Einstellungen** → ganz nach unten zum Abschnitt **Gerät**.
-4. ✅ wenn bei „App-Version“ **1.1.0** (oder höher) steht.
+4. ✅ wenn bei „App-Version“ **1.2.0** (oder höher) steht.
    ❌ wenn dort etwas anderes steht → App einmal ganz schließen (vom unteren Rand nach oben wischen, App nach oben wegschieben), neu öffnen, nochmal schauen.
 
 **0.2 Lernstand sichern (wichtig, bevor du weitermachst)**
@@ -37,7 +37,7 @@ Gerade solche Stellen sind das wertvollste Feedback.
 
 **1 „Was ist neu“**
 1. Unten auf **Heute** tippen.
-2. ✅ wenn oben einmal eine Karte „Neu in Version 1.1.0“ erscheint.
+2. ✅ wenn oben einmal eine Karte „Neu in Version 1.2.0“ erscheint und du verstehst, was neu ist.
 3. Auf **„Verstanden“** tippen → die Karte verschwindet und kommt nicht wieder.
 
 **2 Karten prüfen**
@@ -89,9 +89,17 @@ Nur, wenn beim Lernen eine Karte mit mehreren Antwortmöglichkeiten kommt (zum A
 ## Teil 2 – Rest der App (15 Minuten)
 
 **10 Lernpfad**
-1. Unten auf **Lernpfad**.
-2. Bei einer Station auf **„Lernen“** tippen.
+1. Unten auf **Lernpfad**. Du siehst deine Themen.
+2. Bei einem Thema auf **„Stationen“** tippen, dann bei einer Station auf **„Lernen“**.
 3. ✅ wenn nur Karten aus dieser Station kommen.
+
+**10b Module und Themen (neu in 1.2.0)**
+1. Lernpfad → ganz unten bei **„Neues Modul“** z. B. „Modul 4“ eintippen → **„Modul anlegen“**.
+2. Bei einem Thema auf **„Stationen“** → unten **„Thema bearbeiten“** → bei **Modul** „Modul 4“ wählen.
+3. Zurück mit **„Alle Themen“** → ✅ wenn das Thema jetzt unter „Modul 4“ steht.
+4. Beim Thema auf **„Lernen“** → ✅ wenn nur Karten aus diesem Thema kommen.
+5. Hast du ein PDF? Bibliothek → beim PDF **„Zuordnen“** → Modul und Thema wählen → **„Zuordnung speichern“**. ✅ wenn beim PDF jetzt „Thema: …“ steht.
+6. 🤔 Ist dir klar, wofür Module und Themen gut sind?
 
 **11 Suche**
 1. Oben rechts auf die **Lupe** tippen.
@@ -100,7 +108,7 @@ Nur, wenn beim Lernen eine Karte mit mehreren Antwortmöglichkeiten kommt (zum A
 
 **12 Prüfungstermin**
 1. Mehr → **Prüfungen** → **„Neue Prüfung“**.
-2. Titel „Test“, ein Datum in 2 Wochen, bei „Stoff“ einen Lernpfad ankreuzen, **„Speichern“**.
+2. Titel „Test“, ein Datum in 2 Wochen, bei „Stoff“ ein Thema (oder ein ganzes Modul) ankreuzen, **„Speichern“**.
 3. ✅ wenn der Termin mit Countdown („in 14 Tagen“) erscheint.
 4. Danach den Termin wieder öffnen → **„Löschen“**.
 
@@ -155,6 +163,7 @@ App-Version:
 8  
 9  
 10  
+10b 
 11  
 12  
 13  

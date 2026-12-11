@@ -3,7 +3,7 @@
   "versionen": [
     {
       "version": "1.2.0",
-      "datum": null,
+      "datum": "2026-12-11",
       "punkte": [
         "Module und Themen: Auf „Lernpfad“ ordnest du deine Themen nach Modulen. Zu jedem Thema gehören ein oder mehrere PDFs, ihre Abschnitte werden die Stationen.",
         "Nach dem PDF-Import (oder in der Bibliothek mit „Zuordnen“) wählst du Modul und Thema; „Karten vorschlagen“ legt die Karten dann in dieses Thema.",
