@@ -15,6 +15,7 @@ import { AktivitaetsRinge, LevelKarte, Tagesaufgaben, useErfolge } from '../komp
 import { WochenRueckblickKarte } from '../komponenten/Wochenrueckblick';
 import { LerngruppeZeile } from '../komponenten/Lerngruppe';
 import { SchnellSicherung } from '../komponenten/SchnellSicherung';
+import { NeuigkeitenKarte } from '../komponenten/Neuigkeiten';
 
 const WOCHEN_TEXT = { gelernt: 'gelernt', joker: 'Joker genutzt', verpasst: 'nicht gelernt', heute: 'heute', spaeter: 'kommt noch' } as const;
 
@@ -64,6 +65,7 @@ export function HeuteSeite() {
       <section className="stapel">
         <TitelHeute />
         {anleitung}
+      <NeuigkeitenKarte bisherGenutzt={ereignisse.length > 0} />
         <HomeBildschirmHinweis />
         <div className="flaeche stapel">
           <p>Willkommen! Noch keine Karten vorhanden.</p>

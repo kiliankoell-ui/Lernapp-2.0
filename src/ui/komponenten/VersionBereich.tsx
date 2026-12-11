@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { aktuelleVersion } from '../../domain/neuigkeiten';
+import { link } from '../../router';
 import { sucheUpdate, useNeueVersion, type UpdateErgebnis } from '../update';
 
 const TEXTE: Record<UpdateErgebnis, string> = {
@@ -21,8 +23,10 @@ export function VersionBereich() {
   }
   return (
     <div className="stapel" data-testid="version-bereich">
-      <p style={{ margin: 0 }}>App-Version: <strong data-testid="app-version">{__APP_VERSION__}</strong></p>
+      <p style={{ margin: 0 }}>App-Version: <strong data-testid="release-version">{aktuelleVersion()?.version ?? '–'}</strong>{' '}
+        <span className="leise">· gebaut <span data-testid="app-version">{__APP_VERSION__}</span></span></p>
       <div className="knopf-reihe">
+        <a className="knopf" href={link('neuigkeiten')}>Was ist neu</a>
         {neueVersion
           ? <button type="button" className="knopf primaer" onClick={() => void neueVersion()}>Neue Version laden</button>
           : <button type="button" className="knopf" disabled={laeuft} onClick={() => void suchen()}>

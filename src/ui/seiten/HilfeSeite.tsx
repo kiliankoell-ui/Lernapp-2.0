@@ -18,6 +18,8 @@ export function HilfeSeite() {
       <p>Mit „Antwort tippen“ schreibst du deine Antwort erst auf; nach dem Aufdecken vergleicht die App sie mit der richtigen Antwort und schlägt bei Übereinstimmung „Gut“ vor.</p>
       <p>„Vorlesen“ beim Lernen liest die Karte mit der Stimme deines Geräts vor (nach dem Aufdecken mit Antwort) – gut für unterwegs.
         Der Knopf erscheint nur, wenn das Gerät eine deutsche Stimme mitbringt; der Text verlässt das Gerät nicht.
+        Kein Ton? iPhone/iPad nicht auf lautlos (Schalter bzw. Kontrollzentrum › Glocke) und Lautstärke hoch. Kein Knopf? Einstellungen › Bedienungshilfen ›
+        Gesprochene Inhalte › Stimmen › Deutsch: eine Stimme laden.
         Unter <a href={link('erfolge')}>Erfolge</a> zeigt der Lernkalender deine Lerntage der letzten 26 Wochen.</p>
 
       <h2 id="schriftlich">Schriftliche Prüfung</h2>
