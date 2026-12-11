@@ -176,9 +176,7 @@ input[type='checkbox'], input[type='radio'] { accent-color: var(--akzent); }
 .trenner { border: none; border-top: 1px dashed var(--rand); margin: 0.25rem 0; }
 .antwort-optionen { display: grid; gap: 0.5rem; }
 .option { text-align: left; justify-content: flex-start; width: 100%; }
-.option.gewaehlt { border-color: var(--akzent); border-width: 2px; }
-.option.richtig { border-color: var(--erfolg); border-width: 2px; background: color-mix(in srgb, var(--erfolg) 12%, var(--flaeche)); }
-.option.falsch { border-color: var(--gefahr); border-width: 2px; background: color-mix(in srgb, var(--gefahr) 12%, var(--flaeche)); }
+.option.gesetzt { border-color: var(--akzent); border-width: 2px; }
 .lern-aktionen { position: sticky; bottom: var(--nav-raum); padding: 0.75rem 0;
   background: var(--hg); }
 .bewertungen { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.4rem; }
@@ -744,3 +742,14 @@ h1, h2 { hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; }
 
 /* Station gezielt lernen (2026-12-11) */
 .station-fuss { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.25rem 0.75rem; }
+
+/* Steht am Ende, damit das Erscheinungsbild oben die Auswahl nicht überdeckt. */
+/* Auswahl beim Lernen und in der Probeklausur (Auswahl, Zuordnung): deutlich gefüllt, mit Häkchen – auch im Dunkelmodus
+   (iPad-Test 2026-12-11: ein dünner Rahmen allein war nicht zu erkennen). */
+.knopf.gewaehlt, .knopf.gewaehlt:hover:not(:disabled) { background: var(--akzent-flaeche); color: #ffffff; border-color: var(--akzent-flaeche); }
+.knopf.gewaehlt::before { content: '✓'; font-weight: 700; }
+.knopf.richtig, .knopf.richtig:hover:not(:disabled) { border-color: var(--erfolg); border-width: 2px; background: color-mix(in srgb, var(--erfolg) 18%, var(--flaeche)); }
+.knopf.richtig::before { content: '✓'; font-weight: 700; color: var(--erfolg); }
+.knopf.falsch, .knopf.falsch:hover:not(:disabled) { border-color: var(--gefahr); border-width: 2px; background: color-mix(in srgb, var(--gefahr) 18%, var(--flaeche)); }
+.knopf.falsch::before { content: '✗'; font-weight: 700; color: var(--gefahr); }
+.knopf.richtig:disabled, .knopf.falsch:disabled { opacity: 1; }
