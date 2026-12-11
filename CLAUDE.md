@@ -571,9 +571,8 @@ e2e/           Playwright-Tests
     `WISSEN_STAND = '2026-12-11.1'`.
 
 - **Veröffentlichen nur mit Freigabe** (Kilian, 2026-12-11: „Konstantin arbeitet jetzt in der App“): `deploy.yml` läuft nur von
-  Hand (`workflow_dispatch` mit `version`), **nicht** mehr bei Push auf `main`. Gibt es Tag `v<version>`, baut er genau diesen,
-  sonst `main` und legt danach Tag + GitHub-Release (Text aus den Neuigkeiten) selbst an (diese Sitzung darf weder Tags noch
-  Releases anlegen). Er prüft mit `scripts/release.mjs pruefen`, dass die Version oben in
+  Hand (`workflow_dispatch` mit Tag `v<version>`), **nicht** mehr bei Push auf `main`; kein Auslöser `release` (Pages-Umgebung
+  erlaubt evtl. nur `main`). Der Lauf baut den Tag und prüft mit `scripts/release.mjs pruefen`, dass die Version oben in
   `src/neuigkeiten.json` steht und ein Datum hat. Jede für Nutzer sichtbare Änderung bekommt einen Punkt im obersten Eintrag
   (`datum: null` = unveröffentlicht, in der App unsichtbar). Die App zeigt nach einem Update einmal „Neu in Version …“ auf „Heute“
   (`meta.neuigkeitenGesehen`, lokal; erster Start merkt die Version still), alle Versionen unter `#/neuigkeiten`
