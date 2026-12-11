@@ -1,7 +1,7 @@
 import Dexie, { type EntityTable } from 'dexie';
 import type {
   Bild, Dokument, Einstellungen, FsrsZustand, GlossarEintrag, Karte, KiEinstellungEintrag, KiVerbrauch, Konflikt,
-  Lernereignis, Lernpfad, MetaEintrag, Paket, Probeklausur, Pruefung, Seitentext,
+  Lernereignis, Lernpfad, MetaEintrag, Modul, Paket, Probeklausur, Pruefung, Seitentext,
   RegelFeedback, Simulation, Ablaufplan, Aufnahme,
 } from './typen';
 
@@ -27,6 +27,7 @@ export class LernDb extends Dexie {
   simulationen!: EntityTable<Simulation, 'id'>;
   ablaufplaene!: EntityTable<Ablaufplan, 'id'>;
   aufnahmen!: EntityTable<Aufnahme, 'id'>;
+  module!: EntityTable<Modul, 'id'>;
 
   constructor(name = 'ota-lernapp') {
     super(name);
@@ -56,6 +57,10 @@ export class LernDb extends Dexie {
       simulationen: 'id, art, beendetAm, pruefungId',
       ablaufplaene: 'id',
       aufnahmen: 'id, simulationId, erstelltAm',
+    });
+    // Module und Themen (2026-12-11): neue Tabelle, bestehende Daten bleiben unverändert (alle Themen „ohne Modul“).
+    this.version(4).stores({
+      module: 'id',
     });
   }
 }

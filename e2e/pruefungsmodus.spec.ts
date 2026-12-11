@@ -66,6 +66,7 @@ test('Station gezielt lernen vom Lernpfad aus', async ({ page }) => {
   await importiereBeispiel(page, { pdf: false });
   await nimmAlleAn(page);
   await page.goto('./#/lernpfad');
+  await page.getByTestId('thema').first().getByRole('link', { name: /^Stationen:/ }).click();
   const station = page.getByTestId('station').first();
   const titel = (await station.locator('strong').first().innerText()).replace(/^\d+\.\s*/, '');
   await station.getByTestId('station-lernen').click();

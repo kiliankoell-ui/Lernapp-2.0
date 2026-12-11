@@ -16,6 +16,7 @@ import type { Dokument } from '../../db/typen';
 import { KiAusHinweis, useKi } from '../komponenten/Ki';
 import { spNummern } from '../../domain/schwerpunkte';
 import { SpWahl } from '../komponenten/SpWahl';
+import { dokumentThemaId, sichtbareThemen } from '../../domain/module';
 
 /** „Karten vorschlagen (KI)“ für den gewählten Seitenbereich (Bauauftrag §3.8). */
 function KiVorschlagBlock({ dokument, von, bis }: { dokument: Dokument; von: number; bis: number }) {
@@ -154,7 +155,7 @@ export function VorschlaegeSeite({ dokumentId }: { dokumentId: string }) {
   const [spWahl, setSpWahl] = useState<number[] | null>(null);
 
   useEffect(() => { if (dokument) { setVon(1); setBis(dokument.seiten); } }, [dokument?.id, dokument?.seiten]);
-  const eigenerPfad = `regel/${dokumentId}`;
+  const eigenerPfad = dokument ? dokumentThemaId(dokument) : `regel/${dokumentId}`;
   const pfadWahl = lernpfadId || eigenerPfad;
 
   const glossarEintraege = useLiveQuery(() => db.glossar.filter((g) => !g.geloescht).toArray(), []);
@@ -365,10 +366,10 @@ export function VorschlaegeSeite({ dokumentId }: { dokumentId: string }) {
           {offene.length > 0 && (
             <>
               <h2>Ziel</h2>
-              <label className="beschriftung">Lernpfad
+              <label className="beschriftung">Thema (Lernpfad)
                 <select value={pfadWahl} onChange={(e) => { setLernpfadId(e.target.value); setStationId(''); setSpWahl(null); }}>
                   {!lernpfade.some((l) => l.id === eigenerPfad) && <option value={eigenerPfad}>Neuer Lernpfad: {dokument.titel}</option>}
-                  {lernpfade.map((l) => <option key={l.id} value={l.id}>{l.titel}</option>)}
+                  {sichtbareThemen(lernpfade).map((l) => <option key={l.id} value={l.id}>{l.titel}</option>)}
                 </select>
               </label>
               <fieldset className="feld">

@@ -1,7 +1,7 @@
 import { strFromU8, strToU8, unzipSync, zipSync, type Zippable } from 'fflate';
 import { z } from 'zod';
 import { ladeEinstellungen, leseMeta, schreibeMeta, type LernDb } from '../db/db';
-import type { Bild, Dokument, Einstellungen, GlossarEintrag, Karte, Konflikt, Lernereignis, Lernpfad, Paket, Probeklausur, Pruefung, Simulation, Ablaufplan } from '../db/typen';
+import type { Bild, Dokument, Einstellungen, GlossarEintrag, Karte, Konflikt, Lernereignis, Lernpfad, Modul, Paket, Probeklausur, Pruefung, Simulation, Ablaufplan } from '../db/typen';
 import { dateiendung } from './bilder';
 import { speicherbar, spieleAb } from './fsrs';
 import { verdeckungSchema } from './kartenpaket';
@@ -21,6 +21,8 @@ export interface Lernstand {
   exportiertAm: string;
   geraet: string;
   lernpfade: Lernpfad[];
+  /** Module und Themen (2026-12-11) */
+  module: Modul[];
   karten: Karte[];
   lernereignisse: Lernereignis[];
   konflikte: Konflikt[];
@@ -91,7 +93,11 @@ const lernstandSchema = z.object({
     id: text, titel: z.string(), schwerpunkte: z.array(z.union([spNummer, z.string()])),
     stationen: z.array(z.object({ id: text, titel: z.string(), reihenfolge: z.number(), schwerpunkte: z.array(spNummer).optional() })),
     geaendertAm: iso.optional(),
+    modulId: z.string().optional(), eigenerTitel: z.boolean().optional(), zusammengelegtIn: z.string().optional(),
   })),
+  module: z.array(z.object({
+    id: text, titel: z.string(), schwerpunkte: z.array(spNummer).optional(), geaendertAm: iso, geloescht: z.boolean().optional(),
+  })).default([]),
   karten: z.array(karteSchema),
   lernereignisse: z.array(z.object({
     id: text, karteId: text, abfrageId: text, zeitpunkt: iso,
@@ -108,7 +114,7 @@ const lernstandSchema = z.object({
   dokumente: z.array(z.object({
     id: text, titel: z.string(), dateiname: text, seiten: z.number(), sha256: z.string().regex(/^[0-9a-f]{64}$/),
     importiertAm: iso, herkunft: z.enum(['schule', 'haus', 'eigen']), datei: z.string().optional(),
-    schwerpunkte: z.array(spNummer).optional(),
+    schwerpunkte: z.array(spNummer).optional(), lernpfadId: z.string().optional(),
   })).default([]),
   einstellungen: z.object({}).passthrough(),
   bilder: z.array(z.object({
@@ -123,6 +129,7 @@ const lernstandSchema = z.object({
     datum: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), uhrzeit: z.string().optional(), ort: z.string().optional(), notiz: z.string().optional(),
     stationIds: z.array(z.string()), ergebnis: z.string().optional(), geaendertAm: iso, geloescht: z.boolean().optional(),
     schwerpunkte: z.array(spNummer).optional(), klausur: z.union([z.literal(1), z.literal(2), z.literal(3)]).optional(),
+    themen: z.array(z.string()).optional(),
   })).default([]),
   probeklausuren: z.array(z.object({
     id: text, pruefungId: z.string().optional(), titel: z.string(), begonnenAm: iso, abgegebenAm: iso, zeitlimitMin: z.number(),
@@ -157,14 +164,14 @@ export const bildPfad = (b: Pick<Bild, 'id' | 'mime'>) => `bilder/${encodeURICom
 
 export async function erstelleLernstand(d: LernDb, jetzt: Date): Promise<{ lernstand: Lernstand; dokumente: Dokument[]; bilder: Bild[] }> {
   // Bewusst NICHT exportiert: aufnahmen (bleiben auf dem Gerät), regelfeedback, KI-Daten, meta (Phase 3 §2)
-  const [lernpfade, karten, lernereignisse, konflikte, pakete, dokumente, einstellungen, bilder, glossar, pruefungen, probeklausuren, simulationen, ablaufplaene] = await Promise.all([
-    d.lernpfade.toArray(), d.karten.toArray(), d.lernereignisse.orderBy('zeitpunkt').toArray(), d.konflikte.toArray(),
+  const [lernpfade, module, karten, lernereignisse, konflikte, pakete, dokumente, einstellungen, bilder, glossar, pruefungen, probeklausuren, simulationen, ablaufplaene] = await Promise.all([
+    d.lernpfade.toArray(), d.module.toArray(), d.karten.toArray(), d.lernereignisse.orderBy('zeitpunkt').toArray(), d.konflikte.toArray(),
     d.pakete.toArray(), d.dokumente.toArray(), ladeEinstellungen(d), d.bilder.toArray(), d.glossar.toArray(), d.pruefungen.toArray(),
     d.probeklausuren.toArray(), d.simulationen.toArray(), d.ablaufplaene.toArray(),
   ]);
   const lernstand: Lernstand = {
     format: LERNSTAND_FORMAT, version: 2, exportiertAm: jetzt.toISOString(), geraet: einstellungen.geraeteName,
-    lernpfade, karten, lernereignisse, konflikte, pakete, einstellungen, glossar, pruefungen, probeklausuren, simulationen, ablaufplaene,
+    lernpfade, module, karten, lernereignisse, konflikte, pakete, einstellungen, glossar, pruefungen, probeklausuren, simulationen, ablaufplaene,
     dokumente: dokumente.map(({ daten: _daten, ...meta }) => meta),
     bilder: bilder.map(({ daten: _daten, ...meta }) => ({ ...meta, datei: bildPfad(meta) })),
   };
@@ -305,7 +312,7 @@ export async function importiereLernstand(d: LernDb, bytes: Uint8Array): Promise
     b.warnung = [b.warnung, `${pruefung.uebersprungen} ${pruefung.uebersprungen === 1 ? 'Karte hat' : 'Karten haben'} einen Kartentyp, den diese App-Version `
       + 'noch nicht kennt, und wurde übersprungen. Aktualisiere die App und importiere die Datei noch einmal.'].filter(Boolean).join(' ');
   }
-  await d.transaction('rw', [d.lernpfade, d.karten, d.lernereignisse, d.fsrs, d.konflikte, d.pakete, d.dokumente, d.bilder, d.glossar, d.pruefungen, d.probeklausuren, d.simulationen, d.ablaufplaene], async () => {
+  await d.transaction('rw', [d.lernpfade, d.module, d.karten, d.lernereignisse, d.fsrs, d.konflikte, d.pakete, d.dokumente, d.bilder, d.glossar, d.pruefungen, d.probeklausuren, d.simulationen, d.ablaufplaene], async () => {
     for (const s of ls.simulationen) {
       const alt = await d.simulationen.get(s.id);
       if (!alt || s.geaendertAm > alt.geaendertAm) { await d.simulationen.put(s); zaehle('Simulationen', alt ? 'aktualisiert' : 'neu'); }
@@ -353,6 +360,12 @@ export async function importiereLernstand(d: LernDb, bytes: Uint8Array): Promise
         else zaehle('Glossar', 'unveraendert');
       }
     }
+    // Module: jüngere Änderung gewinnt (auch Löschmarkierungen)
+    for (const m of ls.module) {
+      const alt = await d.module.get(m.id);
+      if (!alt || m.geaendertAm > alt.geaendertAm) { await d.module.put(m); zaehle('Module', alt ? 'aktualisiert' : 'neu'); }
+      else zaehle('Module', 'unveraendert');
+    }
     // Lernpfade: fehlende anlegen, fehlende Stationen ergänzen
     for (const lp of ls.lernpfade) {
       const alt = await d.lernpfade.get(lp.id);
@@ -361,7 +374,10 @@ export async function importiereLernstand(d: LernDb, bytes: Uint8Array): Promise
       // SP-Zuordnung (Phase 3): jüngeres geaendertAm gewinnt; Stationen werden wie bisher vereinigt
       const juenger = !!lp.geaendertAm && (!alt.geaendertAm || lp.geaendertAm > alt.geaendertAm);
       if (fehlend.length || juenger) {
-        const basis = juenger ? { ...alt, titel: lp.titel, schwerpunkte: lp.schwerpunkte, geaendertAm: lp.geaendertAm } : alt;
+        // Kopfdaten (Titel, SP, Modul, Zusammenlegung) vom jüngeren Stand; fehlende Angaben entfallen dabei
+        const { stationen: _st, ...kopf } = lp;
+        const { modulId: _m, eigenerTitel: _e, zusammengelegtIn: _z, ...altOhne } = alt;
+        const basis = juenger ? { ...altOhne, ...kopf } : alt;
         const stationen = alt.stationen.map((st) => {
           const neu = juenger ? lp.stationen.find((x) => x.id === st.id) : undefined;
           if (!neu) return st;
@@ -412,6 +428,11 @@ export async function importiereLernstand(d: LernDb, bytes: Uint8Array): Promise
     b.neuBerechnet = betroffen.length;
     // Dokumente (nur aus ZIP mit PDF-Inhalt); vorhandene Dateinamen werden nicht überschrieben
     for (const meta of ls.dokumente) {
+      // Thema-Zuordnung eines PDFs, das hier schon liegt (ohne eigene Zuordnung), übernehmen – auch ohne PDF im Export
+      if (meta.lernpfadId) {
+        const hier = await d.dokumente.where('dateiname').equals(meta.dateiname).first();
+        if (hier && !hier.lernpfadId) await d.dokumente.update(hier.id, { lernpfadId: meta.lernpfadId });
+      }
       if (!meta.datei || !gelesen.pdfs[meta.datei]) continue;
       if (await d.dokumente.where('dateiname').equals(meta.dateiname).count()) { zaehle('PDFs', 'unveraendert'); continue; }
       const bytesPdf = gelesen.pdfs[meta.datei]!;
@@ -422,7 +443,7 @@ export async function importiereLernstand(d: LernDb, bytes: Uint8Array): Promise
       zaehle('PDFs', 'neu');
     }
   });
-  const reihenfolge = ['Karten', 'Lernereignisse', 'Lernpfade', 'Kartenpakete', 'PDFs', 'Bilder', 'Glossar', 'Widersprüche', 'Prüfungstermine', 'Probeklausuren', 'Simulationen', 'Ablaufpläne'];
+  const reihenfolge = ['Karten', 'Lernereignisse', 'Lernpfade', 'Module', 'Kartenpakete', 'PDFs', 'Bilder', 'Glossar', 'Widersprüche', 'Prüfungstermine', 'Probeklausuren', 'Simulationen', 'Ablaufpläne'];
   b.arten = [...zaehler.values()].sort((x, y) => reihenfolge.indexOf(x.art) - reihenfolge.indexOf(y.art));
   if (!bisher || ls.exportiertAm > bisher) await schreibeMeta(META_LETZTE_IMPORTE, { ...importe, [ls.geraet]: ls.exportiertAm }, d);
   return { ok: true, ...b };

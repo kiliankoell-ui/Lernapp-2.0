@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { dokumentThemaId } from './module';
 import type { LernDb } from '../db/db';
 import type { Dokument, Karte, Lernpfad, Seitentext } from '../db/typen';
 import { clozeKlartext, lueckenNummern } from './cloze';
@@ -112,7 +113,7 @@ export async function kiKartenVorschlagen(
     uebersprungen: imBereich.filter((s) => !offen.includes(s)).map((s) => s.seite),
   };
   const pakete = teileInPakete(offen);
-  const lernpfadId = `regel/${dokument.id}`;
+  const lernpfadId = dokumentThemaId(dokument);
 
   for (const [i, paket] of pakete.entries()) {
     fortschritt?.(i, pakete.length);

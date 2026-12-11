@@ -21,6 +21,7 @@ test('Prüfungskalender: Countdown, Stoff bereit, Lernplan, .ics', async ({ page
   await page.getByLabel('Datum').fill(await lerntagPlus(page, 3));
   await page.getByLabel('Uhrzeit (optional)').fill('08:30');
   await page.getByLabel('Ort (optional)').fill('Raum 3');
+  await page.getByTestId('stoff').getByText('Einzelne Stationen', { exact: true }).click();
   await page.getByTestId('stoff').getByLabel('Dünn- und Dickdarm').check();
   await page.getByRole('button', { name: 'Speichern' }).click();
 

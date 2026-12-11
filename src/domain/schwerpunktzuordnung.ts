@@ -1,12 +1,11 @@
 import type { LernDb } from '../db/db';
+import { dokumentThemaId } from './module';
 import { istSpNummer, mitSchwerpunkten } from './schwerpunkte';
 
 // SP-Zuordnung speichern (Phase 3, M18). Jede Änderung setzt `geaendertAm`, damit der Abgleich die jüngere übernimmt.
 
 const sauber = (sp: readonly number[]) => [...new Set(sp)].filter(istSpNummer).sort((a, b) => a - b);
 
-/** Lernpfad-ID, unter der Regel- und KI-Vorschläge eines Dokuments landen */
-export const dokumentLernpfadId = (dokumentId: string) => `regel/${dokumentId}`;
 
 export async function setzeLernpfadSchwerpunkte(d: LernDb, lernpfadId: string, sp: readonly number[], jetzt: Date): Promise<void> {
   const lp = await d.lernpfade.get(lernpfadId);
@@ -32,6 +31,6 @@ export async function setzeDokumentSchwerpunkte(d: LernDb, dokumentId: string, s
     const dok = await d.dokumente.get(dokumentId);
     if (!dok) return;
     await d.dokumente.update(dokumentId, { schwerpunkte: sauber(sp) });
-    await setzeLernpfadSchwerpunkte(d, dokumentLernpfadId(dokumentId), sp, jetzt);
+    await setzeLernpfadSchwerpunkte(d, dokumentThemaId(dok), sp, jetzt);
   });
 }

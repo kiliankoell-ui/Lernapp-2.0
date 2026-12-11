@@ -578,6 +578,20 @@ e2e/           Playwright-Tests
   (`meta.neuigkeitenGesehen`, lokal; erster Start merkt die Version still), alle Versionen unter `#/neuigkeiten`
   (Einstellungen › Gerät › „Was ist neu“). Version 1.0.0 = Stand 2026-12-11. Ablauf: `docs/VEROEFFENTLICHEN.md`.
   **Nie ohne Kilians ausdrückliches Wort veröffentlichen.**
+- **Module und Themen** (2026-12-11, Kilian: „nach Modulen strukturieren, je Modul mehrere Themen, je Thema ein oder mehrere PDFs;
+  Prüfung wählt Themen; Heute lernt übergreifend“). Ordnung Modul → Thema (= bisheriger Lernpfad) → Stationen (Abschnitte der PDFs).
+  `src/domain/module.ts`. Dexie v4: Tabelle `module` {id, titel, schwerpunkte?, geaendertAm, geloescht?} (im Lernstand, jüngeres `geaendertAm`
+  gewinnt). `Lernpfad.modulId/eigenerTitel/zusammengelegtIn`, `Dokument.lernpfadId` (Ziel-Thema für Regel-/KI-Vorschläge; ohne Angabe wie bisher
+  `regel/<dok>`, `dokumentThemaId()`), `Pruefung.themen` (ganze Themen, in `mitSpStoff` zu allen Stationen aufgelöst – auch spätere).
+  Bestand bleibt „Ohne Modul“ und wird von Hand zugeordnet (Kilian). Modul-SP werden beim Ändern auf seine Themen übertragen (Thema kann abweichen);
+  Zuordnen übernimmt sie nur, wenn das Thema keine SP hat. Modul löschen = Markierung, Themen → „Ohne Modul“. Neue Themen `thema/<uuid>`.
+  Zusammenlegen: Karten ziehen um (`bearbeitet`, neues `geaendertAm` → Abgleich bringt den Umzug mit), gleichnamige Stationen werden eins,
+  Prüfungen/PDFs zeigen aufs Ziel; das alte Thema bleibt leer mit `zusammengelegtIn` (ausgeblendet, damit ein Abgleich es nicht neu anlegt).
+  PDF einem Thema zuordnen, dessen Karten noch im eigenen `regel/<dok>` liegen → dieser Lernpfad wird ins Thema zusammengelegt.
+  Paket-Re-Import behält Modul, eigenen Titel und hinzugekommene Stationen. UI: „Lernpfad“ = Module mit Themen (Fortschritt, „Lernen“ =
+  `#/lernen?modus=thema&thema=<id>`, gleiche Liste wie „Station lernen“), Thema-Seite `#/thema?id=` (Stationen, PDFs, „Thema bearbeiten“),
+  Module unten anlegen/bearbeiten. Bibliothek: nach PDF-Import „Wohin gehört …?“ (Modul/Thema, neu anlegbar, SP optional), „Zuordnen“ je PDF.
+  Prüfungs-Editor: Modul (ganzes Modul) → Themen, einzelne Stationen aufklappbar; SP nur noch Zusatzauswahl.
 - **Vorlesen am iPad** (2026-12-11, Befund): Stimmen werden einige Sekunden nachgefragt (iOS meldet sie verzögert, oft ohne
   `voiceschanged`); kein `cancel()` direkt vor `speak()` (iOS-Safari verschluckt das Vorlesen sonst), Äußerung bleibt referenziert.
 

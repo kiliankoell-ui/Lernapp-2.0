@@ -24,7 +24,7 @@ const UNTER_MEHR = new Set(['mehr', 'karte', 'bildkarte', 'pruefung', ...MEHR_SE
 
 // Untere Leiste: mit dem Daumen erreichbar (Einhandbedienung am iPhone).
 export function Navigation({ aktiv: seite }: { aktiv: string }) {
-  const aktiv = UNTER_MEHR.has(seite) ? 'mehr' : seite === 'dokument' || seite === 'vorschlaege' ? 'bibliothek' : seite;
+  const aktiv = UNTER_MEHR.has(seite) ? 'mehr' : seite === 'dokument' || seite === 'vorschlaege' ? 'bibliothek' : seite === 'thema' ? 'lernpfad' : seite;
   return (
     <nav className="navigation" aria-label="Hauptnavigation">
       {EINTRAEGE.map((e) => (
