@@ -40,6 +40,14 @@ Stift und Handballen, Bildschirm bleibt an, echter Druck, Verhalten nach Tagen o
 | 18 | Diktat (Mikrofon-Taste der Tastatur) in Antwortfeldern | [ ] | [ ] | [ ] |
 | 19 | Einstellungen → Speicher: „dauerhaft“ angezeigt; nach einer Woche ohne Öffnen ist alles noch da | [ ] | [ ] | [ ] |
 | 20 | KI (optional, mit Schlüssel): Verbindung testen, „Erklär mir das“, Verbrauch steigt | [ ] | [ ] | [ ] |
+| 21 | „Lernstand sichern“ auf „Heute“ → „Jetzt sichern“ öffnet sofort das Teilen-Menü → „In Dateien sichern“ | [ ] | [ ] | [ ] |
+| 22 | Einstellungen › Lernen › „Erinnerung in den Kalender“: Termin landet im Kalender, wiederholt sich, Hinweis kommt zur Uhrzeit | [ ] | [ ] | [ ] |
+| 23 | „Vorlesen“ beim Lernen: Knopf ist da, deutsche Stimme liest Frage (nach dem Aufdecken mit Antwort), „Stopp“ beendet | [ ] | [ ] | [ ] |
+| 24 | „Antwort tippen“ mit Diktat: richtige Antwort → „Stimmt …“ und „Gut“ vorgeschlagen; Tastatur verdeckt „Aufdecken“ nicht | [ ] | [ ] | [ ] |
+| 25 | Lernpfad › Station › „Lernen“: nur Karten dieser Station, Titel = Station | [ ] | [ ] | [ ] |
+| 26 | Erfolge › Lernkalender: Tag antippen zeigt Datum und Minuten; „Als Tabelle“ lesbar | [ ] | [ ] | [ ] |
+| 27 | Erster Start nach Update ohne Netz (Flugmodus): Statistik, Erfolge, Hilfe, Probeklausur öffnen (Teile laden bei Bedarf) | [ ] | [ ] | [ ] |
+| 28 | Lerngruppe: Einladung per AirDrop teilen, auf dem anderen Gerät beitreten, eigener Name erscheint nicht doppelt | [ ] | [ ] | [ ] |
 
 ## Befunde
 

@@ -7,12 +7,14 @@ Ergänzt `docs/TEST_LERNGRUPPE.md` (Ablauf, Fragebogen, Befund-Format gelten wei
 
 ## Vorbereitung (Kilian, vorher, ca. 10 Minuten)
 
-1. Den aktuellen Pull Request mergen und ca. 5 Minuten warten (GitHub › Actions › „Deploy“ grün).
-2. Am eigenen iPhone: App öffnen, ggf. „Neu laden“; unter **Mehr › Einstellungen › Gerät** muss bei „App-Version“ das
-   heutige Datum stehen.
-3. Am eigenen iPhone einen kleinen Lernpfad mit **eigenen** Karten bereithalten (für Teil C, Teilen per AirDrop).
-4. Mitbringen: Apple Pencil (falls vorhanden), Kopfhörer optional, ein ruhiger Raum für die Mikrofon-Aufnahme.
-5. Am iPad: Safari aktuell (Einstellungen › Allgemein › Softwareupdate). Kein Privat-Tab – dort speichert Safari nichts dauerhaft.
+1. Erledigt: Stand vom 2026-12-11 ist veröffentlicht (PR #13, „Deploy“ grün). Link: https://kiliankoell-ui.github.io/Lernapp-2.0/
+2. Auf **iPhone und iPad**: App öffnen, ggf. „Neu laden“ bzw. Mehr › Einstellungen › Gerät › „Nach Updates suchen“; bei
+   „App-Version“ muss **2026-12-11** stehen. Sonst App ganz schließen und neu öffnen.
+3. **Wenn auf dem iPad schon echte Lerndaten liegen:** vorher Mehr › Einstellungen › „Lernstand exportieren“ → „In Dateien
+   sichern“. Das Beispiel lässt sich danach über Bibliothek › „Beispiel entfernen“ wieder herausnehmen.
+4. Am eigenen iPhone einen kleinen Lernpfad mit **eigenen** Karten bereithalten (für Teil C, Teilen per AirDrop).
+5. Mitbringen: Apple Pencil (falls vorhanden), Kopfhörer optional, ein ruhiger Raum für die Mikrofon-Aufnahme.
+6. Am iPad: Safari aktuell (Einstellungen › Allgemein › Softwareupdate). Kein Privat-Tab – dort speichert Safari nichts dauerhaft.
 
 ## Teil A – Einrichten und erster Eindruck (ca. 15 Minuten, iPad allein)
 
@@ -47,6 +49,24 @@ Ergänzt `docs/TEST_LERNGRUPPE.md` (Ablauf, Fragebogen, Befund-Format gelten wei
    wenn dort echte Daten liegen – nur prüfen, dass die Datei ankommt und der Name Gerät und Uhrzeit enthält. *(Nr. 10)*
 4. **Offline:** Flugmodus an, App **ganz schließen** (vom unteren Rand nach oben wischen, App wegschieben), neu öffnen:
    Karten und Beispiel-PDF sind da. *(Nr. 2)*
+
+## Teil E – Neu seit 2026-12-11 (ca. 15 Minuten)
+
+| Schritt | Aufgabe | Darauf achten | Checkliste |
+| --- | --- | --- | --- |
+| E1 | Lernen › bei einer Frage-Antwort-Karte **„Antwort tippen“**, Antwort **diktieren**, „Aufdecken“ | „Stimmt …“ bzw. „vergleiche selbst“; bei richtiger Antwort ist „Gut“ markiert. Verdeckt die Tastatur etwas? | Nr. 24 |
+| E2 | Beim Lernen **„Vorlesen“** (neben „Quelle“) | Deutsche Stimme? Nach dem Aufdecken mit Antwort? Fehlt der Knopf ganz, bitte notieren (dann hat das iPad keine passende Stimme – Einstellungen › Bedienungshilfen › Gesprochene Inhalte › Stimmen › Deutsch laden) | Nr. 23 |
+| E3 | **Lernpfad** › bei einer Station **„Lernen“** | Nur Karten dieser Station, Titel oben = Station | Nr. 25 |
+| E4 | Mehr › **Erfolge** › Lernkalender: einen Tag antippen, „Als Tabelle“ | Heute farbig nach dem Lernen? Gut lesbar, hoch und quer? | Nr. 26 |
+| E5 | Mehr › Einstellungen › Lernen › **„Erinnerung in den Kalender“** (Uhrzeit 2 Minuten in die Zukunft stellen) | Bietet Safari „Zum Kalender hinzufügen“ an? Kommt der Hinweis zur Uhrzeit? Danach den Termin im Kalender wieder löschen | Nr. 22 |
+| E6 | Falls auf „Heute“ **„Lernstand sichern“** steht: „Jetzt sichern“ → „In Dateien sichern“ | Öffnet sich das Teilen-Menü direkt beim ersten Tippen? | Nr. 21 |
+| E7 | **Flugmodus**, App ganz schließen, neu öffnen, dann Mehr › Statistik, Erfolge, Hilfe, Probeklausur | Alle Seiten öffnen sich (sie werden erst bei Bedarf geladen) – keine Meldung „Seite konnte nicht geladen werden“ | Nr. 27 |
+| E8 | Mehr › Erfolge › Lerngruppe: Gruppe anlegen, Einladung per AirDrop ans iPhone, dort beitreten | Beide Namen stehen in der Liste, keiner doppelt | Nr. 28 |
+
+## Kurzfassung (allein, ca. 30 Minuten)
+
+Wenn keine zweite Person dabei ist: A1, A4, A5, B2, B3, B4, B5, C4 und Teil E. Das deckt alles ab, was nur am echten iPad
+prüfbar ist (Pencil, Mikrofon, Diktat, Kalender, AirDrop, Offline-Start).
 
 ## Teil D – Abschluss (ca. 5 Minuten)
 
