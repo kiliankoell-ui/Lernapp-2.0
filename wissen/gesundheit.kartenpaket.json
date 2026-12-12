@@ -1,0 +1,1122 @@
+{
+ "format": "ota-lernapp-kartenpaket",
+ "version": 1,
+ "paket": {
+  "id": "wissen-gesundheit",
+  "titel": "Wissenspaket Gesundheit, Stress und Arbeitsplatz",
+  "erstellt": "2026-12-12",
+  "autor": "OTA-Lern-App"
+ },
+ "lernpfad": {
+  "id": "wissen-gesundheit",
+  "titel": "Wissen – Gesundheit, Stress und Arbeitsplatz",
+  "schwerpunkte": [
+   3,
+   4,
+   8
+  ],
+  "stationen": [
+   {
+    "id": "system",
+    "titel": "Systeme denken",
+    "reihenfolge": 1,
+    "schwerpunkte": [
+     3
+    ]
+   },
+   {
+    "id": "gesundheit",
+    "titel": "Gesundheit und Krankheit",
+    "reihenfolge": 2,
+    "schwerpunkte": [
+     4
+    ]
+   },
+   {
+    "id": "salutogenese",
+    "titel": "Salutogenese und Ressourcen",
+    "reihenfolge": 3,
+    "schwerpunkte": [
+     4
+    ]
+   },
+   {
+    "id": "praevention",
+    "titel": "Gesundheitsförderung und Prävention",
+    "reihenfolge": 4,
+    "schwerpunkte": [
+     4
+    ]
+   },
+   {
+    "id": "arbeitsschutz",
+    "titel": "Arbeitsschutz und Lärm",
+    "reihenfolge": 5,
+    "schwerpunkte": [
+     8
+    ]
+   },
+   {
+    "id": "stress",
+    "titel": "Stress und Bewältigung",
+    "reihenfolge": 6,
+    "schwerpunkte": [
+     4
+    ]
+   },
+   {
+    "id": "resilienz",
+    "titel": "Resilienz und Selbstfürsorge",
+    "reihenfolge": 7,
+    "schwerpunkte": [
+     4
+    ]
+   },
+   {
+    "id": "ambulant",
+    "titel": "Ambulantes Operieren",
+    "reihenfolge": 8,
+    "schwerpunkte": [
+     1
+    ]
+   },
+   {
+    "id": "team",
+    "titel": "Team und Krankenhaus",
+    "reihenfolge": 9,
+    "schwerpunkte": [
+     3
+    ]
+   },
+   {
+    "id": "faelle",
+    "titel": "Fälle und Reflexion",
+    "reihenfolge": 10,
+    "schwerpunkte": [
+     3,
+     4
+    ]
+   }
+  ]
+ },
+ "karten": [
+  {
+   "id": "sys-01",
+   "station": "system",
+   "typ": "basic",
+   "vorne": "Was ist ein System?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Ein Ganzes aus Elementen, die miteinander in Beziehung stehen und sich gegenseitig beeinflussen. Es grenzt sich von seiner Umwelt ab.",
+   "hintergrund": "Systemisch denken heißt: nicht nur auf den einzelnen Menschen oder Fehler schauen, sondern auf die Beziehungen und Abläufe dazwischen. Ein Problem im OP hat selten nur eine Ursache.",
+   "wortherkunft": "griechisch sýstēma = das Zusammengestellte, ein aus Teilen bestehendes Ganzes",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Systemtheorie",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Systemtheorie"
+    }
+   ]
+  },
+  {
+   "id": "sys-02",
+   "station": "system",
+   "typ": "basic",
+   "vorne": "Was bedeutet der Satz „Das Ganze ist mehr als die Summe seiner Teile“ für ein OP-Team?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Erst im Zusammenspiel entstehen Eigenschaften, die keiner allein hat (Emergenz): Ein eingespieltes Team arbeitet sicherer und schneller, als es die einzelnen Fähigkeiten vermuten lassen.",
+   "hintergrund": "Umgekehrt gilt auch: Fehlt ein Element oder ist die Abstimmung gestört (neue Besetzung, Zeitdruck), verändert sich das ganze System.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Emergenz",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Emergenz"
+    },
+    {
+     "titel": "Wikipedia: Systemtheorie",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Systemtheorie"
+    }
+   ]
+  },
+  {
+   "id": "sys-03",
+   "station": "system",
+   "typ": "basic",
+   "vorne": "Warum ist ein Krankenhaus ein „offenes“ System?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Es tauscht ständig Menschen, Material, Energie und Informationen mit seiner Umwelt aus (Patientinnen und Patienten, Lieferungen, Gesetze, Krankenkassen) und muss sich an Veränderungen anpassen.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Offenes System",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Offenes+System"
+    },
+    {
+     "titel": "Wikipedia: Systemtheorie",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Systemtheorie"
+    }
+   ]
+  },
+  {
+   "id": "sys-04",
+   "station": "system",
+   "typ": "basic",
+   "vorne": "Nenne Teilsysteme eines Krankenhauses, mit denen der OP zusammenarbeitet.",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Zum Beispiel: Stationen (Pflege), ärztlicher Dienst, Anästhesie, Sterilgutaufbereitung (AEMP), Labor und Pathologie, Radiologie, Technik und Medizintechnik, Verwaltung und Einkauf, Reinigung, Sozialdienst.",
+   "hinweis": "Mindestens fünf nennen.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Krankenhaus",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Krankenhaus"
+    }
+   ]
+  },
+  {
+   "id": "sys-05",
+   "station": "system",
+   "typ": "basic",
+   "vorne": "Was sagt das biopsychosoziale Modell über Krankheit?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Krankheit entsteht aus dem Zusammenspiel körperlicher, seelischer und sozialer Faktoren – nicht nur aus einer körperlichen Ursache wie im rein biomedizinischen Modell.",
+   "hintergrund": "Der Psychiater George L. Engel beschrieb das Modell 1977. Es ist ein Beispiel für systemisches Denken in der Medizin.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Biopsychosoziales Modell",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Biopsychosoziales+Modell"
+    }
+   ]
+  },
+  {
+   "id": "ges-01",
+   "station": "gesundheit",
+   "typ": "cloze",
+   "vorne": "WHO 1946: Gesundheit ist ein Zustand des vollständigen {{c1::körperlichen}}, {{c2::geistigen}} und {{c3::sozialen}} Wohlergehens und nicht nur das Fehlen von Krankheit oder Gebrechen.",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hintergrund": "Die Verfassung der WHO wurde 1946 unterzeichnet und trat 1948 in Kraft. Die Definition war neu, weil sie Gesundheit positiv beschreibt und Seele und soziales Leben einbezieht.",
+   "quellen": [
+    {
+     "titel": "WHO: Verfassung der Weltgesundheitsorganisation (1946)",
+     "url": "https://www.who.int/about/governance/constitution"
+    },
+    {
+     "titel": "Wikipedia: Gesundheit",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Gesundheit"
+    }
+   ]
+  },
+  {
+   "id": "ges-02",
+   "station": "gesundheit",
+   "typ": "basic",
+   "vorne": "Was wird an der Gesundheitsdefinition der WHO kritisiert?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "„Vollständiges“ Wohlergehen erreicht kaum jemand – fast alle wären krank. Außerdem beschreibt sie einen festen Zustand statt eines Prozesses. Heute sieht man Gesundheit eher als Kontinuum zwischen gesund und krank.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Gesundheit",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Gesundheit"
+    }
+   ]
+  },
+  {
+   "id": "ges-03",
+   "station": "gesundheit",
+   "typ": "reihenfolge",
+   "vorne": "Regenbogenmodell der Gesundheitsdeterminanten (Dahlgren und Whitehead): Ordne die Ebenen von innen nach außen.",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "elemente": [
+    "Alter, Geschlecht und Erbanlagen",
+    "Individuelle Lebensweise",
+    "Soziale und kommunale Netzwerke",
+    "Lebens- und Arbeitsbedingungen",
+    "Allgemeine sozioökonomische, kulturelle und physische Umweltbedingungen"
+   ],
+   "hintergrund": "Das Modell von 1991 zeigt: Gesundheit hängt nicht nur vom eigenen Verhalten ab, sondern auch von Arbeit, Wohnen, Bildung und Einkommen. Die innere Ebene lässt sich nicht beeinflussen, die äußeren schon – teils nur politisch.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Determinanten der Gesundheit",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Determinanten+der+Gesundheit"
+    }
+   ]
+  },
+  {
+   "id": "ges-04",
+   "station": "gesundheit",
+   "typ": "zuordnung",
+   "vorne": "Gesundheitsdeterminanten: Ordne die Beispiele aus dem OP-Alltag der Ebene zu.",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "paare": [
+    {
+     "element": "Rauchen in der Pause",
+     "gruppe": "Individuelle Lebensweise"
+    },
+    {
+     "element": "Schichtdienst und Lärm im Saal",
+     "gruppe": "Lebens- und Arbeitsbedingungen"
+    },
+    {
+     "element": "Rückhalt im Team",
+     "gruppe": "Soziale und kommunale Netzwerke"
+    },
+    {
+     "element": "Familiäre Veranlagung",
+     "gruppe": "Alter, Geschlecht und Erbanlagen"
+    }
+   ],
+   "quellen": [
+    {
+     "titel": "Wikipedia: Determinanten der Gesundheit",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Determinanten+der+Gesundheit"
+    }
+   ]
+  },
+  {
+   "id": "sal-01",
+   "station": "salutogenese",
+   "typ": "basic",
+   "vorne": "Welche Frage stellt das Modell der Salutogenese – und von wem stammt es?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "„Was hält Menschen gesund?“ statt „Was macht krank?“ (Pathogenese). Es stammt von dem Medizinsoziologen Aaron Antonovsky.",
+   "wortherkunft": "lateinisch salus = Gesundheit, Heil + griechisch génesis = Entstehung",
+   "hintergrund": "Antonovsky fiel auf, dass manche Menschen auch nach schwersten Belastungen gesund blieben. Er suchte nach dem, was sie schützt.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Salutogenese",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Salutogenese"
+    },
+    {
+     "titel": "Wikipedia: Aaron Antonovsky",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Aaron+Antonovsky"
+    }
+   ]
+  },
+  {
+   "id": "sal-02",
+   "station": "salutogenese",
+   "typ": "zuordnung",
+   "vorne": "Kohärenzgefühl nach Antonovsky: Ordne die drei Komponenten ihrer Bedeutung zu.",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "paare": [
+    {
+     "element": "Verstehbarkeit",
+     "gruppe": "Ich kann einordnen, was passiert."
+    },
+    {
+     "element": "Handhabbarkeit",
+     "gruppe": "Ich habe Mittel, um damit umzugehen."
+    },
+    {
+     "element": "Bedeutsamkeit (Sinnhaftigkeit)",
+     "gruppe": "Es lohnt sich, mich dafür einzusetzen."
+    }
+   ],
+   "hintergrund": "Je stärker das Kohärenzgefühl, desto besser kann ein Mensch seine Ressourcen nutzen. Die Bedeutsamkeit gilt als wichtigste Komponente.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Kohärenzgefühl",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Kohärenzgefühl"
+    },
+    {
+     "titel": "Wikipedia: Salutogenese",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Salutogenese"
+    }
+   ]
+  },
+  {
+   "id": "sal-03",
+   "station": "salutogenese",
+   "typ": "basic",
+   "vorne": "Was meint Antonovsky mit dem Gesundheits-Krankheits-Kontinuum?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Niemand ist ganz gesund oder ganz krank. Jeder Mensch steht irgendwo zwischen den Polen und bewegt sich ständig darauf – die Frage ist, was ihn in Richtung Gesundheit bewegt.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Salutogenese",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Salutogenese"
+    }
+   ]
+  },
+  {
+   "id": "sal-04",
+   "station": "salutogenese",
+   "typ": "basic",
+   "vorne": "Was sind generalisierte Widerstandsressourcen? Nenne Beispiele.",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Kräfte, die helfen, mit Belastungen umzugehen – zum Beispiel soziale Unterstützung, Wissen und Bildung, ausreichend Geld, Selbstvertrauen (Ich-Stärke), körperliche Fitness, stabile Kultur und Werte.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Salutogenese",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Salutogenese"
+    }
+   ]
+  },
+  {
+   "id": "sal-05",
+   "station": "salutogenese",
+   "typ": "basic",
+   "vorne": "Was heißt „ressourcenorientiert“ arbeiten?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Stärken, Fähigkeiten und Unterstützung eines Menschen erkennen und gezielt nutzen – nicht nur auf Defizite und Probleme schauen.",
+   "hintergrund": "Das gilt für Patientinnen und Patienten (z. B. kann jemand selbst auf den OP-Tisch rutschen) und für dich selbst (was gibt dir Kraft nach einem harten Dienst?).",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Ressourcenorientierung",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Ressourcenorientierung"
+    }
+   ]
+  },
+  {
+   "id": "sal-06",
+   "station": "salutogenese",
+   "typ": "zuordnung",
+   "vorne": "Innere oder äußere Ressource?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "paare": [
+    {
+     "element": "Humor",
+     "gruppe": "innere Ressource"
+    },
+    {
+     "element": "Fachwissen",
+     "gruppe": "innere Ressource"
+    },
+    {
+     "element": "Unterstützende Familie",
+     "gruppe": "äußere Ressource"
+    },
+    {
+     "element": "Gut eingespieltes Team",
+     "gruppe": "äußere Ressource"
+    }
+   ],
+   "quellen": [
+    {
+     "titel": "Wikipedia: Ressourcenorientierung",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Ressourcenorientierung"
+    }
+   ]
+  },
+  {
+   "id": "prae-01",
+   "station": "praevention",
+   "typ": "zuordnung",
+   "vorne": "Primär-, Sekundär- oder Tertiärprävention?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "paare": [
+    {
+     "element": "Hepatitis-B-Impfung für OP-Personal",
+     "gruppe": "Primärprävention"
+    },
+    {
+     "element": "Hautkrebs-Screening",
+     "gruppe": "Sekundärprävention"
+    },
+    {
+     "element": "Reha nach Bandscheibenvorfall",
+     "gruppe": "Tertiärprävention"
+    },
+    {
+     "element": "Rückenschulung für Berufsanfänger",
+     "gruppe": "Primärprävention"
+    }
+   ],
+   "hintergrund": "Primär: Krankheit soll gar nicht entstehen. Sekundär: früh erkennen und behandeln. Tertiär: Folgen und Rückfälle einer bestehenden Krankheit mindern.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Prävention (Medizin)",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Prävention+(Medizin)"
+    },
+    {
+     "titel": "SGB V § 20 – Primäre Prävention und Gesundheitsförderung",
+     "url": "https://www.gesetze-im-internet.de/sgb_5/__20.html"
+    }
+   ]
+  },
+  {
+   "id": "prae-02",
+   "station": "praevention",
+   "typ": "basic",
+   "vorne": "Was ist der Unterschied zwischen Verhaltens- und Verhältnisprävention? Nenne je ein Beispiel aus dem OP.",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Verhaltensprävention setzt beim Menschen an (z. B. rückenschonend arbeiten lernen). Verhältnisprävention ändert die Bedingungen (z. B. höhenverstellbare OP-Tische, leisere Geräte, bessere Dienstpläne).",
+   "hintergrund": "Verhältnisprävention wirkt meist stärker und für alle – deshalb verlangt auch das Arbeitsschutzrecht, Gefahren zuerst an der Quelle zu bekämpfen.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Verhältnisprävention",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Verhältnisprävention"
+    },
+    {
+     "titel": "Wikipedia: Verhaltensprävention",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Verhaltensprävention"
+    }
+   ]
+  },
+  {
+   "id": "prae-03",
+   "station": "praevention",
+   "typ": "basic",
+   "vorne": "Wie unterscheiden sich Gesundheitsförderung und Prävention?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Prävention will Risiken und Krankheiten vermeiden (Blick auf Krankheit). Gesundheitsförderung will Ressourcen und Gesundheit stärken (salutogener Blick). In der Praxis ergänzen sich beide.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Ottawa-Charta",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Ottawa-Charta"
+    },
+    {
+     "titel": "SGB V § 20 – Primäre Prävention und Gesundheitsförderung",
+     "url": "https://www.gesetze-im-internet.de/sgb_5/__20.html"
+    }
+   ]
+  },
+  {
+   "id": "prae-04",
+   "station": "praevention",
+   "typ": "basic",
+   "vorne": "Was ist die Ottawa-Charta?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Ein Grundsatzpapier der WHO-Konferenz zur Gesundheitsförderung 1986 in Ottawa: Gesundheitsförderung soll Menschen mehr Selbstbestimmung über ihre Gesundheit ermöglichen und sie zur Stärkung ihrer Gesundheit befähigen.",
+   "hintergrund": "Als Strategien nennt sie: Interessen vertreten, befähigen und vermitteln. Gesundheit entsteht dort, wo Menschen leben, lernen, arbeiten – also auch im Krankenhaus („Setting-Ansatz“).",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Ottawa-Charta",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Ottawa-Charta"
+    }
+   ]
+  },
+  {
+   "id": "as-01",
+   "station": "arbeitsschutz",
+   "typ": "cloze",
+   "vorne": "Lärm am Arbeitsplatz: Der untere Auslösewert für den Tages-Lärmexpositionspegel liegt bei {{c1::80}} dB(A), der obere bei {{c2::85}} dB(A).",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hintergrund": "Gehörschutz wird dabei nicht mitgerechnet. Für kurze Spitzen (Spitzenschalldruckpegel) gelten 135 bzw. 137 dB(C).",
+   "quellen": [
+    {
+     "titel": "LärmVibrationsArbSchV § 6 – Auslösewerte",
+     "url": "https://www.gesetze-im-internet.de/l_rmvibrationsarbschv/__6.html"
+    }
+   ]
+  },
+  {
+   "id": "as-02",
+   "station": "arbeitsschutz",
+   "typ": "basic",
+   "vorne": "Was muss ab dem unteren und ab dem oberen Lärm-Auslösewert geschehen?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Ab dem unteren Auslösewert muss der Arbeitgeber Gehörschutz zur Verfügung stellen. Ab dem oberen müssen die Beschäftigten ihn tragen, und Lärmbereiche werden gekennzeichnet.",
+   "quellen": [
+    {
+     "titel": "LärmVibrationsArbSchV § 8 – Gehörschutz",
+     "url": "https://www.gesetze-im-internet.de/l_rmvibrationsarbschv/__8.html"
+    },
+    {
+     "titel": "LärmVibrationsArbSchV § 7 – Maßnahmen",
+     "url": "https://www.gesetze-im-internet.de/l_rmvibrationsarbschv/__7.html"
+    }
+   ]
+  },
+  {
+   "id": "as-03",
+   "station": "arbeitsschutz",
+   "typ": "reihenfolge",
+   "vorne": "Rangfolge der Schutzmaßnahmen (STOP-Prinzip): Was kommt zuerst?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "elemente": [
+    "Substitution – Gefahrenquelle ersetzen",
+    "Technische Maßnahmen",
+    "Organisatorische Maßnahmen",
+    "Persönliche Schutzausrüstung"
+   ],
+   "hintergrund": "Das Arbeitsschutzgesetz verlangt, Gefahren an ihrer Quelle zu bekämpfen; individuelle Schutzmaßnahmen sind nachrangig. Gehörschutz ist also die letzte, nicht die erste Lösung.",
+   "quellen": [
+    {
+     "titel": "Arbeitsschutzgesetz § 4 – Allgemeine Grundsätze",
+     "url": "https://www.gesetze-im-internet.de/arbschg/__4.html"
+    },
+    {
+     "titel": "LärmVibrationsArbSchV § 7 – Maßnahmen",
+     "url": "https://www.gesetze-im-internet.de/l_rmvibrationsarbschv/__7.html"
+    }
+   ]
+  },
+  {
+   "id": "as-04",
+   "station": "arbeitsschutz",
+   "typ": "basic",
+   "vorne": "Welche Lärmquellen gibt es im OP, und warum ist Lärm dort gefährlich?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Zum Beispiel Sauger, Alarme der Geräte, Sägen und Bohrer, abgelegte Instrumente, Gespräche und Musik. Lärm stört Konzentration und Kommunikation (Rückfragen werden überhört), erhöht Stress und damit das Fehlerrisiko.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Lärm",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Lärm"
+    },
+    {
+     "titel": "LärmVibrationsArbSchV § 7 – Maßnahmen",
+     "url": "https://www.gesetze-im-internet.de/l_rmvibrationsarbschv/__7.html"
+    }
+   ]
+  },
+  {
+   "id": "as-05",
+   "station": "arbeitsschutz",
+   "typ": "basic",
+   "vorne": "Was ist eine Gefährdungsbeurteilung – und gehören psychische Belastungen dazu?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Der Arbeitgeber muss ermitteln, welche Gefährdungen mit der Arbeit verbunden sind und welche Schutzmaßnahmen nötig sind. Ja: Das Arbeitsschutzgesetz nennt psychische Belastungen ausdrücklich, ebenso z. B. Arbeitsabläufe und Arbeitszeit.",
+   "quellen": [
+    {
+     "titel": "Arbeitsschutzgesetz § 5 – Beurteilung der Arbeitsbedingungen",
+     "url": "https://www.gesetze-im-internet.de/arbschg/__5.html"
+    }
+   ]
+  },
+  {
+   "id": "str-01",
+   "station": "stress",
+   "typ": "reihenfolge",
+   "vorne": "Transaktionales Stressmodell nach Lazarus: Ordne die Schritte.",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "elemente": [
+    "Primäre Bewertung: Ist die Situation bedrohlich, herausfordernd oder harmlos?",
+    "Sekundäre Bewertung: Reichen meine Ressourcen?",
+    "Bewältigung (Coping)",
+    "Neubewertung"
+   ],
+   "hintergrund": "Stress entsteht also nicht durch die Situation allein, sondern durch die Bewertung. Dieselbe Notfall-OP kann für die eine Kollegin eine Herausforderung, für den anderen eine Bedrohung sein.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Transaktionales Stressmodell",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Transaktionales+Stressmodell"
+    }
+   ]
+  },
+  {
+   "id": "str-02",
+   "station": "stress",
+   "typ": "basic",
+   "vorne": "Was ist der Unterschied zwischen Eustress und Distress?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Eustress ist positiver, anregender Stress, der die Leistung steigert und als bewältigbar erlebt wird. Distress ist belastender Stress, der als bedrohlich oder überfordernd erlebt wird und auf Dauer krank macht.",
+   "wortherkunft": "griechisch eu = gut, lateinisch dis- = auseinander, schlecht; die Begriffe gehen auf den Stressforscher Hans Selye zurück",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Eustress",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Eustress"
+    },
+    {
+     "titel": "Wikipedia: Disstress",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Disstress"
+    }
+   ]
+  },
+  {
+   "id": "str-03",
+   "station": "stress",
+   "typ": "basic",
+   "vorne": "Was passiert im Körper bei einer akuten Stressreaktion?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Der Sympathikus wird aktiviert, Adrenalin, Noradrenalin und später Cortisol werden ausgeschüttet: Puls, Blutdruck und Atmung steigen, Muskeln spannen sich, Blutzucker steigt, die Verdauung wird gedrosselt – der Körper ist bereit für „Kampf oder Flucht“.",
+   "hintergrund": "Kurz ist das sinnvoll. Ohne Erholung bleibt der Körper aber in Alarmbereitschaft – mögliche Folgen sind Schlafstörungen, Bluthochdruck, Infektanfälligkeit und Erschöpfung.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Stressreaktion",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Stressreaktion"
+    }
+   ]
+  },
+  {
+   "id": "str-04",
+   "station": "stress",
+   "typ": "zuordnung",
+   "vorne": "Problemorientiertes oder emotionsorientiertes Coping?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "paare": [
+    {
+     "element": "Vor einer neuen OP den Ablauf mit der Kollegin durchgehen",
+     "gruppe": "problemorientiert"
+    },
+    {
+     "element": "Nach dem Dienst mit Freunden über den Tag sprechen",
+     "gruppe": "emotionsorientiert"
+    },
+    {
+     "element": "Fehlende Instrumente frühzeitig nachbestellen",
+     "gruppe": "problemorientiert"
+    },
+    {
+     "element": "Atemübung vor dem Einwaschen",
+     "gruppe": "emotionsorientiert"
+    }
+   ],
+   "quellen": [
+    {
+     "titel": "Wikipedia: Coping (Psychologie)",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Coping+(Psychologie)"
+    }
+   ]
+  },
+  {
+   "id": "str-05",
+   "station": "stress",
+   "typ": "zuordnung",
+   "vorne": "Drei Wege der Stressbewältigung nach Kaluza: Ordne die Beispiele zu.",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "paare": [
+    {
+     "element": "Arbeit besser planen, Nein sagen lernen",
+     "gruppe": "instrumentell – Stressoren verändern"
+    },
+    {
+     "element": "„Ich muss nicht perfekt sein“",
+     "gruppe": "mental – Einstellungen verändern"
+    },
+    {
+     "element": "Sport, Schlaf, Hobbys",
+     "gruppe": "regenerativ – Erholung und Ausgleich"
+    }
+   ],
+   "hintergrund": "Der Psychologe Gert Kaluza unterscheidet instrumentelles, mentales und regeneratives Stressmanagement. Am besten wirkt eine Mischung aus allen dreien.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Stressmanagement",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Stressmanagement"
+    }
+   ]
+  },
+  {
+   "id": "str-06",
+   "station": "stress",
+   "typ": "basic",
+   "vorne": "Woran erkennt man Burnout, und wie ordnet die WHO es ein?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Drei Merkmale: Erschöpfung, innere Distanz bzw. Zynismus gegenüber der Arbeit und verringerte berufliche Leistungsfähigkeit. Die WHO führt Burnout in der ICD-11 als berufsbezogenes Phänomen durch chronischen, nicht bewältigten Stress am Arbeitsplatz – nicht als eigene Krankheit.",
+   "quellen": [
+    {
+     "titel": "WHO: Burn-out an „occupational phenomenon“ (2019)",
+     "url": "https://www.who.int/news/item/28-05-2019-burn-out-an-occupational-phenomenon-international-classification-of-diseases"
+    }
+   ]
+  },
+  {
+   "id": "res-01",
+   "station": "resilienz",
+   "typ": "basic",
+   "vorne": "Nenne die sieben Säulen der Resilienz (ein häufig verwendetes Modell).",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Akzeptanz, Optimismus, Lösungsorientierung, die Opferrolle verlassen, Verantwortung übernehmen, Netzwerkorientierung (Beziehungen pflegen), Zukunftsplanung.",
+   "hinweis": "Je nach Buch heißen die Säulen etwas anders oder es sind andere Faktoren – vergleiche mit deiner Unterlage.",
+   "wortherkunft": "lateinisch resilire = zurückspringen, abprallen",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Resilienz (Psychologie)",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Resilienz+(Psychologie)"
+    }
+   ]
+  },
+  {
+   "id": "res-02",
+   "station": "resilienz",
+   "typ": "basic",
+   "vorne": "Was zeigte die Kauai-Studie von Emmy Werner über Resilienz?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Sie begleitete Kinder eines Geburtsjahrgangs auf Hawaii über Jahrzehnte. Etwa ein Drittel der Kinder mit vielen Risikofaktoren entwickelte sich trotzdem gut. Schutzfaktoren waren vor allem eine stabile Bezugsperson und eigene Fähigkeiten.",
+   "hintergrund": "Die Studie gilt als Ausgangspunkt der Resilienzforschung: Resilienz ist keine angeborene Eigenschaft, sondern entsteht im Zusammenspiel mit der Umgebung und lässt sich stärken.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Kauai-Studie",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Kauai-Studie"
+    }
+   ]
+  },
+  {
+   "id": "res-03",
+   "station": "resilienz",
+   "typ": "basic",
+   "vorne": "Nenne körperliche Belastungen im OP und je eine Gegenmaßnahme.",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Langes Stehen (Pausen, Bewegung, gute Schuhe, Kompressionsstrümpfe), Zwangshaltungen beim Halten von Haken (Tisch- und Bildschirmhöhe anpassen, Haltung wechseln), Heben und Lagern (Hilfsmittel, zu zweit, rückengerecht), Strahlung (Strahlenschutz), Rauchgase (Absaugung).",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Ergonomie",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Ergonomie"
+    },
+    {
+     "titel": "Arbeitsschutzgesetz § 5 – Beurteilung der Arbeitsbedingungen",
+     "url": "https://www.gesetze-im-internet.de/arbschg/__5.html"
+    }
+   ]
+  },
+  {
+   "id": "res-04",
+   "station": "resilienz",
+   "typ": "basic",
+   "vorne": "Was gehört zur Selbstfürsorge im Schichtdienst?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Zum Beispiel: feste Schlafzeiten und ein dunkler, ruhiger Schlafraum, regelmäßiges Essen und Trinken auch im Dienst, Pausen wirklich nehmen, Bewegung, Kontakte pflegen, Belastendes ansprechen (Kollegium, Supervision) und Grenzen setzen.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Selbstfürsorge",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Selbstfürsorge"
+    },
+    {
+     "titel": "Wikipedia: Schichtarbeit",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Schichtarbeit"
+    }
+   ]
+  },
+  {
+   "id": "amb-01",
+   "station": "ambulant",
+   "typ": "basic",
+   "vorne": "Was bedeutet ambulantes Operieren, und wo ist es im Sozialrecht geregelt?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Patientinnen und Patienten kommen am OP-Tag und gehen am selben Tag wieder nach Hause – ohne Übernachtung. Für Krankenhäuser regelt § 115b SGB V einen Katalog ambulant durchführbarer Operationen.",
+   "quellen": [
+    {
+     "titel": "SGB V § 115b – Ambulantes Operieren im Krankenhaus",
+     "url": "https://www.gesetze-im-internet.de/sgb_5/__115b.html"
+    },
+    {
+     "titel": "Wikipedia: Ambulante Operation",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Ambulante+Operation"
+    }
+   ]
+  },
+  {
+   "id": "amb-02",
+   "station": "ambulant",
+   "typ": "basic",
+   "vorne": "Was müssen Patientinnen und Patienten nach einer ambulanten OP in Narkose beachten?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Abholung durch eine Begleitperson, in den ersten 24 Stunden nicht selbst Auto fahren, keine Maschinen bedienen und keine wichtigen Entscheidungen treffen, möglichst nicht allein sein und erreichbar bleiben; Verhalten bei Schmerzen oder Blutung kennen.",
+   "hinweis": "Die genauen Regeln legt die jeweilige Einrichtung fest.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Ambulante Operation",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Ambulante+Operation"
+    }
+   ]
+  },
+  {
+   "id": "amb-03",
+   "station": "ambulant",
+   "typ": "basic",
+   "vorne": "Nenne Vor- und Nachteile des ambulanten Operierens.",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Vorteile: vertraute Umgebung, geringeres Risiko für Krankenhausinfektionen, geringere Kosten. Nachteile: weniger Überwachung nach der OP, Komplikationen werden später erkannt, Versorgung zu Hause muss gesichert sein.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Ambulante Operation",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Ambulante+Operation"
+    }
+   ]
+  },
+  {
+   "id": "team-01",
+   "station": "team",
+   "typ": "reihenfolge",
+   "vorne": "Phasen der Teamentwicklung nach Tuckman: Bringe sie in die richtige Reihenfolge.",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "elemente": [
+    "Forming – Kennenlernen",
+    "Storming – Konflikte und Machtfragen",
+    "Norming – Regeln und Rollen finden",
+    "Performing – Leistungsphase",
+    "Adjourning – Auflösung"
+   ],
+   "hintergrund": "Bruce Tuckman beschrieb die ersten vier Phasen 1965, die fünfte kam später dazu. Jedes neue OP-Team durchläuft sie – Konflikte in der Storming-Phase sind normal.",
+   "quellen": [
+    {
+     "titel": "Wikipedia: Teamentwicklung",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Teamentwicklung"
+    }
+   ]
+  },
+  {
+   "id": "team-02",
+   "station": "team",
+   "typ": "basic",
+   "vorne": "Welche Aufgaben hat der Sozialdienst im Krankenhaus?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Er berät Patientinnen, Patienten und Angehörige in sozialen und sozialrechtlichen Fragen und organisiert das Entlassmanagement: Reha oder Anschlussheilbehandlung, häusliche Pflege, Hilfsmittel, Pflegegrad, Kontakt zu Ämtern.",
+   "hintergrund": "Das Entlassmanagement gehört gesetzlich zur Krankenhausbehandlung (§ 39 Abs. 1a SGB V).",
+   "quellen": [
+    {
+     "titel": "SGB V § 39 – Krankenhausbehandlung (Entlassmanagement)",
+     "url": "https://www.gesetze-im-internet.de/sgb_5/__39.html"
+    },
+    {
+     "titel": "Wikipedia: Sozialdienst im Krankenhaus",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Sozialdienst+im+Krankenhaus"
+    }
+   ]
+  },
+  {
+   "id": "team-03",
+   "station": "team",
+   "typ": "basic",
+   "vorne": "Welches Ziel hat das Allgemeine Gleichbehandlungsgesetz (AGG)?",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "hinten": "Benachteiligungen wegen der ethnischen Herkunft, des Geschlechts, der Religion oder Weltanschauung, einer Behinderung, des Alters oder der sexuellen Identität verhindern oder beseitigen – auch im Beruf.",
+   "quellen": [
+    {
+     "titel": "AGG § 1 – Ziel des Gesetzes",
+     "url": "https://www.gesetze-im-internet.de/agg/__1.html"
+    }
+   ]
+  },
+  {
+   "id": "fall-01",
+   "station": "faelle",
+   "typ": "fall",
+   "vorne": "Erfundenes Beispiel: Du hattest Nachtdienst. Gegen drei Uhr kam eine lange Notfall-OP, danach ging es direkt mit dem nächsten Eingriff weiter. Am Morgen fühlst du dich leer, gereizt und kannst nicht abschalten.",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "fallArt": "reflexion",
+   "schwerpunkte": [
+    4
+   ],
+   "leitfragen": [
+    "Woran erkennst du bei dir, dass der Stress zu viel wird?",
+    "Was hilft dir kurzfristig nach so einem Dienst?",
+    "Was kannst du langfristig tun, damit du solche Dienste gut bewältigst?"
+   ],
+   "erwartung": [
+    [
+     "Körperliche Zeichen (Herzklopfen, Verspannung, Schlafstörung)",
+     "Gefühle und Gedanken (Gereiztheit, Grübeln)",
+     "Verhalten (Rückzug, ungesundes Essen)"
+    ],
+    [
+     "Erholung: schlafen, essen, trinken",
+     "Mit jemandem darüber sprechen",
+     "Bewegung oder Entspannung"
+    ],
+    [
+     "Instrumentell: Absprachen, Dienstplan, Hilfe holen",
+     "Mental: eigene Ansprüche prüfen",
+     "Regenerativ: Ausgleich, Schlafrhythmus",
+     "Angebote nutzen (Supervision, Nachbesprechung)"
+    ]
+   ],
+   "quellen": [
+    {
+     "titel": "Wikipedia: Transaktionales Stressmodell",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Transaktionales+Stressmodell"
+    },
+    {
+     "titel": "Wikipedia: Stressmanagement",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Stressmanagement"
+    }
+   ]
+  },
+  {
+   "id": "fall-02",
+   "station": "faelle",
+   "typ": "fall",
+   "vorne": "Erfundenes Beispiel: Eine ältere Patientin kommt zu einer ambulanten Operation. Sie ist sehr aufgeregt, fragt mehrmals, was passiert, und erzählt, dass ihre Tochter sie abholt und sie früher selbst in der Pflege gearbeitet hat.",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "schwerpunkte": [
+    4,
+    6
+   ],
+   "leitfragen": [
+    "Welche Ressourcen erkennst du bei der Patientin?",
+    "Wie kannst du ihr Kohärenzgefühl stärken?"
+   ],
+   "erwartung": [
+    [
+     "Tochter als soziale Unterstützung (äußere Ressource)",
+     "Eigene Erfahrung aus der Pflege (Wissen)",
+     "Sie stellt Fragen und will verstehen"
+    ],
+    [
+     "Verstehbarkeit: Ablauf in einfachen Worten erklären",
+     "Handhabbarkeit: zeigen, was sie selbst tun kann, Klingel/Ansprechperson",
+     "Bedeutsamkeit: Ziel der OP und ihre Rolle betonen",
+     "Ruhig bleiben und Zeit für Fragen lassen"
+    ]
+   ],
+   "quellen": [
+    {
+     "titel": "Wikipedia: Salutogenese",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Salutogenese"
+    },
+    {
+     "titel": "Wikipedia: Ressourcenorientierung",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Ressourcenorientierung"
+    }
+   ]
+  },
+  {
+   "id": "fall-03",
+   "station": "faelle",
+   "typ": "fall",
+   "vorne": "Erfundenes Beispiel: Im Saal läuft laute Musik, der Sauger ist dauerhaft an und zwei Geräte piepen. Der Operateur wiederholt eine Anweisung, weil du sie nicht verstanden hast.",
+   "quelle": {
+    "seiten": []
+   },
+   "stufe": "basis",
+   "schwerpunkte": [
+    3,
+    8
+   ],
+   "leitfragen": [
+    "Welche Risiken entstehen durch den Lärm?",
+    "Was kannst du und was kann das Team tun?"
+   ],
+   "erwartung": [
+    [
+     "Anweisungen werden überhört oder falsch verstanden",
+     "Alarme gehen unter",
+     "Mehr Stress und Fehler"
+    ],
+    [
+     "Lärm ansprechen (sachlich, im passenden Moment)",
+     "Musik leiser oder aus, Sauger nur bei Bedarf",
+     "Alarme prüfen und quittieren",
+     "Rückmelden (Closed Loop)",
+     "Langfristig: leisere Geräte, Regeln im Team (Verhältnisprävention)"
+    ]
+   ],
+   "quellen": [
+    {
+     "titel": "LärmVibrationsArbSchV § 7 – Maßnahmen",
+     "url": "https://www.gesetze-im-internet.de/l_rmvibrationsarbschv/__7.html"
+    },
+    {
+     "titel": "Arbeitsschutzgesetz § 4 – Allgemeine Grundsätze",
+     "url": "https://www.gesetze-im-internet.de/arbschg/__4.html"
+    },
+    {
+     "titel": "Wikipedia: Closed-Loop-Kommunikation",
+     "url": "https://de.wikipedia.org/wiki/Spezial:Suche?go=Artikel&search=Closed-Loop-Kommunikation"
+    }
+   ]
+  }
+ ]
+}

@@ -609,6 +609,11 @@ e2e/           Playwright-Tests
   „Bild entfernen“; ersetzte/entfernte Bilder werden gelöscht, wenn keine Karte sie nutzt. Anzeige `KartenBild` (Antippen vergrößert):
   Lernen, Prüfen/Vorschau, Probeklausur (nur wenn nicht `bildHinten`). Kartenpaket: optionales `bild` (data:-URL) + `bildHinten` bei jedem
   Typ, gespeichert unter `<paket>/bild/<karte>`; Teilen nimmt das Bild mit (dann ZIP), Lernstand wie bisher (`bilder/`).
+- **Wissenspaket Gesundheit** (2026-12-12, aus Kilians Sichtung der Modul-2-Unterlagen – nur Ordner-/Dateinamen, kein Inhalt):
+  `wissen/gesundheit.kartenpaket.json` (`wissen-gesundheit`), 43 eigene Karten zu den M2-Themen (Systeme SP 3, Gesundheit/Salutogenese/
+  Prävention/Stress/Resilienz SP 4, Arbeitsschutz und Lärm SP 8, ambulantes Operieren SP 1, Team SP 3) und 3 Fälle (eine Reflexion).
+  Gesetzesangaben gegen gesetze-im-internet.de geprüft (LärmVibrationsArbSchV §§ 6–8, ArbSchG §§ 4/5, SGB V §§ 20/39/115b, AGG § 1).
+  Modelle mit mehreren Fassungen (7 Säulen der Resilienz) tragen den Hinweis, mit der eigenen Unterlage zu vergleichen. `WISSEN_STAND = '2026-12-12.1'`.
 - **Vorlesen am iPad** (2026-12-11, Befund): Stimmen werden einige Sekunden nachgefragt (iOS meldet sie verzögert, oft ohne
   `voiceschanged`); kein `cancel()` direkt vor `speak()` (iOS-Safari verschluckt das Vorlesen sonst), Äußerung bleibt referenziert.
 

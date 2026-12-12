@@ -94,6 +94,7 @@ test.describe('Wissenspakete', () => {
     await page.goto('./#/bibliothek');
     await expect(page.getByText('Wissenspaket OTA – Grundlagen')).toBeVisible();
     await expect(page.getByText('Wissenspaket Vertiefung – fürs Medizinstudium')).toBeVisible();
+    await expect(page.getByText('Wissenspaket Gesundheit, Stress und Arbeitsplatz')).toBeVisible();
 
     // Eine Karte annehmen und lernen: nach dem Aufdecken stehen Hintergrund und Quellen da
     const ids = await page.evaluate(async () => {

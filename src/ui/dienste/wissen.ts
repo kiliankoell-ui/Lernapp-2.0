@@ -5,18 +5,20 @@ import { importiereKartenpaket } from '../../domain/kartenpaket';
 import basisUrl from '../../../wissen/basis.kartenpaket.json?url';
 import vertiefungUrl from '../../../wissen/vertiefung.kartenpaket.json?url';
 import praxisUrl from '../../../wissen/op-praxis.kartenpaket.json?url';
+import gesundheitUrl from '../../../wissen/gesundheit.kartenpaket.json?url';
 
 export interface Wissenspaket { id: string; titel: string; text: string; url: string }
 
 export const WISSENSPAKETE: readonly Wissenspaket[] = [
   { id: 'wissen-ota-basis', titel: 'Wissenspaket OTA – Grundlagen', text: 'Karten zu allen 8 Kompetenzschwerpunkten mit Hintergrund und Quellen', url: basisUrl },
   { id: 'wissen-op-praxis', titel: 'Wissenspaket OP-Praxis', text: 'Instrumente, Lagerungen, Naht und Wundverschluss, Notfälle im OP, Sterilgut', url: praxisUrl },
+  { id: 'wissen-gesundheit', titel: 'Wissenspaket Gesundheit, Stress und Arbeitsplatz', text: 'Systeme, Salutogenese, Prävention, Arbeitsschutz und Lärm, Stress, Resilienz, ambulantes Operieren – mit Fällen', url: gesundheitUrl },
   { id: 'wissen-vertiefung-medizin', titel: 'Vertiefung fürs Medizinstudium', text: 'Anatomie, Physiologie und Chirurgie auf Studienniveau, mit Wortherkunft', url: vertiefungUrl },
 ];
 
 /** Inhaltsstand der Pakete. Erhöhen, wenn Karten ergänzt oder korrigiert werden: dann lädt jedes Gerät sie einmal neu
  *  (unveränderte Karten bleiben, geänderte kommen wieder nach „Prüfen“, selbst bearbeitete werden nicht überschrieben). */
-export const WISSEN_STAND = '2026-12-11.1';
+export const WISSEN_STAND = '2026-12-12.1';
 
 type WissenMeta = Record<string, { stand?: string; entfernt?: boolean }>;
 const META = 'wissenspakete';
